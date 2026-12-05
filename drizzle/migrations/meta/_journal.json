@@ -29,6 +29,41 @@
       "when": 1792675565050,
       "tag": "0003_investment_test_flags",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794837574649,
+      "tag": "0004_harden_rls_tautologies_search_path",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794859795337,
+      "tag": "0005_scope_data_sources_ingest_runs_reads",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794924684656,
+      "tag": "0006_scope_reference_reads_to_platform_users",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795261335015,
+      "tag": "0007_harden_18_definer_functions",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795650159609,
+      "tag": "0008_scope_market_reference_reads_to_platform_users",
+      "breakpoints": true
     }
   ]
 }

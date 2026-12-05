@@ -65,6 +65,7 @@ import { Route as ProveedorTokenRouteImport } from './routes/proveedor.$token'
 import { Route as ProyectoTokenRouteImport } from './routes/proyecto.$token'
 import { Route as ProyectosListingIdRouteImport } from './routes/proyectos.$listingId'
 import { Route as RfqsIndexRouteImport } from './routes/rfqs.index'
+import { Route as ServiciosLegalMineroRouteImport } from './routes/servicios.legal-minero'
 import { Route as TerminalCapitalRaiseRouteImport } from './routes/terminal.capital-raise'
 import { Route as TerminalMarketRouteImport } from './routes/terminal.market'
 import { Route as TerminalTokenizeRouteImport } from './routes/terminal.tokenize'
@@ -182,6 +183,7 @@ import { Route as AuthenticatedProjectsProjectIdSectionRouteImport } from './rou
 import { Route as ApiPublicHooksSignatureRemindersRouteImport } from './routes/api/public/hooks/signature-reminders'
 import { Route as ApiPublicNotificationsCatastroExpirationsRouteImport } from './routes/api/public/notifications/catastro-expirations'
 import { Route as ApiPublicNotificationsSatelliteAnomaliesRouteImport } from './routes/api/public/notifications/satellite-anomalies'
+import { Route as ApiPublicTilesPeRouteImport } from './routes/api/public/tiles/pe'
 import { Route as ApiPublicVerifyComplianceReportIdRouteImport } from './routes/api.public.verify-compliance.$reportId'
 import { Route as ApiV1CadastreSearchRouteImport } from './routes/api.v1.cadastre.search'
 import { Route as CatastroProyectoTitularesIdRouteImport } from './routes/catastro.proyecto.titulares.$id'
@@ -472,6 +474,11 @@ const ProyectosListingIdRoute = ProyectosListingIdRouteImport.update({
 const RfqsIndexRoute = RfqsIndexRouteImport.update({
   id: '/rfqs/',
   path: '/rfqs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServiciosLegalMineroRoute = ServiciosLegalMineroRouteImport.update({
+  id: '/servicios/legal-minero',
+  path: '/servicios/legal-minero',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TerminalCapitalRaiseRoute = TerminalCapitalRaiseRouteImport.update({
@@ -1153,6 +1160,11 @@ const ApiPublicNotificationsSatelliteAnomaliesRoute =
     path: '/api/public/notifications/satellite-anomalies',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicTilesPeRoute = ApiPublicTilesPeRouteImport.update({
+  id: '/api/public/tiles/pe',
+  path: '/api/public/tiles/pe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVerifyComplianceReportIdRoute =
   ApiPublicVerifyComplianceReportIdRouteImport.update({
     id: '/api/public/verify-compliance/$reportId',
@@ -1264,6 +1276,7 @@ export interface FileRoutesByFullPath {
   '/proveedor/$token': typeof ProveedorTokenRoute
   '/proyecto/$token': typeof ProyectoTokenRoute
   '/proyectos/$listingId': typeof ProyectosListingIdRoute
+  '/servicios/legal-minero': typeof ServiciosLegalMineroRoute
   '/terminal/capital-raise': typeof TerminalCapitalRaiseRoute
   '/terminal/market': typeof TerminalMarketRoute
   '/terminal/tokenize': typeof TerminalTokenizeRoute
@@ -1381,6 +1394,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/signature-reminders': typeof ApiPublicHooksSignatureRemindersRoute
   '/api/public/notifications/catastro-expirations': typeof ApiPublicNotificationsCatastroExpirationsRoute
   '/api/public/notifications/satellite-anomalies': typeof ApiPublicNotificationsSatelliteAnomaliesRoute
+  '/api/public/tiles/pe': typeof ApiPublicTilesPeRoute
   '/api/public/verify-compliance/$reportId': typeof ApiPublicVerifyComplianceReportIdRoute
   '/api/v1/cadastre/search': typeof ApiV1CadastreSearchRoute
   '/catastro/proyecto/titulares/$id': typeof CatastroProyectoTitularesIdRoute
@@ -1448,6 +1462,7 @@ export interface FileRoutesByTo {
   '/proveedor/$token': typeof ProveedorTokenRoute
   '/proyecto/$token': typeof ProyectoTokenRoute
   '/proyectos/$listingId': typeof ProyectosListingIdRoute
+  '/servicios/legal-minero': typeof ServiciosLegalMineroRoute
   '/terminal/capital-raise': typeof TerminalCapitalRaiseRoute
   '/terminal/market': typeof TerminalMarketRoute
   '/terminal/tokenize': typeof TerminalTokenizeRoute
@@ -1565,6 +1580,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/signature-reminders': typeof ApiPublicHooksSignatureRemindersRoute
   '/api/public/notifications/catastro-expirations': typeof ApiPublicNotificationsCatastroExpirationsRoute
   '/api/public/notifications/satellite-anomalies': typeof ApiPublicNotificationsSatelliteAnomaliesRoute
+  '/api/public/tiles/pe': typeof ApiPublicTilesPeRoute
   '/api/public/verify-compliance/$reportId': typeof ApiPublicVerifyComplianceReportIdRoute
   '/api/v1/cadastre/search': typeof ApiV1CadastreSearchRoute
   '/catastro/proyecto/titulares/$id': typeof CatastroProyectoTitularesIdRoute
@@ -1634,6 +1650,7 @@ export interface FileRoutesById {
   '/proveedor/$token': typeof ProveedorTokenRoute
   '/proyecto/$token': typeof ProyectoTokenRoute
   '/proyectos/$listingId': typeof ProyectosListingIdRoute
+  '/servicios/legal-minero': typeof ServiciosLegalMineroRoute
   '/terminal/capital-raise': typeof TerminalCapitalRaiseRoute
   '/terminal/market': typeof TerminalMarketRoute
   '/terminal/tokenize': typeof TerminalTokenizeRoute
@@ -1751,6 +1768,7 @@ export interface FileRoutesById {
   '/api/public/hooks/signature-reminders': typeof ApiPublicHooksSignatureRemindersRoute
   '/api/public/notifications/catastro-expirations': typeof ApiPublicNotificationsCatastroExpirationsRoute
   '/api/public/notifications/satellite-anomalies': typeof ApiPublicNotificationsSatelliteAnomaliesRoute
+  '/api/public/tiles/pe': typeof ApiPublicTilesPeRoute
   '/api/public/verify-compliance/$reportId': typeof ApiPublicVerifyComplianceReportIdRoute
   '/api/v1/cadastre/search': typeof ApiV1CadastreSearchRoute
   '/catastro/proyecto/titulares/$id': typeof CatastroProyectoTitularesIdRoute
@@ -1820,6 +1838,7 @@ export interface FileRouteTypes {
     | '/proveedor/$token'
     | '/proyecto/$token'
     | '/proyectos/$listingId'
+    | '/servicios/legal-minero'
     | '/terminal/capital-raise'
     | '/terminal/market'
     | '/terminal/tokenize'
@@ -1937,6 +1956,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/signature-reminders'
     | '/api/public/notifications/catastro-expirations'
     | '/api/public/notifications/satellite-anomalies'
+    | '/api/public/tiles/pe'
     | '/api/public/verify-compliance/$reportId'
     | '/api/v1/cadastre/search'
     | '/catastro/proyecto/titulares/$id'
@@ -2004,6 +2024,7 @@ export interface FileRouteTypes {
     | '/proveedor/$token'
     | '/proyecto/$token'
     | '/proyectos/$listingId'
+    | '/servicios/legal-minero'
     | '/terminal/capital-raise'
     | '/terminal/market'
     | '/terminal/tokenize'
@@ -2121,6 +2142,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/signature-reminders'
     | '/api/public/notifications/catastro-expirations'
     | '/api/public/notifications/satellite-anomalies'
+    | '/api/public/tiles/pe'
     | '/api/public/verify-compliance/$reportId'
     | '/api/v1/cadastre/search'
     | '/catastro/proyecto/titulares/$id'
@@ -2189,6 +2211,7 @@ export interface FileRouteTypes {
     | '/proveedor/$token'
     | '/proyecto/$token'
     | '/proyectos/$listingId'
+    | '/servicios/legal-minero'
     | '/terminal/capital-raise'
     | '/terminal/market'
     | '/terminal/tokenize'
@@ -2306,6 +2329,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/signature-reminders'
     | '/api/public/notifications/catastro-expirations'
     | '/api/public/notifications/satellite-anomalies'
+    | '/api/public/tiles/pe'
     | '/api/public/verify-compliance/$reportId'
     | '/api/v1/cadastre/search'
     | '/catastro/proyecto/titulares/$id'
@@ -2372,6 +2396,7 @@ export interface RootRouteChildren {
   OperacionTokenRoute: typeof OperacionTokenRoute
   ProveedorTokenRoute: typeof ProveedorTokenRoute
   ProyectoTokenRoute: typeof ProyectoTokenRoute
+  ServiciosLegalMineroRoute: typeof ServiciosLegalMineroRoute
   TerminalSlugRoute: typeof TerminalSlugRoute
   VerificarRefRoute: typeof VerificarRefRoute
   AguaIndexRoute: typeof AguaIndexRoute
@@ -2402,6 +2427,7 @@ export interface RootRouteChildren {
   ApiPublicHooksSignatureRemindersRoute: typeof ApiPublicHooksSignatureRemindersRoute
   ApiPublicNotificationsCatastroExpirationsRoute: typeof ApiPublicNotificationsCatastroExpirationsRoute
   ApiPublicNotificationsSatelliteAnomaliesRoute: typeof ApiPublicNotificationsSatelliteAnomaliesRoute
+  ApiPublicTilesPeRoute: typeof ApiPublicTilesPeRoute
   ApiPublicVerifyComplianceReportIdRoute: typeof ApiPublicVerifyComplianceReportIdRoute
   ApiV1CadastreSearchRoute: typeof ApiV1CadastreSearchRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
@@ -2804,6 +2830,13 @@ declare module '@tanstack/react-router' {
       path: '/rfqs'
       fullPath: '/rfqs/'
       preLoaderRoute: typeof RfqsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/servicios/legal-minero': {
+      id: '/servicios/legal-minero'
+      path: '/servicios/legal-minero'
+      fullPath: '/servicios/legal-minero'
+      preLoaderRoute: typeof ServiciosLegalMineroRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terminal/capital-raise': {
@@ -3625,6 +3658,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicNotificationsSatelliteAnomaliesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/tiles/pe': {
+      id: '/api/public/tiles/pe'
+      path: '/api/public/tiles/pe'
+      fullPath: '/api/public/tiles/pe'
+      preLoaderRoute: typeof ApiPublicTilesPeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/verify-compliance/$reportId': {
       id: '/api/public/verify-compliance/$reportId'
       path: '/api/public/verify-compliance/$reportId'
@@ -4096,6 +4136,7 @@ const rootRouteChildren: RootRouteChildren = {
   OperacionTokenRoute: OperacionTokenRoute,
   ProveedorTokenRoute: ProveedorTokenRoute,
   ProyectoTokenRoute: ProyectoTokenRoute,
+  ServiciosLegalMineroRoute: ServiciosLegalMineroRoute,
   TerminalSlugRoute: TerminalSlugRoute,
   VerificarRefRoute: VerificarRefRoute,
   AguaIndexRoute: AguaIndexRoute,
@@ -4128,6 +4169,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicNotificationsCatastroExpirationsRoute,
   ApiPublicNotificationsSatelliteAnomaliesRoute:
     ApiPublicNotificationsSatelliteAnomaliesRoute,
+  ApiPublicTilesPeRoute: ApiPublicTilesPeRoute,
   ApiPublicVerifyComplianceReportIdRoute:
     ApiPublicVerifyComplianceReportIdRoute,
   ApiV1CadastreSearchRoute: ApiV1CadastreSearchRoute,

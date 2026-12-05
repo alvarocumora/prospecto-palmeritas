@@ -14,6 +14,7 @@ import { MiningInvestShowcase } from "@/features/marketing/MiningInvestShowcase"
 import featureCatastro from "@/assets/feature-catastro.jpg";
 import { CollateralDownloadButtons } from "@/features/investor/CollateralDownloadButtons";
 import { InvestorDeckEntry } from "@/features/marketing/deck/InvestorDeckEntry";
+import { LegalMiningServices } from "@/features/marketing/LegalMiningServices";
 
 /**
  * Portada = embudo de captura con dos puertas:
@@ -47,15 +48,27 @@ export function MarketingLanding() {
       <section className="mineral-texture bg-surface-inverse text-accent-brand-contrast">
         <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-10 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-im-gold">Investor Terminal</p>
-            <h2 className="mt-2 font-serif text-2xl md:text-3xl">Rondas de cobre en explotación, desde USD 15.000.</h2>
+            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-im-gold">
+              Investor Terminal
+            </p>
+            <h2 className="mt-2 font-serif text-2xl md:text-3xl">
+              Rondas de cobre en explotación, desde USD 15.000.
+            </h2>
           </div>
-          <Link
-            to="/inversion/terminal"
-            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-sm bg-accent-brand px-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent-brand-contrast hover:bg-im-cobalt-deep"
-          >
-            Abrir Investor Terminal <ArrowRight className="h-4 w-4" />
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/inversion/terminal"
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-sm bg-accent-brand px-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent-brand-contrast hover:bg-im-cobalt-deep"
+            >
+              Abrir Investor Terminal <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              to="/catastro/mapa"
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-sm border border-im-gold px-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-im-gold hover:bg-im-gold hover:text-surface-inverse"
+            >
+              Catastro en vivo <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -84,8 +97,8 @@ export function MarketingLanding() {
             </ol>
             <div className="mt-6 grid grid-cols-3 gap-px bg-hairline border border-hairline">
               {[
-                { v: "UF + 12 %", l: "Tasa anual" },
-                { v: "$150.000", l: "Interés/mes por $15 MM" },
+                { v: "UF + 25 %", l: "Tasa anual" },
+                { v: "$312.500", l: "Interés/mes por $15 MM" },
                 { v: "Maule", l: "Hualañé · Licantén" },
               ].map((k) => (
                 <div key={k.l} className="bg-surface px-4 py-4">
@@ -198,6 +211,8 @@ export function MarketingLanding() {
           </div>
         </div>
       </section>
+
+      <LegalMiningServices />
 
       {/* 4. CIERRE */}
       <section className="border-b border-hairline">

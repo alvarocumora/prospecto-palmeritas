@@ -38,7 +38,7 @@ const PILLARS: { label: string; items: NavItem[] }[] = [
       {
         to: "/inversion-colateral",
         label: "Renta fija con colateral",
-        desc: "UF + 12 % con parcela en garantía",
+        desc: "UF + 25 % con parcela en garantía",
       },
     ],
   },
@@ -50,6 +50,11 @@ const PILLARS: { label: string; items: NavItem[] }[] = [
         to: "/catastro/mapa",
         label: "Mapa interactivo",
         desc: "Concesiones, satélite y anomalías",
+      },
+      {
+        to: "/servicios/legal-minero",
+        label: "Consultoría y Legal Minero",
+        desc: "Pedimentos, manifestaciones y due diligence",
       },
       {
         to: "/terminal",
@@ -173,6 +178,12 @@ export function MarketingHeader() {
           ))}
         </nav>
         <div className="flex-1" />
+        <Link
+          to="/catastro/mapa"
+          className="text-sm font-medium text-content hover:text-accent-brand whitespace-nowrap"
+        >
+          Catastro
+        </Link>
         <div className="hidden sm:inline-flex">
           <LangToggle />
         </div>
@@ -183,7 +194,7 @@ export function MarketingHeader() {
           Acceso clientes
         </Link>
         <BrandButton asChild size="sm" className="hidden sm:inline-flex">
-          <Link to="/inversion-colateral">
+          <Link to="/" hash="invertir">
             Simular inversión <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </BrandButton>
@@ -230,7 +241,7 @@ export function MarketingHeader() {
                 Acceso clientes
               </Link>
               <BrandButton asChild size="sm">
-                <Link to="/inversion-colateral" onClick={() => setMenuOpen(false)}>
+                <Link to="/" hash="invertir" onClick={() => setMenuOpen(false)}>
                   Simular inversión <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </BrandButton>
@@ -300,6 +311,11 @@ export function MarketingFooter() {
             <li>
               <Link to="/catastro/precios" className="hover:text-white">
                 Planes y precios
+              </Link>
+            </li>
+            <li>
+              <Link to="/servicios/legal-minero" className="hover:text-white">
+                Consultoría y Legal Minero
               </Link>
             </li>
             <li>

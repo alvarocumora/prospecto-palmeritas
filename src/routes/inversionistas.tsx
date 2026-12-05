@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { BookMeetingButton } from "@/features/investor/MeetingBooking";
 import {
   CheckCircle2,
   ShieldCheck,
@@ -127,7 +128,7 @@ function InvPage() {
         <div>
           <Eyebrow className="mb-1">Nuevo · Inversión con colateral</Eyebrow>
           <div className="brand-display text-xl text-content">
-            UF + 12 % anual con pago mensual y una parcela en garantía en el Maule.
+            UF + 25 % anual con pago mensual y una parcela en garantía en el Maule.
           </div>
         </div>
         <span className="text-sm text-accent-brand inline-flex items-center gap-1.5 font-medium">
@@ -153,8 +154,9 @@ function InvPage() {
           {Object.values(FICHAS).map((f) => (
             <Link
               key={f.slug}
-              to="/proyectos/ficha/$slug"
+              to="/terminal/$slug"
               params={{ slug: f.slug }}
+              search={{ tab: "simulador" }}
               className="group rounded-xl border border-hairline bg-white p-5 hover:border-accent-brand hover:shadow-[0_16px_36px_-24px_rgba(11,42,91,0.35)] transition block"
             >
               <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider">
@@ -180,6 +182,9 @@ function InvPage() {
               </div>
             </Link>
           ))}
+        </div>
+        <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-content-muted">
+          ¿Prefieres conversarlo antes de invertir? <BookMeetingButton />
         </div>
       </div>
 
@@ -240,7 +245,7 @@ function InvPage() {
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <BrandButton asChild>
-              <Link to="/auth" search={{ intent: "investor" } as never}>
+              <Link to="/auth" search={{ intent: "investor", mode: "signup" }}>
                 Crear cuenta de inversionista <ArrowRight className="w-4 h-4" />
               </Link>
             </BrandButton>

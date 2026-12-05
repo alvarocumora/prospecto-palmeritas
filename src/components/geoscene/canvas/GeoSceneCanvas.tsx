@@ -27,12 +27,32 @@ import { FeatureInspector } from "../controls/FeatureInspector";
 import { AnalysisDock } from "../controls/AnalysisDock";
 import { PropertyAnalysisPanel } from "../controls/PropertyAnalysisPanel";
 import { filterSpectral, unitColor, type SpectralTop, sectionGeology } from "../analysisTools";
+import { summarizeProjectGeology } from "../geologyMapSummary";
 import { SPECTRAL_LAYER_IDS, spectralFill } from "../spectralStyle";
 import { indexRange, rampColor, type ProcessedIndex } from "../processedSceneStyle";
+import { gradeColorFor, gradeValue, type GradeCommodity } from "../sampleGradeStyle";
+import {
+  axialMeanDeg,
+  bboxWithinClipCorridor,
+  CLIP_THICKNESS_DEFAULT_M,
+  geometryWithinClipCorridor,
+  withinClipCorridor,
+  type ClipAxis,
+  type LngLatBBox,
+} from "../clipPlane";
+import { ClipPlanePanel } from "../controls/ClipPlanePanel";
+import {
+  PRIORITIES,
+  filterByPriority,
+  normalizePriority,
+  type ExplorationPriority,
+} from "../priority";
+
+const DEFAULT_ACTIVE_PRIORITIES = new Set(PRIORITIES);
 import type { FeatureCollection } from "geojson";
 import { Loader2 } from "lucide-react";
 import type { ProjectView } from "@/lib/projects/navigation";
-import { projectCamera } from "../cameraPolicy";
+import { miningViewCamera, projectCamera, type MiningViewPreset } from "../cameraPolicy";
 import { useAuth } from "@/hooks/useAuth";
 import "maplibre-gl/dist/maplibre-gl.css";
 
@@ -52,6 +72,7 @@ import { useWireframesLayer } from "./useWireframesLayer";
 import { findAnchor } from "./anchorRegistry";
 import { SCENE_FOCUS_EVENT, type SceneFocusDetail } from "../anchors";
 import { sceneBindingsForMode, sceneLayerEnabled } from "../layerPolicy";
+import { REGIONAL_GEOPHYSICS_SOURCES } from "../regionalGeophysics";
 import type { GeoSceneFilters, GeoSceneMode } from "../types";
 import { sceneFilterManifest } from "../filterPolicy";
 import {
@@ -79,6 +100,14 @@ interface Props {
   projectLayers?: GeoSceneProjectLayer[];
   layerOpacity?: Readonly<Record<string, number>>;
   processedScene?: ProcessedSceneOverlay | null;
+  sampleGradeFilter?: { commodity: GradeCommodity; cutoff: number } | null;
+  /** Selector Cu%/Au de Tesis, independiente de si la capa de muestras de
+   * superficie está encendida — así ocultar esa capa para aislar los
+   * sondajes no revierte silenciosamente su color/filtro a Au. */
+  commodity?: GradeCommodity;
+  /** Filtro P1/P2/P3 — vive en GeoScene3D para poder mostrarse dentro del
+   * árbol de capas en vez de en una tarjeta flotante aparte. */
+  activePriorities?: ReadonlySet<ExplorationPriority>;
 }
 
 // Base MapLibre + DEM Terrarium servido por proxy propio.
@@ -115,6 +144,14 @@ const MAP_STYLE: maplibregl.StyleSpecification = {
   },
 };
 
+/** Halo por prioridad de reconocimiento (A cobre intenso, B oro, C tenue). */
+function priorityHalo(raw: unknown, fill: 0 | 1): [number, number, number, number] {
+  const p = normalizePriority({ prioridad: raw });
+  if (p === "P1") return fill ? [196, 106, 52, 95] : [196, 106, 52, 255];
+  if (p === "P2") return fill ? [201, 162, 74, 60] : [201, 162, 74, 220];
+  return fill ? [120, 130, 150, 14] : [120, 130, 150, 120];
+}
+
 function mapSnapshotViewState(map: MapLibreMap): GeoSnapshotViewState {
   const center = map.getCenter();
   const bounds = map.getBounds();
@@ -141,6 +178,9 @@ export function GeoSceneCanvas({
   projectLayers,
   layerOpacity,
   processedScene,
+  sampleGradeFilter,
+  commodity,
+  activePriorities: activePrioritiesProp,
 }: Props) {
   const { active: activeProject } = useProjects();
   const { user } = useAuth();
@@ -172,6 +212,8 @@ export function GeoSceneCanvas({
     subsurfaceMode && sceneLayerEnabled(visibleLayerIds, "geophysics_anomalies");
   const wireframesVisible =
     subsurfaceMode && sceneLayerEnabled(visibleLayerIds, "geology_wireframes");
+  const emag2Visible = sceneLayerEnabled(visibleLayerIds, "geophysics_emag2");
+  const wgm2012Visible = sceneLayerEnabled(visibleLayerIds, "geophysics_wgm2012");
   // Public bundles supply public evidence; private scene hooks stay session-scoped.
   const privateProjectId = user ? (active?.id ?? null) : null;
   const hasProjectLayer = (id: string) => projectLayers?.some((layer) => layer.id === id) ?? false;
@@ -211,6 +253,10 @@ export function GeoSceneCanvas({
       intercepts: interceptsVisible,
     },
     filters,
+    // Sigue el mismo selector Cu%/Mo ppm de Tesis (Fase 1), independiente de
+    // si la capa de muestras de superficie está encendida. Mo no tiene
+    // columna en drill_core_logs todavía, así que para Mo se mantiene Au.
+    commodity === "cu_pct" ? "cu_pct" : "au_gpt",
   );
 
   const { layer: anomaliesLayer, count: anomaliesCount } = useGeophysAnomaliesLayer(
@@ -350,9 +396,107 @@ export function GeoSceneCanvas({
       return null;
     }
   };
+  const [geologyMapBusy, setGeologyMapBusy] = useState(false);
+  const exportGeologyMap = async () => {
+    if (geologyMapBusy) return;
+    setGeologyMapBusy(true);
+    try {
+      const image = await captureView();
+      if (!image) toast.message("No se pudo capturar la vista; el mapa sale sin imagen.");
+      const mapCanvas = mapRef.current?.getCanvas();
+      const imageAspect =
+        mapCanvas && mapCanvas.width ? mapCanvas.height / mapCanvas.width : undefined;
+      const visibleOnly = resolvedProjectLayers.filter((l) => visibleLayerIds.has(l.id));
+      const summary = summarizeProjectGeology(visibleOnly, resolvedProjectLayers);
+      const { buildGeologicalMapPdf } = await import("@/lib/pdf/geologicalMapPdf");
+      const blob = await buildGeologicalMapPdf({
+        projectName: project?.name ?? "Proyecto",
+        image,
+        imageAspect,
+        viewNote: `Vista ${view === "3d" ? "Perspectiva" : "Planta"} capturada del visor GeoScene3D el ${new Date().toISOString().slice(0, 10)}. Imagen base: Esri World Imagery.`,
+        summary,
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Mapa-geologico-${(project?.name ?? "proyecto").replace(/[^\w-]+/g, "_")}.pdf`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } catch (e) {
+      toast.error("Error al generar el mapa: " + (e as Error).message);
+    } finally {
+      setGeologyMapBusy(false);
+    }
+  };
   const [corridor, setCorridor] = useState(50);
   const sectionRef = useRef(sectionOn);
   sectionRef.current = sectionOn;
+
+  // Corte 3D (franja perpendicular a un eje): Los Verdes no tiene malla de
+  // terreno CAD, así que no hay geometría deck.gl que recortar por shader;
+  // en vez de eso se oculta la evidencia vectorial fuera de la franja.
+  const [clipOn, setClipOn] = useState(false);
+  const [clipAxis, setClipAxis] = useState<ClipAxis>("ns");
+  const [clipCenter, setClipCenter] = useState<[number, number] | null>(null);
+  const [clipThicknessM, setClipThicknessM] = useState(CLIP_THICKNESS_DEFAULT_M);
+  const clipRef = useRef(clipOn);
+  clipRef.current = clipOn;
+  const dominantStrikeAzimuth = useMemo(() => {
+    const structures = resolvedProjectLayers.find((l) => l.id === "geology.structures")?.data as
+      FeatureCollection | undefined;
+    const azimuths = (structures?.features ?? [])
+      .map((f) => planeFromProperties(f.properties as Record<string, unknown>)?.strikeDeg)
+      .filter((v): v is number => typeof v === "number");
+    return axialMeanDeg(azimuths);
+  }, [resolvedProjectLayers]);
+  const clipState = useMemo(
+    () => ({
+      axis: clipAxis,
+      center: clipOn ? clipCenter : null,
+      azimuthDeg: dominantStrikeAzimuth,
+      thicknessM: clipThicknessM,
+    }),
+    [clipAxis, clipOn, clipCenter, dominantStrikeAzimuth, clipThicknessM],
+  );
+  // targets/anomalías privadas (sondajes activos) no pasan por projectGeoLayers,
+  // así que el corte 3D se les aplica aparte, clonando la capa ya construida
+  // con sus puntos filtrados por el mismo corredor.
+  const clippedTargetsLayer = useMemo(() => {
+    if (!targetsLayer || !clipState.center) return targetsLayer;
+    type P = { lng: number; lat: number };
+    const data = ((targetsLayer as Layer).props.data as P[]).filter((p) =>
+      withinClipCorridor(clipState, [p.lng, p.lat]),
+    );
+    return (targetsLayer as Layer).clone({ data } as never);
+  }, [targetsLayer, clipState]);
+  const clippedAnomaliesLayer = useMemo(() => {
+    if (!anomaliesLayer || !clipState.center) return anomaliesLayer;
+    type P = { lng: number; lat: number };
+    const data = ((anomaliesLayer as Layer).props.data as P[]).filter((p) =>
+      withinClipCorridor(clipState, [p.lng, p.lat]),
+    );
+    return (anomaliesLayer as Layer).clone({ data } as never);
+  }, [anomaliesLayer, clipState]);
+  const clippedSatAnomaliesLayer = useMemo(() => {
+    if (!satAnomaliesLayer || !clipState.center) return satAnomaliesLayer;
+    type P = { centroidLng: number; centroidLat: number };
+    const data = ((satAnomaliesLayer as Layer).props.data as P[]).filter((p) =>
+      withinClipCorridor(clipState, [p.centroidLng, p.centroidLat]),
+    );
+    return (satAnomaliesLayer as Layer).clone({ data } as never);
+  }, [satAnomaliesLayer, clipState]);
+  // Modelo 3D (wireframes RBF): cada malla se filtra por el centroide que
+  // useWireframesLayer calculó, no por el corredor de projectGeoLayers (son
+  // mallas de sesión privada, no FeatureCollections).
+  // Se filtra por el bounding box que useWireframesLayer calculó (no un solo
+  // centroide, para no descartar un cuerpo extendido que cruza el corredor
+  // sin tener su centroide adentro).
+  const clippedWireframeLayers = useMemo(() => {
+    if (!clipState.center) return wireframeLayers;
+    return wireframeLayers.filter((l) => {
+      const bbox = (l.props as Record<string, unknown>).geoMeshBBox as LngLatBBox | undefined;
+      return !bbox || bboxWithinClipCorridor(clipState, bbox);
+    });
+  }, [wireframeLayers, clipState]);
   const section = useMemo(() => {
     if (sectionPts.length < 2) return null;
     const [a, b] = sectionPts;
@@ -471,6 +615,7 @@ export function GeoSceneCanvas({
       parameters: { depthTest: false } as never,
     });
   }, [sectionOn, sectionPts, drape]);
+  const activePriorities = activePrioritiesProp ?? DEFAULT_ACTIVE_PRIORITIES;
   const projectGeoLayers = useMemo(() => {
     if (mode === "resource") return [];
     return resolvedProjectLayers
@@ -480,17 +625,43 @@ export function GeoSceneCanvas({
         const dashed = isDashedEvidence(layer.definition.evidence);
         const spectral = SPECTRAL_LAYER_IDS.has(layer.id);
         const rgb: [number, number, number] = [color[0], color[1], color[2]];
-        const source =
+        const source = filterByPriority(
           layer.id === "remote_sensing.hyperspectral"
             ? filterSpectral(layer.data as FeatureCollection, spectralTop, includeOxides)
-            : (layer.data as FeatureCollection);
+            : (layer.data as FeatureCollection),
+          activePriorities,
+        );
         const units = layer.id === "geology.official_map_units";
+        const grades = layer.id === "sampling.results" && sampleGradeFilter;
+        const graded = grades
+          ? {
+              ...source,
+              features: source.features.filter((f) => {
+                const v = gradeValue(f.properties, sampleGradeFilter.commodity);
+                return sampleGradeFilter.cutoff <= 0
+                  ? true
+                  : v != null && v >= sampleGradeFilter.cutoff;
+              }),
+            }
+          : source;
+        // El corte 3D no recorta la malla de terreno (no existe para Los Verdes),
+        // oculta en cambio la evidencia fuera de la franja. La tenencia se deja
+        // completa como referencia geográfica.
+        const clipped =
+          clipState.center && layer.id !== "territory.cadastre"
+            ? {
+                ...graded,
+                features: graded.features.filter((f) =>
+                  geometryWithinClipCorridor(clipState, f.geometry),
+                ),
+              }
+            : graded;
         const data = drape
-          ? drapeFeatureCollection(source, drape.sample, {
+          ? drapeFeatureCollection(clipped, drape.sample, {
               fallback: drape.fallback,
               offsetM: 8,
             })
-          : source;
+          : clipped;
         return new GeoJsonLayer({
           id: `project:${layer.id}`,
           data: data as never,
@@ -503,31 +674,64 @@ export function GeoSceneCanvas({
                 ...unitColor(f.properties?.codigo ?? f.properties?.nombre),
                 110,
               ]
-            : layer.id === "territory.cadastre"
-              ? [color[0], color[1], color[2], 0]
-              : spectral
-                ? (f: { properties?: Record<string, unknown> }) => spectralFill(f.properties, rgb)
-                : [color[0], color[1], color[2], dashed ? 6 : 12],
-          getLineColor: spectral
-            ? (f: { properties?: Record<string, unknown> }) => {
-                const c = spectralFill(f.properties, rgb);
-                return [c[0], c[1], c[2], 230];
-              }
-            : layer.id === "territory.cadastre"
-              ? [color[0], color[1], color[2], 150]
-              : color,
+            : grades
+              ? (f: { properties?: Record<string, unknown> }) => [
+                  ...gradeColorFor(
+                    gradeValue(f.properties, sampleGradeFilter.commodity),
+                    sampleGradeFilter.commodity,
+                  ),
+                  220,
+                ]
+              : layer.id === "territory.cadastre"
+                ? [color[0], color[1], color[2], 0]
+                : layer.id === "targets.exploration"
+                  ? (f: { properties?: Record<string, unknown> }) =>
+                      priorityHalo(f.properties?.prioridad, 1)
+                  : spectral
+                    ? (f: { properties?: Record<string, unknown> }) =>
+                        spectralFill(f.properties, rgb)
+                    : [color[0], color[1], color[2], dashed ? 6 : 12],
+          getLineColor: grades
+            ? (f: { properties?: Record<string, unknown> }) => [
+                ...gradeColorFor(
+                  gradeValue(f.properties, sampleGradeFilter.commodity),
+                  sampleGradeFilter.commodity,
+                ),
+                255,
+              ]
+            : spectral
+              ? (f: { properties?: Record<string, unknown> }) => {
+                  const c = spectralFill(f.properties, rgb);
+                  return [c[0], c[1], c[2], 230];
+                }
+              : layer.id === "territory.cadastre"
+                ? [color[0], color[1], color[2], 150]
+                : layer.id === "targets.exploration"
+                  ? (f: { properties?: Record<string, unknown> }) =>
+                      priorityHalo(f.properties?.prioridad, 0)
+                  : color,
           getLineWidth: layer.id === "territory.cadastre" ? 1 : dashed ? 1.25 : 1.75,
           lineWidthUnits: "pixels",
           pointType: "circle",
           // Píxel satelital a escala real (EMIT ~60 m, ASTER ~90 m) en 3D;
-          // en Planta se mantiene legible en píxeles.
-          getPointRadius: spectral && view === "3d" ? (layer.id.includes("aster") ? 45 : 30) : 6,
-          pointRadiusUnits: spectral && view === "3d" ? "meters" : "pixels",
-          pointRadiusMinPixels: spectral && view === "3d" ? 1 : 4,
-          pointRadiusMaxPixels: 14,
+          // muestras: símbolo compacto a escala real que se clampa en píxeles
+          // al alejar, en vez de un disco gigante fijo.
+          getPointRadius: grades
+            ? 18
+            : spectral && view === "3d"
+              ? layer.id.includes("aster")
+                ? 45
+                : 30
+              : 6,
+          pointRadiusUnits: grades || (spectral && view === "3d") ? "meters" : "pixels",
+          pointRadiusMinPixels: grades ? 2.5 : spectral && view === "3d" ? 1 : 4,
+          pointRadiusMaxPixels: grades ? 7 : 14,
           // El relieve del primer plano oculta lo que está detrás.
           parameters: { depthTest: view === "3d" } as never,
-          updateTriggers: { getLineColor: layer.definition.evidence },
+          updateTriggers: {
+            getLineColor: [layer.definition.evidence, sampleGradeFilter?.commodity],
+            getFillColor: [sampleGradeFilter?.commodity],
+          },
           // keep a reference for tooltips
           ...({ geoProjectLayer: layer } as Record<string, unknown>),
         });
@@ -541,6 +745,9 @@ export function GeoSceneCanvas({
     drape,
     spectralTop,
     includeOxides,
+    sampleGradeFilter,
+    clipState,
+    activePriorities,
   ]);
   const planes = useMemo(() => {
     const fc = resolvedProjectLayers.find((l) => l.id === "geology.structures")?.data;
@@ -597,6 +804,7 @@ export function GeoSceneCanvas({
       const c = f.geometry.coordinates;
       const lng = (c[0][0] + c[c.length - 1][0]) / 2;
       const lat = (c[0][1] + c[c.length - 1][1]) / 2;
+      if (clipState.center && !withinClipCorridor(clipState, [lng, lat])) continue;
       const z = (drape?.sample(lng, lat) ?? drape?.fallback ?? 0) + 4;
       discs.push({
         code: plane.code,
@@ -619,20 +827,20 @@ export function GeoSceneCanvas({
       pickable: true,
       parameters: { depthTest: false } as never,
     });
-  }, [mode, view, visibleLayerIds, resolvedProjectLayers, drape]);
+  }, [mode, view, visibleLayerIds, resolvedProjectLayers, drape, clipState]);
 
   // Anomalías extruidas: la base se apoya en el relieve, no en cota 0.
   const drapedSatLayer = useMemo(() => {
-    if (!satAnomaliesLayer || !drape) return satAnomaliesLayer;
+    if (!clippedSatAnomaliesLayer || !drape) return clippedSatAnomaliesLayer;
     type P = { rings: number[][][]; centroidLng: number; centroidLat: number };
-    return (satAnomaliesLayer as Layer).clone({
+    return (clippedSatAnomaliesLayer as Layer).clone({
       getPolygon: (d: P) => {
         const z = drape.sample(d.centroidLng, d.centroidLat) ?? drape.fallback;
         return d.rings.map((r) => r.map((p) => [p[0], p[1], z]));
       },
       updateTriggers: { getPolygon: [drape] },
     } as never);
-  }, [satAnomaliesLayer, drape]);
+  }, [clippedSatAnomaliesLayer, drape]);
 
   // Escena Sentinel-2 procesada por el pipeline del proyecto (índices reales,
   // malla de visualización). Se drapea sobre DEM/CAD sin test de profundidad.
@@ -682,6 +890,7 @@ export function GeoSceneCanvas({
     const syncSnapshotViewState = () => setSnapshotViewState(mapSnapshotViewState(map));
 
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-left");
+    map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: "metric" }), "bottom-left");
     map.on("load", () => {
       const overlay = new MapboxOverlay({
         interleaved: false,
@@ -700,7 +909,7 @@ export function GeoSceneCanvas({
           layer?: { props?: Record<string, unknown> } | null;
           object?: { properties?: Record<string, unknown> } | null;
         }) => {
-          if (sectionRef.current || measureRef.current) return false;
+          if (sectionRef.current || measureRef.current || clipRef.current) return false;
           const projectLayer = info.layer?.props?.geoProjectLayer as
             ResolvedProjectLayer | undefined;
           if (!projectLayer || !info.object) return false;
@@ -727,6 +936,10 @@ export function GeoSceneCanvas({
     map.on("click", (e) => {
       if (measureRef.current) {
         setMeasurePts((prev) => [...prev, [e.lngLat.lng, e.lngLat.lat]]);
+        return;
+      }
+      if (clipRef.current) {
+        setClipCenter([e.lngLat.lng, e.lngLat.lat]);
         return;
       }
       if (!sectionRef.current) return;
@@ -816,6 +1029,43 @@ export function GeoSceneCanvas({
     }
   }, [ready, terrainVisible, cadTerrain, view]);
 
+  // Geofísica regional pública (EMAG2/WGM2012): fuentes raster WMS que se
+  // agregan/quitan del estilo de MapLibre según su toggle, igual que el
+  // terreno. Contexto regional, no reemplaza geofísica de detalle del
+  // prospecto — ver caution en el registro de capas.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    const visibility: Record<string, boolean> = {
+      "geophysics.emag2": emag2Visible,
+      "geophysics.wgm2012": wgm2012Visible,
+    };
+    for (const source of REGIONAL_GEOPHYSICS_SOURCES) {
+      const layerId = source.sourceId;
+      const wantsVisible = visibility[source.id];
+      const hasLayer = map.getLayer(layerId);
+      if (wantsVisible && !hasLayer) {
+        if (!map.getSource(source.sourceId)) {
+          map.addSource(source.sourceId, {
+            type: "raster",
+            tiles: source.tiles,
+            tileSize: 256,
+            attribution: source.attribution,
+          });
+        }
+        map.addLayer({
+          id: layerId,
+          type: "raster",
+          source: source.sourceId,
+          paint: { "raster-opacity": 0.55 },
+        });
+      } else if (!wantsVisible && hasLayer) {
+        map.removeLayer(layerId);
+        if (map.getSource(source.sourceId)) map.removeSource(source.sourceId);
+      }
+    }
+  }, [ready, emag2Visible, wgm2012Visible]);
+
   useEffect(() => {
     if (project?.bbox) return;
     if (!mapRef.current || !active?.center_lat || !active?.center_lng) return;
@@ -834,12 +1084,12 @@ export function GeoSceneCanvas({
       processedLayer,
       ...projectGeoLayers,
       structurePlaneLayer,
-      targetsLayer,
+      clippedTargetsLayer,
       drapedSatLayer,
       ...holeColumnLayers,
       ...trajectoryLayers,
-      ...wireframeLayers,
-      anomaliesLayer,
+      ...clippedWireframeLayers,
+      clippedAnomaliesLayer,
       sectionLayer,
       measureLayer,
     ].filter(Boolean);
@@ -850,12 +1100,12 @@ export function GeoSceneCanvas({
     processedLayer,
     projectGeoLayers,
     structurePlaneLayer,
-    targetsLayer,
+    clippedTargetsLayer,
     drapedSatLayer,
     holeColumnLayers,
     trajectoryLayers,
-    wireframeLayers,
-    anomaliesLayer,
+    clippedWireframeLayers,
+    clippedAnomaliesLayer,
     sectionLayer,
     measureLayer,
   ]);
@@ -913,6 +1163,8 @@ export function GeoSceneCanvas({
       drill_intercepts: interceptCount > 0,
       geophysics_anomalies: Boolean(anomaliesLayer),
       geology_wireframes: wireframeCount > 0,
+      geophysics_emag2: emag2Visible,
+      geophysics_wgm2012: wgm2012Visible,
     };
     const rendered = sceneBindingsForMode(mode)
       .filter(
@@ -940,6 +1192,8 @@ export function GeoSceneCanvas({
     interceptCount,
     anomaliesLayer,
     wireframeCount,
+    emag2Visible,
+    wgm2012Visible,
   ]);
   const filterManifest = useMemo(
     () => sceneFilterManifest(filters),
@@ -992,10 +1246,20 @@ export function GeoSceneCanvas({
         onMeasuring={(v) => {
           setMeasuring(v);
           setMeasurePts([]);
-          if (v) setSectionOn(false);
+          if (v) {
+            setSectionOn(false);
+            setClipOn(false);
+          }
         }}
         measurePts={measurePts}
         elevations={measurePts.map((p) => drape?.sample(p[0], p[1]) ?? null)}
+        onViewPreset={
+          view === "3d"
+            ? (preset: MiningViewPreset) => {
+                mapRef.current?.easeTo({ ...miningViewCamera(preset), duration: 700 });
+              }
+            : undefined
+        }
         stereoOpen={stereoOpen}
         onStereo={setStereoOpen}
         planes={planes}
@@ -1011,9 +1275,21 @@ export function GeoSceneCanvas({
           setSectionOn((v) => !v);
           setSectionPts([]);
           setMeasuring(false);
+          setClipOn(false);
+        }}
+        clipOn={clipOn}
+        clipLabel={
+          clipOn ? (clipCenter ? "Corte 3D activo" : "Corte 3D: toca el mapa") : "Corte 3D"
+        }
+        onClip={() => {
+          setClipOn((v) => !v);
+          setSectionOn(false);
+          setMeasuring(false);
         }}
         propertyOn={propertyOpen}
         onProperty={() => setPropertyOpen((v) => !v)}
+        onGeologyMap={exportGeologyMap}
+        geologyMapBusy={geologyMapBusy}
       />
       {propertyOpen && (
         <PropertyAnalysisPanel
@@ -1093,6 +1369,21 @@ export function GeoSceneCanvas({
           onClose={() => {
             setSectionOn(false);
             setSectionPts([]);
+          }}
+        />
+      )}
+      {clipOn && (
+        <ClipPlanePanel
+          axis={clipAxis}
+          onAxis={setClipAxis}
+          strikeAzimuth={dominantStrikeAzimuth}
+          thicknessM={clipThicknessM}
+          onThickness={setClipThicknessM}
+          hasCenter={Boolean(clipCenter)}
+          onClearCenter={() => setClipCenter(null)}
+          onClose={() => {
+            setClipOn(false);
+            setClipCenter(null);
           }}
         />
       )}
