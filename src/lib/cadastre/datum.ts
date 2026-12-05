@@ -5,7 +5,8 @@ import proj4 from "proj4";
 import type { PedimentoResult } from "@/lib/pedimentoGeometry";
 
 export type Datum = "WGS84" | "PSAD56";
-export const PSAD56_NOTE = "PSAD56 calculado con 3 parámetros (EPSG:1201), precisión ±5–10 m: confirmar con perito.";
+export const PSAD56_NOTE =
+  "PSAD56 calculado con 3 parámetros (EPSG:1201), precisión ±5–10 m: confirmar con perito.";
 
 const def = (zone: number, datum: Datum) =>
   datum === "WGS84"
@@ -13,7 +14,12 @@ const def = (zone: number, datum: Datum) =>
     : `+proj=utm +zone=${zone} +south +ellps=intl +towgs84=-288,175,-376,0,0,0,0 +units=m +no_defs`;
 
 /** Proyecta un punto WGS84 (lng, lat) a UTM del datum indicado. */
-export function lngLatToUtm(lng: number, lat: number, zone: number, datum: Datum): [number, number] {
+export function lngLatToUtm(
+  lng: number,
+  lat: number,
+  zone: number,
+  datum: Datum,
+): [number, number] {
   return proj4("EPSG:4326", def(zone, datum), [lng, lat]) as [number, number];
 }
 
@@ -26,11 +32,19 @@ export function pedimentoInDatum(p: PedimentoResult, datum: Datum): PedimentoRes
   if (datum === "WGS84") return p;
   const c = p.cornersWgs84;
   const conv = (k: "NW" | "NE" | "SE" | "SW") => lngLatToUtm(c[k][0], c[k][1], p.huso, datum);
-  const cornersUtm = { NW: conv("NW"), NE: conv("NE"), SE: conv("SE"), SW: conv("SW") } as PedimentoResult["cornersUtm"];
+  const cornersUtm = {
+    NW: conv("NW"),
+    NE: conv("NE"),
+    SE: conv("SE"),
+    SW: conv("SW"),
+  } as PedimentoResult["cornersUtm"];
   return {
     ...p,
     cornersUtm,
-    caraNorteUtm: { E_centro: Math.round((cornersUtm.NW[0] + cornersUtm.NE[0]) / 2), N: Math.round((cornersUtm.NW[1] + cornersUtm.NE[1]) / 2) },
+    caraNorteUtm: {
+      E_centro: Math.round((cornersUtm.NW[0] + cornersUtm.NE[0]) / 2),
+      N: Math.round((cornersUtm.NW[1] + cornersUtm.NE[1]) / 2),
+    },
     datum: `PSAD56 / UTM ${p.huso}S`,
   };
 }

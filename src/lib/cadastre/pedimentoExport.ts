@@ -2,10 +2,25 @@
 import type { PedimentoResult } from "@/lib/pedimentoGeometry";
 
 export function pedimentoGeoJson(p: PedimentoResult, name = "Pedimento GeoCapitals") {
-  return JSON.stringify({
-    type: "FeatureCollection",
-    features: [{ ...p.rectangleWgs84, properties: { name, area_ha: p.areaHa, huso: p.huso, datum: p.datum, fuente: "Vacancia indicativa SERNAGEOMIN" } }],
-  }, null, 2);
+  return JSON.stringify(
+    {
+      type: "FeatureCollection",
+      features: [
+        {
+          ...p.rectangleWgs84,
+          properties: {
+            name,
+            area_ha: p.areaHa,
+            huso: p.huso,
+            datum: p.datum,
+            fuente: "Vacancia indicativa SERNAGEOMIN",
+          },
+        },
+      ],
+    },
+    null,
+    2,
+  );
 }
 
 export function pedimentoKml(p: PedimentoResult, name = "Pedimento GeoCapitals") {
@@ -22,7 +37,10 @@ export function pedimentoKml(p: PedimentoResult, name = "Pedimento GeoCapitals")
 export function downloadText(text: string, filename: string, mime: string) {
   const url = URL.createObjectURL(new Blob([text], { type: mime }));
   const a = document.createElement("a");
-  a.href = url; a.download = filename;
-  document.body.appendChild(a); a.click(); a.remove();
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }

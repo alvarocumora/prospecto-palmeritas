@@ -140,7 +140,9 @@ export function evaluatePriority(input: PriorityInput): PriorityResult {
     reasons.push("No se pudo consultar SERNAGEOMIN; el resultado es incompleto.");
   }
   if (senior.length > 0) {
-    reasons.push(`${senior.length} solicitud(es) ingresaron antes que la tuya y tienen preferencia.`);
+    reasons.push(
+      `${senior.length} solicitud(es) ingresaron antes que la tuya y tienen preferencia.`,
+    );
   }
   return { level, reasons, claims, senior };
 }
