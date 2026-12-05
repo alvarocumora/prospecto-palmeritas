@@ -48,9 +48,9 @@ describe("Project notification authorization", () => {
         roster,
       ),
     ).toEqual(["technical@example.com"]);
-    expect(() =>
-      resolveProjectNotificationRecipients(["outsider@example.com"], roster),
-    ).toThrow("Destinatarios no autorizados");
+    expect(() => resolveProjectNotificationRecipients(["outsider@example.com"], roster)).toThrow(
+      "Destinatarios no autorizados",
+    );
     expect(() => resolveProjectNotificationRecipients([], roster)).toThrow();
     expect(() => resolveProjectNotificationRecipients(undefined, [])).toThrow();
   });
