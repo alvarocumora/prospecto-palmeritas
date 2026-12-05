@@ -22,7 +22,11 @@ export const Route = createFileRoute("/api/public/tiles/pe")({
         const up = `${UPSTREAM}?bbox=${parsed.data.bbox}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&layers=show:${parsed.data.layer}&f=image`;
         const ok = (body: BodyInit, type: string, cache = "public, max-age=3600") =>
           new Response(body, {
-            headers: { "Content-Type": type, "Access-Control-Allow-Origin": "*", "Cache-Control": cache },
+            headers: {
+              "Content-Type": type,
+              "Access-Control-Allow-Origin": "*",
+              "Cache-Control": cache,
+            },
           });
         try {
           const res = await fetch(up, { signal: AbortSignal.timeout(20_000) });
@@ -41,7 +45,9 @@ export const Route = createFileRoute("/api/public/tiles/pe")({
 });
 
 const EMPTY_PNG = Uint8Array.from(
-  atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="),
+  atob(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  ),
   (c) => c.charCodeAt(0),
 );
 

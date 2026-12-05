@@ -156,7 +156,10 @@ export async function fetchNationalTramitePage(
       content_hash: hash32(`${rol}|EN TRAMITE`),
       source: "sernageomin-v2",
       source_url: "https://appsngmaz.sernageomin.cl/catastro_SNGM/home/index",
-      raw_payload: { ...p, provenance: "catastro SERNAGEOMIN (EN TRAMITE) · no es publicación de Boletín" },
+      raw_payload: {
+        ...p,
+        provenance: "catastro SERNAGEOMIN (EN TRAMITE) · no es publicación de Boletín",
+      },
     } satisfies BulletinRow;
   });
   const uniq = [...new Map(rows.map((r) => [r.content_hash, r])).values()];

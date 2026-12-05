@@ -55,7 +55,9 @@ export function PriorityCheckPanel({
           .catch(() => undefined),
         supabase
           .from("mining_bulletins")
-          .select("concession_name,publication_type,publication_date,centroid_lat,centroid_lng,source_url")
+          .select(
+            "concession_name,publication_type,publication_date,centroid_lat,centroid_lng,source_url",
+          )
           .gte("centroid_lat", la - d)
           .lte("centroid_lat", la + d)
           .gte("centroid_lng", ln - d)
@@ -116,36 +118,102 @@ export function PriorityCheckPanel({
         <strong>fecha de ingreso judicial</strong>, no la publicación ni el mapa.
       </div>
       <div className="flex flex-wrap items-end gap-2">
-        <label className="text-xs">Latitud<br /><input className={input} value={lat} onChange={(e) => setLat(e.target.value)} placeholder="-33.68" /></label>
-        <label className="text-xs">Longitud<br /><input className={input} value={lng} onChange={(e) => setLng(e.target.value)} placeholder="-71.21" /></label>
-        <label className="text-xs">Comuna (tribunal)<br /><input className={input} value={comuna} onChange={(e) => setComuna(e.target.value)} placeholder="Melipilla" /></label>
-        <label className="text-xs">Mi fecha de ingreso (opcional)<br /><input type="date" className={input} value={own} onChange={(e) => setOwn(e.target.value)} /></label>
-        <button onClick={run} disabled={busy} className="rounded bg-primary px-3 py-1.5 text-sm text-primary-foreground disabled:opacity-50">
+        <label className="text-xs">
+          Latitud
+          <br />
+          <input
+            className={input}
+            value={lat}
+            onChange={(e) => setLat(e.target.value)}
+            placeholder="-33.68"
+          />
+        </label>
+        <label className="text-xs">
+          Longitud
+          <br />
+          <input
+            className={input}
+            value={lng}
+            onChange={(e) => setLng(e.target.value)}
+            placeholder="-71.21"
+          />
+        </label>
+        <label className="text-xs">
+          Comuna (tribunal)
+          <br />
+          <input
+            className={input}
+            value={comuna}
+            onChange={(e) => setComuna(e.target.value)}
+            placeholder="Melipilla"
+          />
+        </label>
+        <label className="text-xs">
+          Mi fecha de ingreso (opcional)
+          <br />
+          <input
+            type="date"
+            className={input}
+            value={own}
+            onChange={(e) => setOwn(e.target.value)}
+          />
+        </label>
+        <button
+          onClick={run}
+          disabled={busy}
+          className="rounded bg-primary px-3 py-1.5 text-sm text-primary-foreground disabled:opacity-50"
+        >
           {busy ? "Revisando…" : "Revisar prioridad"}
         </button>
       </div>
       {err && <div className="text-sm text-destructive">{err}</div>}
       {res && (
         <div className="space-y-3">
-          <div className={`inline-block rounded border-2 px-3 py-1.5 text-sm font-semibold ${TONE[res.level]}`}>
+          <div
+            className={`inline-block rounded border-2 px-3 py-1.5 text-sm font-semibold ${TONE[res.level]}`}
+          >
             {LEVEL_LABEL[res.level]}
           </div>
           <ul className="list-disc pl-5 text-sm space-y-1">
-            {res.reasons.map((r) => <li key={r}>{r}</li>)}
+            {res.reasons.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
           </ul>
           {res.claims.length > 0 && (
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="text-left text-content-muted border-b border-hairline">
-                  <th className="py-1">Orden</th><th>Fuente</th><th>Solicitud</th><th>Ingreso judicial</th><th>Publicación</th><th>Distancia</th>
+                  <th className="py-1">Orden</th>
+                  <th>Fuente</th>
+                  <th>Solicitud</th>
+                  <th>Ingreso judicial</th>
+                  <th>Publicación</th>
+                  <th>Distancia</th>
                 </tr>
               </thead>
               <tbody>
                 {res.claims.map((c, i) => (
-                  <tr key={i} className={`border-b border-hairline ${res.senior.includes(c) ? "font-semibold" : ""}`}>
+                  <tr
+                    key={i}
+                    className={`border-b border-hairline ${res.senior.includes(c) ? "font-semibold" : ""}`}
+                  >
                     <td className="py-1">{i + 1}</td>
-                    <td>{c.source === "ojv" ? "OJV" : c.source === "boletin" ? "Boletín" : "SERNAGEOMIN"}</td>
-                    <td>{c.url ? <a className="underline" href={c.url} target="_blank" rel="noreferrer">{c.label}</a> : c.label}</td>
+                    <td>
+                      {c.source === "ojv"
+                        ? "OJV"
+                        : c.source === "boletin"
+                          ? "Boletín"
+                          : "SERNAGEOMIN"}
+                    </td>
+                    <td>
+                      {c.url ? (
+                        <a className="underline" href={c.url} target="_blank" rel="noreferrer">
+                          {c.label}
+                        </a>
+                      ) : (
+                        c.label
+                      )}
+                    </td>
                     <td>{c.filedAt ?? "Por confirmar en juzgado"}</td>
                     <td>{c.publishedAt ?? "—"}</td>
                     <td>{c.distanceKm != null ? `${c.distanceKm.toFixed(1)} km` : "—"}</td>
@@ -155,9 +223,10 @@ export function PriorityCheckPanel({
             </table>
           )}
           <p className="text-xs text-content-muted">
-            Resultado indicativo. Publicaciones del Boletín se buscan por centroide a ≤ {BULLETIN_RADIUS_KM} km;
-            causas OJV por comuna en los últimos {OJV_WINDOW_DAYS} días, según lo sincronizado en la plataforma.
-            No reemplaza el estudio de títulos ni el certificado del juzgado.
+            Resultado indicativo. Publicaciones del Boletín se buscan por centroide a ≤{" "}
+            {BULLETIN_RADIUS_KM} km; causas OJV por comuna en los últimos {OJV_WINDOW_DAYS} días,
+            según lo sincronizado en la plataforma. No reemplaza el estudio de títulos ni el
+            certificado del juzgado.
           </p>
         </div>
       )}
