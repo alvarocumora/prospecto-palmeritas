@@ -62,11 +62,20 @@ describe("legalRequest", () => {
   it("serializa vértices UTM, datum, tribunal y notas para tramitación desde catastro", () => {
     const msg = formatLegalTramiteMessage(
       "pedimento",
-      { name: "Álvaro", email: "alvaro@valle.cl", phone: "+56 9 1234 5678", notes: "Urgente esta semana" },
+      {
+        name: "Álvaro",
+        email: "alvaro@valle.cl",
+        phone: "+56 9 1234 5678",
+        notes: "Urgente esta semana",
+      },
       {
         kind: "pedimento",
         ped: SAMPLE_PED,
-        datos: { concesion: "LEONOR CERRO ALTO 1", comuna: "Illapel", tribunal: "Juzgado de Letras de Illapel" },
+        datos: {
+          concesion: "LEONOR CERRO ALTO 1",
+          comuna: "Illapel",
+          tribunal: "Juzgado de Letras de Illapel",
+        },
         pertenencias: [],
       },
     );

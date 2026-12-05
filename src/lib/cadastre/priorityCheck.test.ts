@@ -10,15 +10,21 @@ describe("evaluatePriority", () => {
   it("blanco en SERNAGEOMIN con ingreso OJV reciente es riesgo de prelación", () => {
     const r = evaluatePriority({
       ...base,
-      filings: [{ label: "V-1-2026", filedAt: "2026-10-01", matter: "Pedimento minero", url: null }],
-      bulletins: [{ label: "B", publishedAt: "2026-11-01", distanceKm: 1, insideGeometry: false, url: null }],
+      filings: [
+        { label: "V-1-2026", filedAt: "2026-10-01", matter: "Pedimento minero", url: null },
+      ],
+      bulletins: [
+        { label: "B", publishedAt: "2026-11-01", distanceKm: 1, insideGeometry: false, url: null },
+      ],
     });
     expect(r.level).toBe("riesgo_ojv");
   });
   it("publicación del Boletín a 5 km o menos condiciona la vacancia", () => {
     const r = evaluatePriority({
       ...base,
-      bulletins: [{ label: "B", publishedAt: "2026-09-01", distanceKm: 5, insideGeometry: false, url: null }],
+      bulletins: [
+        { label: "B", publishedAt: "2026-09-01", distanceKm: 5, insideGeometry: false, url: null },
+      ],
     });
     expect(r.level).toBe("condicionado");
   });
@@ -26,8 +32,20 @@ describe("evaluatePriority", () => {
     const r = evaluatePriority({
       ...base,
       bulletins: [
-        { label: "lejos", publishedAt: "2026-11-01", distanceKm: 5.1, insideGeometry: false, url: null },
-        { label: "vieja", publishedAt: "2026-05-01", distanceKm: 1, insideGeometry: false, url: null },
+        {
+          label: "lejos",
+          publishedAt: "2026-11-01",
+          distanceKm: 5.1,
+          insideGeometry: false,
+          url: null,
+        },
+        {
+          label: "vieja",
+          publishedAt: "2026-05-01",
+          distanceKm: 1,
+          insideGeometry: false,
+          url: null,
+        },
       ],
     });
     expect(r.level).toBe("libre_indicativo");

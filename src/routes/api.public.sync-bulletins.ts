@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
-import { fetchHolderBulletins, fetchNationalTramitePage, NATIONAL_PAGE_SIZE } from "@/lib/bulletinSync";
+import {
+  fetchHolderBulletins,
+  fetchNationalTramitePage,
+  NATIONAL_PAGE_SIZE,
+} from "@/lib/bulletinSync";
 
 // Sync del Boletín Oficial de Minería (watch-driven).
 // Cron-triggered (HMAC x-cron-secret). Por cada titular vigilado consulta su

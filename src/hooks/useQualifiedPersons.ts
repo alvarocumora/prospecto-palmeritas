@@ -80,24 +80,21 @@ export function useQualifiedPersons() {
     }
     setLoading(true);
     try {
-      const [
-        qpData,
-        { data: rData, error: rErr },
-        { data: sData, error: sErr },
-      ] = await Promise.all([
-        // Directorio seguro: sin firma, CV, licencia ni historial CDV de terceros
-        fetchQpDirectory({ data: { projectId: active.id } }),
-        supabase
-          .from("technical_reports")
-          .select("*")
-          .eq("project_id", active.id)
-          .order("created_at", { ascending: false }),
-        supabase
-          .from("technical_report_sections")
-          .select("*")
-          .eq("project_id", active.id)
-          .order("section_no"),
-      ]);
+      const [qpData, { data: rData, error: rErr }, { data: sData, error: sErr }] =
+        await Promise.all([
+          // Directorio seguro: sin firma, CV, licencia ni historial CDV de terceros
+          fetchQpDirectory({ data: { projectId: active.id } }),
+          supabase
+            .from("technical_reports")
+            .select("*")
+            .eq("project_id", active.id)
+            .order("created_at", { ascending: false }),
+          supabase
+            .from("technical_report_sections")
+            .select("*")
+            .eq("project_id", active.id)
+            .order("section_no"),
+        ]);
       if (rErr) throw rErr;
       if (sErr) throw sErr;
       const dirRows = (qpData ?? []) as Array<Partial<QualifiedPerson>>;

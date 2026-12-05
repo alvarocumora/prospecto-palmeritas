@@ -244,11 +244,16 @@ const IS_EXPLOT = ["in", "EXPLOTA", UP("TIPO_CONCESION")];
 /** Expresión MapLibre equivalente a colorForConcesion. */
 const SITUACION_EXPR = [
   "case",
-  IS_ELIM, MAP_COLORS.eliminada,
-  ["all", IS_TRAM, IS_EXPLOT], MAP_COLORS.explotacionTram,
-  IS_TRAM, MAP_COLORS.exploracionTram,
-  IS_EXPLOT, MAP_COLORS.explotacionConst,
-  ["in", "EXPLORA", UP("TIPO_CONCESION")], MAP_COLORS.exploracionConst,
+  IS_ELIM,
+  MAP_COLORS.eliminada,
+  ["all", IS_TRAM, IS_EXPLOT],
+  MAP_COLORS.explotacionTram,
+  IS_TRAM,
+  MAP_COLORS.exploracionTram,
+  IS_EXPLOT,
+  MAP_COLORS.explotacionConst,
+  ["in", "EXPLORA", UP("TIPO_CONCESION")],
+  MAP_COLORS.exploracionConst,
   MAP_COLORS.otro,
 ] as unknown as import("maplibre-gl").ExpressionSpecification;
 
@@ -393,7 +398,9 @@ function NationalCatastroMap() {
     try {
       const [vigentes, eliminadas] = await Promise.all([
         queryExtent(SNGM_CONCESIONES_URL, buildWhere(st.tipo, st.situacion)),
-        st.showEliminadas ? queryExtent(SNGM_ELIMINADAS_POLY_URL, "SITUACION_CONCESION = 'ELIMINADA'") : Promise.resolve([]),
+        st.showEliminadas
+          ? queryExtent(SNGM_ELIMINADAS_POLY_URL, "SITUACION_CONCESION = 'ELIMINADA'")
+          : Promise.resolve([]),
       ]);
       if (seq !== fetchSeq.current) return;
       featuresRef.current = { vigentes, eliminadas };
@@ -472,7 +479,13 @@ function NationalCatastroMap() {
             },
             layers: [
               { id: "base", type: "raster", source: "base" },
-              { id: "osm", type: "raster", source: "osm", paint: { "raster-opacity": 0 }, layout: { visibility: "none" } },
+              {
+                id: "osm",
+                type: "raster",
+                source: "osm",
+                paint: { "raster-opacity": 0 },
+                layout: { visibility: "none" },
+              },
               {
                 id: "eliminadas-fill",
                 type: "fill",
@@ -508,14 +521,24 @@ function NationalCatastroMap() {
                 id: "concesiones-line",
                 type: "line",
                 source: "concesiones",
-                filter: ["!", ["in", "TRAMITE", ["upcase", ["to-string", ["get", "SITUACION_CONCESION"]]]]],
-                paint: { "line-color": SITUACION_EXPR, "line-width": ["case", IS_EXPLOT, 2.2, 1.8] as never },
+                filter: [
+                  "!",
+                  ["in", "TRAMITE", ["upcase", ["to-string", ["get", "SITUACION_CONCESION"]]]],
+                ],
+                paint: {
+                  "line-color": SITUACION_EXPR,
+                  "line-width": ["case", IS_EXPLOT, 2.2, 1.8] as never,
+                },
               },
               {
                 id: "concesiones-tramite-line",
                 type: "line",
                 source: "concesiones",
-                filter: ["in", "TRAMITE", ["upcase", ["to-string", ["get", "SITUACION_CONCESION"]]]],
+                filter: [
+                  "in",
+                  "TRAMITE",
+                  ["upcase", ["to-string", ["get", "SITUACION_CONCESION"]]],
+                ],
                 paint: {
                   "line-color": SITUACION_EXPR,
                   "line-width": 2.2,
@@ -528,10 +551,18 @@ function NationalCatastroMap() {
         map.touchZoomRotate.disableRotation();
         // Rutas y nombres de ciudades encima de los polígonos para orientarse.
         map.once("load", () => {
-          map!.addLayer({ id: "refs", type: "raster", source: "refs", paint: { "raster-opacity": 0.9 } });
+          map!.addLayer({
+            id: "refs",
+            type: "raster",
+            source: "refs",
+            paint: { "raster-opacity": 0.9 },
+          });
           map!.addLayer({ id: "places", type: "raster", source: "places" });
         });
-        map.addControl(new maplibregl.ScaleControl({ unit: "metric", maxWidth: 120 }), "bottom-left");
+        map.addControl(
+          new maplibregl.ScaleControl({ unit: "metric", maxWidth: 120 }),
+          "bottom-left",
+        );
         map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
         mapObjRef.current = map;
 
@@ -542,7 +573,12 @@ function NationalCatastroMap() {
         map.on("click", "eliminadas-fill", (e) => {
           if (map!.queryRenderedFeatures(e.point, { layers: ["concesiones-fill"] }).length) return;
           const f = e.features?.[0];
-          if (f?.properties) setSelected({ ...f.properties, SITUACION_CONCESION: "ELIMINADA", __bbox: geomBbox(f.geometry) });
+          if (f?.properties)
+            setSelected({
+              ...f.properties,
+              SITUACION_CONCESION: "ELIMINADA",
+              __bbox: geomBbox(f.geometry),
+            });
         });
         for (const id of ["concesiones-fill", "eliminadas-fill"]) {
           map.on("mouseenter", id, () => (map!.getCanvas().style.cursor = "pointer"));
@@ -620,7 +656,8 @@ function NationalCatastroMap() {
     const map = mapObjRef.current;
     if (!mapReady || !map) return;
     for (const id of ["refs", "places"])
-      if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", showLabels ? "visible" : "none");
+      if (map.getLayer(id))
+        map.setLayoutProperty(id, "visibility", showLabels ? "visible" : "none");
   }, [showLabels, mapReady]);
 
   // Cambio de basemap.
@@ -922,7 +959,10 @@ function NationalCatastroMap() {
 
         {toolsOpen && (
           <div className="absolute top-2 right-14 bottom-24 sm:bottom-3 left-2 sm:left-auto sm:w-[380px] z-[600] print:hidden">
-            <CatastroWorkbench map={mapReady ? mapObjRef.current : null} onClose={() => setToolsOpen(false)} />
+            <CatastroWorkbench
+              map={mapReady ? mapObjRef.current : null}
+              onClose={() => setToolsOpen(false)}
+            />
           </div>
         )}
 
@@ -1009,16 +1049,29 @@ function NationalCatastroMap() {
               <button
                 type="button"
                 onClick={() => {
-                  const dead = /ELIMIN|CADUC|EXTING/i.test(String(selected.SITUACION_CONCESION ?? ""));
+                  const dead = /ELIMIN|CADUC|EXTING/i.test(
+                    String(selected.SITUACION_CONCESION ?? ""),
+                  );
                   setToolsOpen(true);
-                  setTimeout(() => window.dispatchEvent(new CustomEvent("catastro:design-from", {
-                    detail: { bbox: selected.__bbox, label: `${dead ? "Caducada" : "Huella de"} ROL ${rolOf(selected) || "s/r"}` },
-                  })), 150);
+                  setTimeout(
+                    () =>
+                      window.dispatchEvent(
+                        new CustomEvent("catastro:design-from", {
+                          detail: {
+                            bbox: selected.__bbox,
+                            label: `${dead ? "Caducada" : "Huella de"} ROL ${rolOf(selected) || "s/r"}`,
+                          },
+                        }),
+                      ),
+                    150,
+                  );
                   setSelected(null);
                 }}
                 className="mt-2.5 w-full rounded bg-primary px-2 py-1.5 text-[11px] font-mono text-primary-foreground"
               >
-                {/ELIMIN|CADUC|EXTING/i.test(String(selected.SITUACION_CONCESION ?? "")) ? "Diseñar sobre esta caducada" : "Diseñar sobre esta huella"}
+                {/ELIMIN|CADUC|EXTING/i.test(String(selected.SITUACION_CONCESION ?? ""))
+                  ? "Diseñar sobre esta caducada"
+                  : "Diseñar sobre esta huella"}
               </button>
             )}
             {rolOf(selected) && (
@@ -1082,8 +1135,16 @@ function NationalCatastroMap() {
             <>
               <LegendRow color={MAP_COLORS.explotacionConst} label="Explotación constituida" />
               <LegendRow color={MAP_COLORS.exploracionConst} label="Exploración constituida" />
-              <LegendRow color={MAP_COLORS.explotacionTram} label="Explotación en trámite (manifestación)" dashed />
-              <LegendRow color={MAP_COLORS.exploracionTram} label="Exploración en trámite (pedimento)" dashed />
+              <LegendRow
+                color={MAP_COLORS.explotacionTram}
+                label="Explotación en trámite (manifestación)"
+                dashed
+              />
+              <LegendRow
+                color={MAP_COLORS.exploracionTram}
+                label="Exploración en trámite (pedimento)"
+                dashed
+              />
               <LegendRow color={MAP_COLORS.eliminada} label="Caducada / eliminada" dashed />
               {featureCount != null && !needsZoom && (
                 <div className="pt-1 border-t border-border/60 text-foreground">
@@ -1146,7 +1207,12 @@ function geomBbox(g: GeoJSON.Geometry): [number, number, number, number] | null 
   };
   if ("coordinates" in g) walk(g.coordinates);
   if (!pts.length) return null;
-  return [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))];
+  return [
+    Math.min(...pts.map((p) => p[0])),
+    Math.min(...pts.map((p) => p[1])),
+    Math.max(...pts.map((p) => p[0])),
+    Math.max(...pts.map((p) => p[1])),
+  ];
 }
 
 function LegendRow({ color, label, dashed }: { color: string; label: string; dashed?: boolean }) {

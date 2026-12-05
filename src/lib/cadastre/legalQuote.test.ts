@@ -24,8 +24,12 @@ describe("legalQuote", () => {
   });
 
   it("exige pertenencias de manifestación entre 1 y 10 ha", () => {
-    expect(validateLegalQuote({ ...BASE, service: "manifestacion", areaHa: 0.5 })).toContain("1 y 10 ha");
-    expect(validateLegalQuote({ ...BASE, service: "manifestacion", areaHa: 11 })).toContain("1 y 10 ha");
+    expect(validateLegalQuote({ ...BASE, service: "manifestacion", areaHa: 0.5 })).toContain(
+      "1 y 10 ha",
+    );
+    expect(validateLegalQuote({ ...BASE, service: "manifestacion", areaHa: 11 })).toContain(
+      "1 y 10 ha",
+    );
     expect(validateLegalQuote({ ...BASE, service: "manifestacion", areaHa: 10 })).toBeNull();
   });
 
