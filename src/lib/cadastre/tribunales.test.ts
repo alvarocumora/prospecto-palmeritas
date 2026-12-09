@@ -3,7 +3,10 @@ import { suggestTribunal } from "./tribunales";
 
 describe("suggestTribunal", () => {
   it("San Pedro va al Juzgado de Letras de Melipilla", () => {
-    expect(suggestTribunal("SAN PEDRO")).toEqual({ tribunal: "Juzgado de Letras de Melipilla", known: true });
+    expect(suggestTribunal("SAN PEDRO")).toEqual({
+      tribunal: "Juzgado de Letras de Melipilla",
+      known: true,
+    });
   });
   it("Salamanca va a Illapel (sin tildes/mayúsculas)", () => {
     expect(suggestTribunal("salamanca").tribunal).toBe("Juzgado de Letras de Illapel");

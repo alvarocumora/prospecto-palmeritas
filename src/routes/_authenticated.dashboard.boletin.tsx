@@ -56,7 +56,9 @@ function BoletinModule() {
   } = useCourtCaseAlerts(active?.id ?? null);
   const [syncing, setSyncing] = useState(false);
   const [syncingPjud, setSyncingPjud] = useState(false);
-  const [tab, setTab] = useState<"legal" | "alerts" | "all" | "pjud" | "watch" | "prioridad">("legal");
+  const [tab, setTab] = useState<"legal" | "alerts" | "all" | "pjud" | "watch" | "prioridad">(
+    "legal",
+  );
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState<string>("all");
 

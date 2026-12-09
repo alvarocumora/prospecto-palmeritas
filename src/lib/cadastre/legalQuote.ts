@@ -1,5 +1,9 @@
 import { getLegalService } from "./legalServices";
-import { validateLegalContact, type LegalContactFields, type LegalServiceType } from "./legalRequest";
+import {
+  validateLegalContact,
+  type LegalContactFields,
+  type LegalServiceType,
+} from "./legalRequest";
 
 export type LegalApplicantType = "persona" | "sociedad";
 export type LegalTiming = "evaluacion" | "prioritario" | "presupuesto";
@@ -26,7 +30,9 @@ export const LEGAL_TIMING_LABELS: Record<LegalTiming, string> = {
   presupuesto: "Solicitar alcance y presupuesto",
 };
 
-export function quoteTotalAreaHa(details: Pick<LegalQuoteDetails, "areaHa" | "requestCount">): number {
+export function quoteTotalAreaHa(
+  details: Pick<LegalQuoteDetails, "areaHa" | "requestCount">,
+): number {
   return details.areaHa * details.requestCount;
 }
 
@@ -45,7 +51,11 @@ export function validateLegalQuote(details: LegalQuoteDetails): string | null {
   if (details.service === "manifestacion" && details.areaHa < 1) {
     return "Cada pertenencia de manifestación debe tener entre 1 y 10 ha.";
   }
-  if (!Number.isInteger(details.requestCount) || details.requestCount < 1 || details.requestCount > 20) {
+  if (
+    !Number.isInteger(details.requestCount) ||
+    details.requestCount < 1 ||
+    details.requestCount > 20
+  ) {
     return "Indica entre 1 y 20 solicitudes por cotización.";
   }
   return null;

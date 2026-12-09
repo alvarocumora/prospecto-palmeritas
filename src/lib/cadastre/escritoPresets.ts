@@ -12,6 +12,7 @@ export const PRESET_VALLE_ESCONDIDO: EscritoDatos = {
   fantasia: "MINERA VALLE ESCONDIDO SpA",
   rutRepresentada: "78.524.757-4",
   cargo: "gerente general",
-  domicilio: "calle Cerro El Plomo N° 5420, oficina 906, comuna de Las Condes, Región Metropolitana",
+  domicilio:
+    "calle Cerro El Plomo N° 5420, oficina 906, comuna de Las Condes, Región Metropolitana",
   email: "aoliva@ligniumenergy.com",
 };

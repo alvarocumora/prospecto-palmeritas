@@ -138,8 +138,7 @@ export function LegalServicePage({ initialService }: { initialService: LegalServ
   };
 
   const totalArea = quoteTotalAreaHa(details);
-  const formatArea = (value: number) =>
-    value.toLocaleString("es-CL", { maximumFractionDigits: 2 });
+  const formatArea = (value: number) => value.toLocaleString("es-CL", { maximumFractionDigits: 2 });
 
   return (
     <MarketingPage
@@ -149,10 +148,14 @@ export function LegalServicePage({ initialService }: { initialService: LegalServ
     >
       <div className="mb-8 flex flex-wrap gap-3">
         <BrandButton asChild>
-          <a href="#cotizador">Configurar cotización <ArrowRight /></a>
+          <a href="#cotizador">
+            Configurar cotización <ArrowRight />
+          </a>
         </BrandButton>
         <BrandButton asChild variant="outline">
-          <Link to="/catastro/mapa">Diseñar en el mapa <Map /></Link>
+          <Link to="/catastro/mapa">
+            Diseñar en el mapa <Map />
+          </Link>
         </BrandButton>
       </div>
 
@@ -209,14 +212,20 @@ export function LegalServicePage({ initialService }: { initialService: LegalServ
         </div>
       </section>
 
-      <section id="cotizador" className="scroll-mt-24 border-t border-hairline pt-12" aria-labelledby="cotizador-title">
+      <section
+        id="cotizador"
+        className="scroll-mt-24 border-t border-hairline pt-12"
+        aria-labelledby="cotizador-title"
+      >
         <div className="max-w-3xl">
           <Eyebrow className="mb-3">Cotizador de alcance</Eyebrow>
           <h2 id="cotizador-title" className="font-serif text-3xl text-content">
             Define tu trámite y envía una solicitud completa
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-content-muted">
-            Calculamos la superficie total y ordenamos los antecedentes. Los honorarios y gastos externos quedan a confirmar mediante una propuesta escrita; no se publican tarifas ficticias.
+            Calculamos la superficie total y ordenamos los antecedentes. Los honorarios y gastos
+            externos quedan a confirmar mediante una propuesta escrita; no se publican tarifas
+            ficticias.
           </p>
         </div>
 
@@ -227,7 +236,9 @@ export function LegalServicePage({ initialService }: { initialService: LegalServ
                 <CheckCircle2 className="h-9 w-9 text-accent-brand" />
                 <h3 className="mt-4 font-serif text-3xl text-content">Solicitud registrada</h3>
                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-content-muted">
-                  El equipo recibió el alcance de {service.shortTitle} para {details.comuna.trim()}, con {formatArea(totalArea)} ha preliminares. La respuesta no implica aceptación del encargo ni confirmación de disponibilidad.
+                  El equipo recibió el alcance de {service.shortTitle} para {details.comuna.trim()},
+                  con {formatArea(totalArea)} ha preliminares. La respuesta no implica aceptación
+                  del encargo ni confirmación de disponibilidad.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <BrandButton type="button" variant="outline" onClick={() => mut.reset()}>
@@ -288,19 +299,39 @@ export function LegalServicePage({ initialService }: { initialService: LegalServ
                         className="brand-input"
                       />
                     </Field>
-                    <Field label={details.service === "manifestacion" ? "Hectáreas por pertenencia *" : "Hectáreas por solicitud *"}>
+                    <Field
+                      label={
+                        details.service === "manifestacion"
+                          ? "Hectáreas por pertenencia *"
+                          : "Hectáreas por solicitud *"
+                      }
+                    >
                       <input
                         required
                         type="number"
                         min={details.service === "manifestacion" ? 1 : 0.01}
-                        max={details.service === "pedimento" ? 5000 : details.service === "manifestacion" ? 10 : undefined}
+                        max={
+                          details.service === "pedimento"
+                            ? 5000
+                            : details.service === "manifestacion"
+                              ? 10
+                              : undefined
+                        }
                         step="0.01"
                         value={details.areaHa}
-                        onChange={(event) => setDetails({ ...details, areaHa: Number(event.target.value) })}
+                        onChange={(event) =>
+                          setDetails({ ...details, areaHa: Number(event.target.value) })
+                        }
                         className="brand-input"
                       />
                     </Field>
-                    <Field label={details.service === "manifestacion" ? "Número de pertenencias *" : "Número de solicitudes *"}>
+                    <Field
+                      label={
+                        details.service === "manifestacion"
+                          ? "Número de pertenencias *"
+                          : "Número de solicitudes *"
+                      }
+                    >
                       <input
                         required
                         type="number"
@@ -308,25 +339,36 @@ export function LegalServicePage({ initialService }: { initialService: LegalServ
                         max={20}
                         step={1}
                         value={details.requestCount}
-                        onChange={(event) => setDetails({ ...details, requestCount: Number(event.target.value) })}
+                        onChange={(event) =>
+                          setDetails({ ...details, requestCount: Number(event.target.value) })
+                        }
                         className="brand-input"
                       />
                     </Field>
                     <Field label="Quién solicitaría">
                       <select
                         value={details.applicantType}
-                        onChange={(event) => setDetails({ ...details, applicantType: event.target.value as LegalApplicantType })}
+                        onChange={(event) =>
+                          setDetails({
+                            ...details,
+                            applicantType: event.target.value as LegalApplicantType,
+                          })
+                        }
                         className="brand-input"
                       >
                         {Object.entries(LEGAL_APPLICANT_LABELS).map(([value, label]) => (
-                          <option key={value} value={value}>{label}</option>
+                          <option key={value} value={value}>
+                            {label}
+                          </option>
                         ))}
                       </select>
                     </Field>
                     <Field label="Diseño catastral">
                       <select
                         value={details.hasDesign ? "si" : "no"}
-                        onChange={(event) => setDetails({ ...details, hasDesign: event.target.value === "si" })}
+                        onChange={(event) =>
+                          setDetails({ ...details, hasDesign: event.target.value === "si" })
+                        }
                         className="brand-input"
                       >
                         <option value="no">Necesito diseñarlo o revisarlo</option>
@@ -338,11 +380,15 @@ export function LegalServicePage({ initialService }: { initialService: LegalServ
                     <Field label="Objetivo de la solicitud">
                       <select
                         value={details.timing}
-                        onChange={(event) => setDetails({ ...details, timing: event.target.value as LegalTiming })}
+                        onChange={(event) =>
+                          setDetails({ ...details, timing: event.target.value as LegalTiming })
+                        }
                         className="brand-input"
                       >
                         {Object.entries(LEGAL_TIMING_LABELS).map(([value, label]) => (
-                          <option key={value} value={value}>{label}</option>
+                          <option key={value} value={value}>
+                            {label}
+                          </option>
                         ))}
                       </select>
                     </Field>
@@ -392,7 +438,9 @@ export function LegalServicePage({ initialService }: { initialService: LegalServ
                         maxLength={200}
                         autoComplete="organization"
                         value={contact.organization}
-                        onChange={(event) => setContact({ ...contact, organization: event.target.value })}
+                        onChange={(event) =>
+                          setContact({ ...contact, organization: event.target.value })
+                        }
                         className="brand-input"
                       />
                     </Field>
@@ -412,8 +460,14 @@ export function LegalServicePage({ initialService }: { initialService: LegalServ
                 </fieldset>
 
                 {(validationError || mut.isError) && (
-                  <p role="alert" className="mt-4 border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-                    {validationError ?? (mut.error instanceof Error ? mut.error.message : "No pudimos registrar la solicitud.")}
+                  <p
+                    role="alert"
+                    className="mt-4 border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+                  >
+                    {validationError ??
+                      (mut.error instanceof Error
+                        ? mut.error.message
+                        : "No pudimos registrar la solicitud.")}
                   </p>
                 )}
 
@@ -430,7 +484,10 @@ export function LegalServicePage({ initialService }: { initialService: LegalServ
             )}
           </form>
 
-          <aside className="border border-hairline bg-surface-2 p-5 lg:sticky lg:top-24" aria-live="polite">
+          <aside
+            className="border border-hairline bg-surface-2 p-5 lg:sticky lg:top-24"
+            aria-live="polite"
+          >
             <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-accent-brand">
               <Scale className="h-4 w-4" /> Resumen de alcance
             </div>
@@ -438,14 +495,22 @@ export function LegalServicePage({ initialService }: { initialService: LegalServ
             <dl className="mt-5 space-y-3 border-y border-hairline py-4 text-sm">
               <SummaryRow label="Ubicación" value={details.comuna.trim() || "Por indicar"} />
               <SummaryRow label="Solicitudes" value={String(details.requestCount || 0)} />
-              <SummaryRow label="Superficie unitaria" value={`${formatArea(details.areaHa || 0)} ha`} />
-              <SummaryRow label="Superficie total" value={`${formatArea(totalArea || 0)} ha`} emphasize />
+              <SummaryRow
+                label="Superficie unitaria"
+                value={`${formatArea(details.areaHa || 0)} ha`}
+              />
+              <SummaryRow
+                label="Superficie total"
+                value={`${formatArea(totalArea || 0)} ha`}
+                emphasize
+              />
             </dl>
             <div className="mt-5">
               <div className="text-xs text-content-muted">Honorarios profesionales</div>
               <div className="mt-1 font-serif text-2xl text-content">A confirmar</div>
               <p className="mt-2 text-xs leading-relaxed text-content-muted">
-                La propuesta separará honorarios, tasas, publicaciones, mensura y otros gastos externos que correspondan.
+                La propuesta separará honorarios, tasas, publicaciones, mensura y otros gastos
+                externos que correspondan.
               </p>
             </div>
             <div className="mt-5 border-t border-hairline pt-5">
@@ -467,7 +532,9 @@ export function LegalServicePage({ initialService }: { initialService: LegalServ
 
       <section className="mt-14 border-t border-hairline pt-12" aria-labelledby="preguntas-legales">
         <Eyebrow className="mb-3">Antes de solicitar</Eyebrow>
-        <h2 id="preguntas-legales" className="font-serif text-3xl text-content">Preguntas frecuentes</h2>
+        <h2 id="preguntas-legales" className="font-serif text-3xl text-content">
+          Preguntas frecuentes
+        </h2>
         <div className="mt-6 divide-y divide-hairline border-y border-hairline">
           {FAQ.map((item) => (
             <details key={item.q} className="group py-4">
@@ -494,11 +561,25 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function SummaryRow({ label, value, emphasize = false }: { label: string; value: string; emphasize?: boolean }) {
+function SummaryRow({
+  label,
+  value,
+  emphasize = false,
+}: {
+  label: string;
+  value: string;
+  emphasize?: boolean;
+}) {
   return (
     <div className="flex items-baseline justify-between gap-4">
       <dt className="text-content-muted">{label}</dt>
-      <dd className={emphasize ? "text-right font-semibold text-accent-brand" : "text-right text-content"}>{value}</dd>
+      <dd
+        className={
+          emphasize ? "text-right font-semibold text-accent-brand" : "text-right text-content"
+        }
+      >
+        {value}
+      </dd>
     </div>
   );
 }

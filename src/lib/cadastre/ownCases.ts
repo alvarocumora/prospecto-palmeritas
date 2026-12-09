@@ -21,20 +21,110 @@ export type OwnCase = {
 export const TGR_DAYS = 30;
 const KEY = "gc:own-cases:v1";
 
-const seed = (name: string, rit: string, court: string, filedAt: string, ha: number | null, decision: CaseDecision, note?: string): OwnCase =>
-  ({ id: `${rit}-${name}`, name, rit, court, filedAt, ha, decision, paid: false, note, geometry: null });
+const seed = (
+  name: string,
+  rit: string,
+  court: string,
+  filedAt: string,
+  ha: number | null,
+  decision: CaseDecision,
+  note?: string,
+): OwnCase => ({
+  id: `${rit}-${name}`,
+  name,
+  rit,
+  court,
+  filedAt,
+  ha,
+  decision,
+  paid: false,
+  note,
+  geometry: null,
+});
 
 /** Solicitudes del 17-nov-2026 según la auditoría de esta conversación (sin geometría cargada). */
 export const SEED_CASES: OwnCase[] = [
-  seed("MARTINA 13", "V-326-2026", "Juzgado de Letras de Los Vilos", "2026-11-17", 300, "pagar", "Flanco suroeste Tilama"),
-  seed("FRENTE LOS VILOS 3", "V-328-2026", "Juzgado de Letras de Los Vilos", "2026-11-17", 220, "evaluar", "Colinda con núcleo Tilama, sin faena visible"),
-  seed("MARTINA SATURNO", "V-327-2026", "Juzgado de Letras de Los Vilos", "2026-11-17", 300, "dejar_vencer", "Labor ocupada por terceros"),
-  seed("ELARA LAS PALMAS", "V-443-2026", "Juzgado de Letras de La Ligua", "2026-11-17", 300, "dejar_vencer", "Desplazada 3,6 km de la faena"),
-  seed("LEONOR CANGALLA", "V-444-2026", "Juzgado de Letras de La Ligua", "2026-11-17", 300, "dejar_vencer", "Fondo agrícola"),
-  seed("LEONOR LOS SAPOS", "V-249-2026", "—", "2026-11-17", 300, "dejar_vencer", "18,8 km de la trinchera"),
-  seed("ELARA CALIFORNIA", "V-166-2026", "—", "2026-11-17", 300, "dejar_vencer", "19 km de la faena"),
-  seed("MARTINA INDIO", "V-540-2026", "Juzgado de Letras de Illapel", "2026-11-17", 300, "dejar_vencer", "8,8 km de la faena"),
-  seed("LEONOR COLLIGUAY", "V-132-2026", "—", "2026-11-17", 300, "dejar_vencer", "7,4 km de la faena"),
+  seed(
+    "MARTINA 13",
+    "V-326-2026",
+    "Juzgado de Letras de Los Vilos",
+    "2026-11-17",
+    300,
+    "pagar",
+    "Flanco suroeste Tilama",
+  ),
+  seed(
+    "FRENTE LOS VILOS 3",
+    "V-328-2026",
+    "Juzgado de Letras de Los Vilos",
+    "2026-11-17",
+    220,
+    "evaluar",
+    "Colinda con núcleo Tilama, sin faena visible",
+  ),
+  seed(
+    "MARTINA SATURNO",
+    "V-327-2026",
+    "Juzgado de Letras de Los Vilos",
+    "2026-11-17",
+    300,
+    "dejar_vencer",
+    "Labor ocupada por terceros",
+  ),
+  seed(
+    "ELARA LAS PALMAS",
+    "V-443-2026",
+    "Juzgado de Letras de La Ligua",
+    "2026-11-17",
+    300,
+    "dejar_vencer",
+    "Desplazada 3,6 km de la faena",
+  ),
+  seed(
+    "LEONOR CANGALLA",
+    "V-444-2026",
+    "Juzgado de Letras de La Ligua",
+    "2026-11-17",
+    300,
+    "dejar_vencer",
+    "Fondo agrícola",
+  ),
+  seed(
+    "LEONOR LOS SAPOS",
+    "V-249-2026",
+    "—",
+    "2026-11-17",
+    300,
+    "dejar_vencer",
+    "18,8 km de la trinchera",
+  ),
+  seed(
+    "ELARA CALIFORNIA",
+    "V-166-2026",
+    "—",
+    "2026-11-17",
+    300,
+    "dejar_vencer",
+    "19 km de la faena",
+  ),
+  seed(
+    "MARTINA INDIO",
+    "V-540-2026",
+    "Juzgado de Letras de Illapel",
+    "2026-11-17",
+    300,
+    "dejar_vencer",
+    "8,8 km de la faena",
+  ),
+  seed(
+    "LEONOR COLLIGUAY",
+    "V-132-2026",
+    "—",
+    "2026-11-17",
+    300,
+    "dejar_vencer",
+    "7,4 km de la faena",
+  ),
   seed("LEONOR HONDA", "V-133-2026", "—", "2026-11-17", 300, "dejar_vencer", "2,6 km de la faena"),
 ];
 
@@ -43,7 +133,9 @@ export function loadCases(): OwnCase[] {
   try {
     const raw = window.localStorage.getItem(KEY);
     return raw ? (JSON.parse(raw) as OwnCase[]) : SEED_CASES;
-  } catch { return SEED_CASES; }
+  } catch {
+    return SEED_CASES;
+  }
 }
 export function saveCases(list: OwnCase[]) {
   window.localStorage.setItem(KEY, JSON.stringify(list));
