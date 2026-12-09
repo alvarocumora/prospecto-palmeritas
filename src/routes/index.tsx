@@ -10,16 +10,16 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Marketplace de proyectos mineros con catastro georreferenciado y lotes de commodities verificados (Cu, Au, Ag, Li).",
+          "Invierte en cobre chileno en explotación desde USD 15.000, o en nuestro programa con parcela en garantía desde $15 MM. Catastro de concesiones mineras en vivo, gratis.",
       },
       {
         property: "og:title",
-        content: "Geocapitals · Proyectos mineros, catastro y commodities",
+        content: "Geocapitals · Inversión minera con colateral y catastro profesional",
       },
       {
         property: "og:description",
         content:
-          "Proyectos mineros, mapa live de concesiones y lotes de commodities verificados en una sola plataforma.",
+          "Cobre chileno en explotación desde USD 15.000, programa con parcela en garantía y catastro de concesiones en vivo.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
