@@ -78,9 +78,15 @@ type Step = "role" | "details" | "done";
 
 export function OnboardingWizard({ onComplete }: { onComplete?: () => void }) {
   const { user, profile, refreshProfile } = useAuth();
-  const [step, setStep] = useState<Step>("role");
+  const preselected =
+    profile?.account_type === "investor" ||
+    profile?.account_type === "mining_owner" ||
+    profile?.account_type === "geocapitals_team"
+      ? profile.account_type
+      : null;
+  const [step, setStep] = useState<Step>(preselected ? "details" : "role");
   const [invStep, setInvStep] = useState(0);
-  const [selected, setSelected] = useState<AccountType | null>(null);
+  const [selected, setSelected] = useState<AccountType | null>(preselected);
   const [saving, setSaving] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
