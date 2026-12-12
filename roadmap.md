@@ -85,6 +85,6 @@
 - [x] Reparar triggers de perfiles sin relajar RLS y aplicar las dos migraciones pendientes compatibles, byte a byte.
 - [x] Verificar registro público HTTP 200, perfil y onboarding creados, bloqueo de login sin confirmar; siete comprobaciones SQL de identidad/tipo de cuenta y trece pruebas existentes pasan.
 - [x] Crear cuenta de prueba con info@geocapitals.com en geocapitals.com: HTTP 200, perfil y onboarding creados; pantalla solicita confirmar el correo.
-- [ ] Confirmación por correo → login → dashboard de info@geocapitals.com — espera que el usuario abra el enlace enviado a su buzón; no omitir confirmación.
+- [ ] Confirmación por correo → login → dashboard de info@geocapitals.com — usuario reporta correo no recibido; dominio activo, Auth hook de signup exitoso, reenvío de producción HTTP 200, sin registro reciente de entrega ni supresión del destinatario. Espera confirmación de recepción o diagnóstico de entrega en Emails; no omitir confirmación.
 - [x] Dashboard verificado con sesión autorizada del solicitante, sin errores de ejecución; no sustituye el recorrido de una cuenta nueva.
 - [x] Lovable Cloud activo, Auth y base accesibles al finalizar; no se desconectó ningún servicio. Logs de Auth/Postgres sin entradas disponibles incluso consultando producción explícitamente; excepción histórica no recuperable desde estas consultas.
