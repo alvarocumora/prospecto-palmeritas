@@ -40,7 +40,6 @@ import { Route as CatastroMapaRouteImport } from './routes/catastro.mapa'
 import { Route as CatastroPeritosRouteImport } from './routes/catastro.peritos'
 import { Route as CatastroPreciosRouteImport } from './routes/catastro.precios'
 import { Route as CatastroProyectoRouteImport } from './routes/catastro.proyecto'
-import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as FichaProveedorTokenRouteImport } from './routes/ficha-proveedor.$token'
 import { Route as FichaTokenRouteImport } from './routes/ficha.$token'
 import { Route as FirmarTokenRouteImport } from './routes/firmar.$token'
@@ -150,7 +149,7 @@ import { Route as CatastroAppWatchlistRouteImport } from './routes/catastro.app.
 import { Route as CatastroCCodeRouteImport } from './routes/catastro.c.$code'
 import { Route as CatastroPaisCountryRouteImport } from './routes/catastro.pais.$country'
 import { Route as FirmarOperacionTokenRouteImport } from './routes/firmar.operacion.$token'
-import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
+import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
 import { Route as PortalBuyerTokenRouteImport } from './routes/portal.buyer.$token'
 import { Route as PortalSellerTokenRouteImport } from './routes/portal.seller.$token'
 import { Route as ProyectosFichaSlugRouteImport } from './routes/proyectos_.ficha.$slug'
@@ -189,9 +188,7 @@ import { Route as ApiV1CadastreSearchRouteImport } from './routes/api.v1.cadastr
 import { Route as CatastroProyectoTitularesIdRouteImport } from './routes/catastro.proyecto.titulares.$id'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
-import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
-import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as AuthenticatedDashboardGeophysicsSurveyIdFieldRouteImport } from './routes/_authenticated.dashboard.geophysics.$surveyId.field'
 import { Route as ApiPublicEmailPixelMessageIdRouteImport } from './routes/api/public/email.pixel.$messageId'
 import { Route as ApiPublicLiveMapLosverdesVerifyRouteImport } from './routes/api.public.live-map.losverdes.verify'
@@ -351,11 +348,6 @@ const CatastroPreciosRoute = CatastroPreciosRouteImport.update({
 const CatastroProyectoRoute = CatastroProyectoRouteImport.update({
   id: '/catastro/proyecto',
   path: '/catastro/proyecto',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
-  id: '/email/unsubscribe',
-  path: '/email/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FichaProveedorTokenRoute = FichaProveedorTokenRouteImport.update({
@@ -970,9 +962,9 @@ const FirmarOperacionTokenRoute = FirmarOperacionTokenRouteImport.update({
   path: '/firmar/operacion/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
-  id: '/lovable/email/suppression',
-  path: '/lovable/email/suppression',
+const LovableEmailEventsRoute = LovableEmailEventsRouteImport.update({
+  id: '/lovable/email/events',
+  path: '/lovable/email/events',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PortalBuyerTokenRoute = PortalBuyerTokenRouteImport.update({
@@ -1194,22 +1186,10 @@ const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
   path: '/lovable/email/auth/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LovableEmailQueueProcessRoute =
-  LovableEmailQueueProcessRouteImport.update({
-    id: '/lovable/email/queue/process',
-    path: '/lovable/email/queue/process',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const LovableEmailTransactionalPreviewRoute =
   LovableEmailTransactionalPreviewRouteImport.update({
     id: '/lovable/email/transactional/preview',
     path: '/lovable/email/transactional/preview',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const LovableEmailTransactionalSendRoute =
-  LovableEmailTransactionalSendRouteImport.update({
-    id: '/lovable/email/transactional/send',
-    path: '/lovable/email/transactional/send',
     getParentRoute: () => rootRouteImport,
   } as any)
 const AuthenticatedDashboardGeophysicsSurveyIdFieldRoute =
@@ -1265,7 +1245,6 @@ export interface FileRoutesByFullPath {
   '/catastro/peritos': typeof CatastroPeritosRoute
   '/catastro/precios': typeof CatastroPreciosRoute
   '/catastro/proyecto': typeof CatastroProyectoRouteWithChildren
-  '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/ficha-proveedor/$token': typeof FichaProveedorTokenRoute
   '/ficha/$token': typeof FichaTokenRoute
   '/firmar/$token': typeof FirmarTokenRoute
@@ -1376,7 +1355,7 @@ export interface FileRoutesByFullPath {
   '/catastro/c/$code': typeof CatastroCCodeRoute
   '/catastro/pais/$country': typeof CatastroPaisCountryRoute
   '/firmar/operacion/$token': typeof FirmarOperacionTokenRoute
-  '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/lovable/email/events': typeof LovableEmailEventsRoute
   '/portal/buyer/$token': typeof PortalBuyerTokenRoute
   '/portal/seller/$token': typeof PortalSellerTokenRoute
   '/proyectos/ficha/$slug': typeof ProyectosFichaSlugRoute
@@ -1412,9 +1391,7 @@ export interface FileRoutesByFullPath {
   '/catastro/proyecto/titulares/$id': typeof CatastroProyectoTitularesIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
-  '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
-  '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
   '/dashboard/documentos/': typeof AuthenticatedDashboardDocumentosIndexRoute
   '/dashboard/pipeline/': typeof AuthenticatedDashboardPipelineIndexRoute
   '/dashboard/proveedores/': typeof AuthenticatedDashboardProveedoresIndexRoute
@@ -1453,7 +1430,6 @@ export interface FileRoutesByTo {
   '/catastro/peritos': typeof CatastroPeritosRoute
   '/catastro/precios': typeof CatastroPreciosRoute
   '/catastro/proyecto': typeof CatastroProyectoRouteWithChildren
-  '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/ficha-proveedor/$token': typeof FichaProveedorTokenRoute
   '/ficha/$token': typeof FichaTokenRoute
   '/firmar/$token': typeof FirmarTokenRoute
@@ -1564,7 +1540,7 @@ export interface FileRoutesByTo {
   '/catastro/c/$code': typeof CatastroCCodeRoute
   '/catastro/pais/$country': typeof CatastroPaisCountryRoute
   '/firmar/operacion/$token': typeof FirmarOperacionTokenRoute
-  '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/lovable/email/events': typeof LovableEmailEventsRoute
   '/portal/buyer/$token': typeof PortalBuyerTokenRoute
   '/portal/seller/$token': typeof PortalSellerTokenRoute
   '/proyectos/ficha/$slug': typeof ProyectosFichaSlugRoute
@@ -1600,9 +1576,7 @@ export interface FileRoutesByTo {
   '/catastro/proyecto/titulares/$id': typeof CatastroProyectoTitularesIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
-  '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
-  '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
   '/dashboard/documentos': typeof AuthenticatedDashboardDocumentosIndexRoute
   '/dashboard/pipeline': typeof AuthenticatedDashboardPipelineIndexRoute
   '/dashboard/proveedores': typeof AuthenticatedDashboardProveedoresIndexRoute
@@ -1643,7 +1617,6 @@ export interface FileRoutesById {
   '/catastro/peritos': typeof CatastroPeritosRoute
   '/catastro/precios': typeof CatastroPreciosRoute
   '/catastro/proyecto': typeof CatastroProyectoRouteWithChildren
-  '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/ficha-proveedor/$token': typeof FichaProveedorTokenRoute
   '/ficha/$token': typeof FichaTokenRoute
   '/firmar/$token': typeof FirmarTokenRoute
@@ -1754,7 +1727,7 @@ export interface FileRoutesById {
   '/catastro/c/$code': typeof CatastroCCodeRoute
   '/catastro/pais/$country': typeof CatastroPaisCountryRoute
   '/firmar/operacion/$token': typeof FirmarOperacionTokenRoute
-  '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/lovable/email/events': typeof LovableEmailEventsRoute
   '/portal/buyer/$token': typeof PortalBuyerTokenRoute
   '/portal/seller/$token': typeof PortalSellerTokenRoute
   '/proyectos_/ficha/$slug': typeof ProyectosFichaSlugRoute
@@ -1790,9 +1763,7 @@ export interface FileRoutesById {
   '/catastro/proyecto/titulares/$id': typeof CatastroProyectoTitularesIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
-  '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
-  '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
   '/_authenticated/dashboard/documentos/': typeof AuthenticatedDashboardDocumentosIndexRoute
   '/_authenticated/dashboard/pipeline/': typeof AuthenticatedDashboardPipelineIndexRoute
   '/_authenticated/dashboard/proveedores/': typeof AuthenticatedDashboardProveedoresIndexRoute
@@ -1833,7 +1804,6 @@ export interface FileRouteTypes {
     | '/catastro/peritos'
     | '/catastro/precios'
     | '/catastro/proyecto'
-    | '/email/unsubscribe'
     | '/ficha-proveedor/$token'
     | '/ficha/$token'
     | '/firmar/$token'
@@ -1944,7 +1914,7 @@ export interface FileRouteTypes {
     | '/catastro/c/$code'
     | '/catastro/pais/$country'
     | '/firmar/operacion/$token'
-    | '/lovable/email/suppression'
+    | '/lovable/email/events'
     | '/portal/buyer/$token'
     | '/portal/seller/$token'
     | '/proyectos/ficha/$slug'
@@ -1980,9 +1950,7 @@ export interface FileRouteTypes {
     | '/catastro/proyecto/titulares/$id'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
-    | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
-    | '/lovable/email/transactional/send'
     | '/dashboard/documentos/'
     | '/dashboard/pipeline/'
     | '/dashboard/proveedores/'
@@ -2021,7 +1989,6 @@ export interface FileRouteTypes {
     | '/catastro/peritos'
     | '/catastro/precios'
     | '/catastro/proyecto'
-    | '/email/unsubscribe'
     | '/ficha-proveedor/$token'
     | '/ficha/$token'
     | '/firmar/$token'
@@ -2132,7 +2099,7 @@ export interface FileRouteTypes {
     | '/catastro/c/$code'
     | '/catastro/pais/$country'
     | '/firmar/operacion/$token'
-    | '/lovable/email/suppression'
+    | '/lovable/email/events'
     | '/portal/buyer/$token'
     | '/portal/seller/$token'
     | '/proyectos/ficha/$slug'
@@ -2168,9 +2135,7 @@ export interface FileRouteTypes {
     | '/catastro/proyecto/titulares/$id'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
-    | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
-    | '/lovable/email/transactional/send'
     | '/dashboard/documentos'
     | '/dashboard/pipeline'
     | '/dashboard/proveedores'
@@ -2210,7 +2175,6 @@ export interface FileRouteTypes {
     | '/catastro/peritos'
     | '/catastro/precios'
     | '/catastro/proyecto'
-    | '/email/unsubscribe'
     | '/ficha-proveedor/$token'
     | '/ficha/$token'
     | '/firmar/$token'
@@ -2321,7 +2285,7 @@ export interface FileRouteTypes {
     | '/catastro/c/$code'
     | '/catastro/pais/$country'
     | '/firmar/operacion/$token'
-    | '/lovable/email/suppression'
+    | '/lovable/email/events'
     | '/portal/buyer/$token'
     | '/portal/seller/$token'
     | '/proyectos_/ficha/$slug'
@@ -2357,9 +2321,7 @@ export interface FileRouteTypes {
     | '/catastro/proyecto/titulares/$id'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
-    | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
-    | '/lovable/email/transactional/send'
     | '/_authenticated/dashboard/documentos/'
     | '/_authenticated/dashboard/pipeline/'
     | '/_authenticated/dashboard/proveedores/'
@@ -2399,7 +2361,6 @@ export interface RootRouteChildren {
   CatastroPeritosRoute: typeof CatastroPeritosRoute
   CatastroPreciosRoute: typeof CatastroPreciosRoute
   CatastroProyectoRoute: typeof CatastroProyectoRouteWithChildren
-  EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   FichaProveedorTokenRoute: typeof FichaProveedorTokenRoute
   FichaTokenRoute: typeof FichaTokenRoute
   FirmarTokenRoute: typeof FirmarTokenRoute
@@ -2441,7 +2402,7 @@ export interface RootRouteChildren {
   CatastroCCodeRoute: typeof CatastroCCodeRoute
   CatastroPaisCountryRoute: typeof CatastroPaisCountryRoute
   FirmarOperacionTokenRoute: typeof FirmarOperacionTokenRoute
-  LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
+  LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   PortalBuyerTokenRoute: typeof PortalBuyerTokenRoute
   PortalSellerTokenRoute: typeof PortalSellerTokenRoute
   ProyectosFichaSlugRoute: typeof ProyectosFichaSlugRoute
@@ -2456,9 +2417,7 @@ export interface RootRouteChildren {
   ApiV1CadastreSearchRoute: typeof ApiV1CadastreSearchRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
-  LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
-  LovableEmailTransactionalSendRoute: typeof LovableEmailTransactionalSendRoute
   ApiPublicEmailPixelMessageIdRoute: typeof ApiPublicEmailPixelMessageIdRoute
   ApiPublicLiveMapLosverdesVerifyRoute: typeof ApiPublicLiveMapLosverdesVerifyRoute
   ApiTerrainZXYRoute: typeof ApiTerrainZXYRoute
@@ -2681,13 +2640,6 @@ declare module '@tanstack/react-router' {
       path: '/catastro/proyecto'
       fullPath: '/catastro/proyecto'
       preLoaderRoute: typeof CatastroProyectoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/email/unsubscribe': {
-      id: '/email/unsubscribe'
-      path: '/email/unsubscribe'
-      fullPath: '/email/unsubscribe'
-      preLoaderRoute: typeof EmailUnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ficha-proveedor/$token': {
@@ -3453,11 +3405,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FirmarOperacionTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/suppression': {
-      id: '/lovable/email/suppression'
-      path: '/lovable/email/suppression'
-      fullPath: '/lovable/email/suppression'
-      preLoaderRoute: typeof LovableEmailSuppressionRouteImport
+    '/lovable/email/events': {
+      id: '/lovable/email/events'
+      path: '/lovable/email/events'
+      fullPath: '/lovable/email/events'
+      preLoaderRoute: typeof LovableEmailEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/portal/buyer/$token': {
@@ -3726,25 +3678,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/queue/process': {
-      id: '/lovable/email/queue/process'
-      path: '/lovable/email/queue/process'
-      fullPath: '/lovable/email/queue/process'
-      preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/lovable/email/transactional/preview': {
       id: '/lovable/email/transactional/preview'
       path: '/lovable/email/transactional/preview'
       fullPath: '/lovable/email/transactional/preview'
       preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/lovable/email/transactional/send': {
-      id: '/lovable/email/transactional/send'
-      path: '/lovable/email/transactional/send'
-      fullPath: '/lovable/email/transactional/send'
-      preLoaderRoute: typeof LovableEmailTransactionalSendRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/dashboard/geophysics/$surveyId/field': {
@@ -4155,7 +4093,6 @@ const rootRouteChildren: RootRouteChildren = {
   CatastroPeritosRoute: CatastroPeritosRoute,
   CatastroPreciosRoute: CatastroPreciosRoute,
   CatastroProyectoRoute: CatastroProyectoRouteWithChildren,
-  EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   FichaProveedorTokenRoute: FichaProveedorTokenRoute,
   FichaTokenRoute: FichaTokenRoute,
   FirmarTokenRoute: FirmarTokenRoute,
@@ -4197,7 +4134,7 @@ const rootRouteChildren: RootRouteChildren = {
   CatastroCCodeRoute: CatastroCCodeRoute,
   CatastroPaisCountryRoute: CatastroPaisCountryRoute,
   FirmarOperacionTokenRoute: FirmarOperacionTokenRoute,
-  LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
+  LovableEmailEventsRoute: LovableEmailEventsRoute,
   PortalBuyerTokenRoute: PortalBuyerTokenRoute,
   PortalSellerTokenRoute: PortalSellerTokenRoute,
   ProyectosFichaSlugRoute: ProyectosFichaSlugRoute,
@@ -4215,9 +4152,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiV1CadastreSearchRoute: ApiV1CadastreSearchRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
-  LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
-  LovableEmailTransactionalSendRoute: LovableEmailTransactionalSendRoute,
   ApiPublicEmailPixelMessageIdRoute: ApiPublicEmailPixelMessageIdRoute,
   ApiPublicLiveMapLosverdesVerifyRoute: ApiPublicLiveMapLosverdesVerifyRoute,
   ApiTerrainZXYRoute: ApiTerrainZXYRoute,
