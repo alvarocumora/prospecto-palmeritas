@@ -1,3 +1,4 @@
+import { PUBLIC_SUPABASE_URL } from "@/integrations/supabase/publicConfig";
 import * as React from "react";
 import { render as renderAsync } from "@react-email/components";
 import { createClient } from "@supabase/supabase-js";
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+        const supabaseUrl = (process.env.SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL || PUBLIC_SUPABASE_URL);
         const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
         if (!supabaseUrl || !supabaseServiceKey) {

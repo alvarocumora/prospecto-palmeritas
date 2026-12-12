@@ -1,3 +1,4 @@
+import { PUBLIC_SUPABASE_URL } from "@/integrations/supabase/publicConfig";
 import * as React from 'react'
 import { render } from '@react-email/render'
 import { parseEmailWebhookPayload } from '@lovable.dev/email-js'
@@ -149,7 +150,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
         const text = await render(element, { plainText: true })
 
         // Enqueue email for async processing by the dispatcher (process-email-queue).
-        const supabaseUrl = import.meta.env['VITE_SUPABASE_URL']
+        const supabaseUrl = (process.env.SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL || PUBLIC_SUPABASE_URL)
         const supabaseServiceKey = process.env['SUPABASE_SERVICE_ROLE_KEY']
 
         if (!supabaseUrl || !supabaseServiceKey) {
