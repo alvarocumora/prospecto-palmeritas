@@ -90,3 +90,6 @@
 - [ ] Confirmación por correo → login → dashboard de info@geocapitals.com — usuario reporta correo no recibido; dominio activo, Auth hook de signup exitoso, reenvío de producción HTTP 200, sin registro reciente de entrega ni supresión del destinatario. Reenvío del 12-dic 14:07:17 UTC confirmado en Auth logs (hook exitoso y HTTP 200); consulta deduplicada de email_send_log sin registros del último día. Usuario confirma que tampoco recibió el reenvío. Pendiente inspección de entrega interna de Lovable; las herramientas disponibles no exponen ese tramo. No omitir confirmación ni repetir envíos.
 - [x] Dashboard verificado con sesión autorizada del solicitante, sin errores de ejecución; no sustituye el recorrido de una cuenta nueva.
 - [x] Lovable Cloud activo, Auth y base accesibles al finalizar; no se desconectó ningún servicio. Logs de Auth/Postgres sin entradas disponibles incluso consultando producción explícitamente; excepción histórica no recuperable desde estas consultas.
+
+- [x] Correos de acceso: corregida conexión al backend; reenvío 14:46 UTC registrado como enviado a info@geocapitals.com.
+- [ ] info@geocapitals.com: abrir enlace de confirmación → login → dashboard (espera al usuario).

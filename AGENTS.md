@@ -22,3 +22,4 @@
 - Account-type first assignment uses the existing is_super_admin helper and permits only owner-selected non-privileged types; do not rely on an absent has_role helper.
 
 - Auth emails (signup, recovery, invite, magic link, email change, reauth) render through src/routes/lovable/email/auth/webhook.ts with Spanish templates on src/lib/email-templates/_auth-layout.tsx; the route only works once published — without it the auth hook 404s and no access email is sent.
+- Email server routes resolve the backend URL via process.env.SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL || PUBLIC_SUPABASE_URL — the published worker lacks VITE_* at runtime, which made auth emails fail with 500.
