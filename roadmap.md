@@ -85,6 +85,8 @@
 - [x] Reparar triggers de perfiles sin relajar RLS y aplicar las dos migraciones pendientes compatibles, byte a byte.
 - [x] Verificar registro público HTTP 200, perfil y onboarding creados, bloqueo de login sin confirmar; siete comprobaciones SQL de identidad/tipo de cuenta y trece pruebas existentes pasan.
 - [x] Crear cuenta de prueba con info@geocapitals.com en geocapitals.com: HTTP 200, perfil y onboarding creados; pantalla solicita confirmar el correo.
+- [x] Causa de correos de acceso no entregados: faltaba la ruta /lovable/email/auth/webhook (404 en geocapitals.com). Creada con plantillas en español y enlace completo visible.
+- [ ] Publicar la app (espera autorización expresa del usuario) y luego reenviar confirmación a info@geocapitals.com.
 - [ ] Confirmación por correo → login → dashboard de info@geocapitals.com — usuario reporta correo no recibido; dominio activo, Auth hook de signup exitoso, reenvío de producción HTTP 200, sin registro reciente de entrega ni supresión del destinatario. Reenvío del 12-dic 14:07:17 UTC confirmado en Auth logs (hook exitoso y HTTP 200); consulta deduplicada de email_send_log sin registros del último día. Usuario confirma que tampoco recibió el reenvío. Pendiente inspección de entrega interna de Lovable; las herramientas disponibles no exponen ese tramo. No omitir confirmación ni repetir envíos.
 - [x] Dashboard verificado con sesión autorizada del solicitante, sin errores de ejecución; no sustituye el recorrido de una cuenta nueva.
 - [x] Lovable Cloud activo, Auth y base accesibles al finalizar; no se desconectó ningún servicio. Logs de Auth/Postgres sin entradas disponibles incluso consultando producción explícitamente; excepción histórica no recuperable desde estas consultas.

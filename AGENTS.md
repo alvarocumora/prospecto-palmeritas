@@ -20,3 +20,5 @@
 
 - Signup profile guards must distinguish nested Auth lifecycle inserts without a JWT from direct client inserts; preserve RLS, immutable ownership and admin-only privilege grants. Regression SQL uses transaction-local tables in scripts/tests/repair-signup-profiles.sql so tests never mutate auth.users or real profiles.
 - Account-type first assignment uses the existing is_super_admin helper and permits only owner-selected non-privileged types; do not rely on an absent has_role helper.
+
+- Auth emails (signup, recovery, invite, magic link, email change, reauth) render through src/routes/lovable/email/auth/webhook.ts with Spanish templates on src/lib/email-templates/_auth-layout.tsx; the route only works once published — without it the auth hook 404s and no access email is sent.
