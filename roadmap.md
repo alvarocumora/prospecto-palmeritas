@@ -79,3 +79,11 @@
 - [x] Página pública de servicios, proceso, antecedentes y preguntas frecuentes.
 - [x] Cotizador de alcance sin tarifas públicas; honorarios y gastos a confirmar.
 - [x] Verificar enlaces, validaciones y presentación móvil/escritorio sin enviar solicitudes ficticias.
+
+## Incidencia registro producción · diciembre 2026
+- [x] Reproducir HTTP 500 y comparar funciones activas con migraciones pendientes.
+- [x] Reparar triggers de perfiles sin relajar RLS y aplicar las dos migraciones pendientes compatibles, byte a byte.
+- [x] Verificar registro público HTTP 200, perfil y onboarding creados, bloqueo de login sin confirmar; siete comprobaciones SQL de identidad/tipo de cuenta y trece pruebas existentes pasan.
+- [ ] Confirmación por correo → login → dashboard — espera correo de prueba controlado por el usuario.
+- [x] Dashboard verificado con sesión autorizada del solicitante, sin errores de ejecución; no sustituye el recorrido de una cuenta nueva.
+- [x] Lovable Cloud activo, Auth y base accesibles al finalizar; no se desconectó ningún servicio. Logs de Auth/Postgres sin entradas disponibles incluso consultando producción explícitamente; excepción histórica no recuperable desde estas consultas.

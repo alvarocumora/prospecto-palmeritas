@@ -137,7 +137,7 @@ export const getTilamaReport = createServerFn({ method: "GET" }).handler(
 
     if (proj.error || !proj.data) throw new Error("Proyecto Tilama no encontrado");
 
-    const satRows = (sat.data ?? []) as TilamaSatAnomaly[];
+    const satRows = (sat.data ?? []) as unknown as TilamaSatAnomaly[];
     const tgtRows = (tgt.data ?? []) as TilamaTarget[];
     const concRows = (conc.data ?? []) as TilamaConcession[];
     const sampleRows = (samples.data ?? []).flatMap((sample) => {

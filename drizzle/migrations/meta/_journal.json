@@ -64,6 +64,34 @@
       "when": 1795650159609,
       "tag": "0008_scope_market_reference_reads_to_platform_users",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797082680617,
+      "tag": "0009_fix_signup_profile_safety",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797082696382,
+      "tag": "0010_apply_pending_onboarding_account_type_self_assign",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797082708989,
+      "tag": "0011_apply_pending_revert_handle_new_user_account_type_seed",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797082761376,
+      "tag": "0012_finalize_signup_onboarding_with_regression_tests",
+      "breakpoints": true
     }
   ]
 }

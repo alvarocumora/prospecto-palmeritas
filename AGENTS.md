@@ -17,3 +17,6 @@
 - Public investor presentations use a shared documentary slide model in the marketing module and the canonical ProjectDoc deck renderer; documentary values never mutate live investment terms — prevents economic drift and duplicate PDF systems.
 - Investor slides have a single centered 1920×1080 scaling component, URL-selected pages, and a mobile reading companion — preserves print proportions without making phone text unreadable.
 - Catastro pedimento/manifestación design lives in src/lib/cadastre/designer.ts (pure UTM rules, snap 100 m, 1-ha cells) and always emits the shared PedimentoResult — keeps minuta OJV, escrito and KML/GeoJSON on one geometry.
+
+- Signup profile guards must distinguish nested Auth lifecycle inserts without a JWT from direct client inserts; preserve RLS, immutable ownership and admin-only privilege grants. Regression SQL uses transaction-local tables in scripts/tests/repair-signup-profiles.sql so tests never mutate auth.users or real profiles.
+- Account-type first assignment uses the existing is_super_admin helper and permits only owner-selected non-privileged types; do not rely on an absent has_role helper.

@@ -243,7 +243,7 @@ export const scoreCadastreOpportunities = createServerFn({ method: "POST" })
         ai_thesis: thesis,
         ai_action: action,
         ai_confidence: confidence,
-        features: feat as unknown as Json,
+        features: feat as unknown as NonNullable<Json>,
         model: thesis ? "google/gemini-3-flash-preview" : null,
         computed_at: new Date().toISOString(),
       });

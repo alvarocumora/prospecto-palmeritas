@@ -260,7 +260,7 @@ export const getLosVerdes5Report = createServerFn({ method: "GET" }).handler(
       // Anomalías satelitales por bbox
       const satIn = satRows
         .filter((s) => {
-          const c = bboxCenter(s.geometry as GeoJSON.Geometry | null);
+          const c = bboxCenter(s.geometry as unknown as GeoJSON.Geometry | null);
           return c ? inBbox(c[0], c[1], f.bbox) : false;
         })
         .slice(0, 8)
