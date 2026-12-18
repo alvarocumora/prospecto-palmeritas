@@ -53,7 +53,7 @@ export function PriorityCheckPanel({
       const since = new Date(Date.now() - OJV_WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10);
       const cutoff = new Date(Date.now() - BULLETIN_WINDOW_DAYS * 86400000).toISOString().slice(0, 10);
       const d = 0.06 / Math.max(0.001, Math.cos(la * Math.PI / 180));
-      const [sngmRaw, bRes, cRes, pending, latest] = await Promise.all([
+      const [sngmRaw, bRes, cRes, pending, latest, access] = await Promise.all([
         sngmIdentify(SNGM_CONCESIONES_URL, ln, la, true).catch(() => undefined),
         supabase
           .from("mining_bulletins")
@@ -78,8 +78,13 @@ export function PriorityCheckPanel({
           .or("centroid_lat.is.null,centroid_lng.is.null"),
         supabase.from("bulletin_sync_runs").select("status,finished_at,payload")
           .eq("source", "bom-cl").order("started_at", { ascending: false }).limit(1),
+        supabase.auth.getUser().then(({ data }) =>
+          data.user ? supabase.rpc("is_super_admin", { _user_id: data.user.id }) : null,
+        ),
       ]);
       const gaps: string[] = [];
+      if (access?.data !== true)
+        gaps.push("Sin acceso completo a las publicaciones y causas. Solicita revisión al administrador.");
       const last = latest.data?.[0];
       const issueDate = (last?.payload as { date?: string } | null)?.date;
       if (latest.error || last?.status !== "ok" || !last.finished_at ||
