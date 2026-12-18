@@ -8,7 +8,8 @@ export const Route = createFileRoute("/hooks/sync-boletin-minero")({
       POST: async ({ request }) => {
         const authHeader = request.headers.get("authorization");
         const token = authHeader?.replace("Bearer ", "")?.trim();
-        const scheduled = Boolean(process.env.CRON_SECRET) &&
+        const scheduled =
+          Boolean(process.env.CRON_SECRET) &&
           request.headers.get("x-cron-secret") === process.env.CRON_SECRET;
         if (!token && !scheduled) {
           return new Response(JSON.stringify({ error: "Missing auth" }), {
@@ -71,31 +72,46 @@ export const Route = createFileRoute("/hooks/sync-boletin-minero")({
           // Read existing IDs too so retries repair interrupted alert creation.
           for (let i = 0; i < rows.length; i += 100) {
             const batch = rows.slice(i, i + 100);
-            const inserted = await adminClient.from("mining_bulletins")
+            const inserted = await adminClient
+              .from("mining_bulletins")
               .upsert(batch, { onConflict: "content_hash", ignoreDuplicates: true })
               .select("id");
             if (inserted.error) throw inserted.error;
             run.inserted_count += inserted.data.length;
             run.skipped_count += batch.length - inserted.data.length;
             if (!watches?.length) continue;
-            const saved = await adminClient.from("mining_bulletins")
+            const saved = await adminClient
+              .from("mining_bulletins")
               .select("id,holder_name")
-              .in("content_hash", batch.map((r) => r.content_hash));
+              .in(
+                "content_hash",
+                batch.map((r) => r.content_hash),
+              );
             if (saved.error) throw saved.error;
             for (const b of saved.data) {
               if (!b.holder_name) continue;
-              const projects = new Set(watches.filter((w) => {
-                const name = w.holder_name?.trim().toLowerCase();
-                return name && b.holder_name.toLowerCase().includes(name);
-              }).map((w) => w.project_id));
+              const projects = new Set(
+                watches
+                  .filter((w) => {
+                    const name = w.holder_name?.trim().toLowerCase();
+                    return name && b.holder_name.toLowerCase().includes(name);
+                  })
+                  .map((w) => w.project_id),
+              );
               for (const project of projects) {
-                const prior = await adminClient.from("bulletin_alerts").select("id")
-                  .eq("project_id", project).eq("bulletin_id", b.id).limit(1);
+                const prior = await adminClient
+                  .from("bulletin_alerts")
+                  .select("id")
+                  .eq("project_id", project)
+                  .eq("bulletin_id", b.id)
+                  .limit(1);
                 if (prior.error) throw prior.error;
                 if (prior.data.length) continue;
                 const alert = await adminClient.from("bulletin_alerts").insert({
-                  project_id: project, bulletin_id: b.id,
-                  match_type: "holder_name", match_detail: b.holder_name,
+                  project_id: project,
+                  bulletin_id: b.id,
+                  match_type: "holder_name",
+                  match_detail: b.holder_name,
                 });
                 if (alert.error && alert.error.code !== "23505") throw alert.error;
                 if (!alert.error) run.alerts_created++;
@@ -103,20 +119,30 @@ export const Route = createFileRoute("/hooks/sync-boletin-minero")({
             }
           }
           const log = await adminClient.from("bulletin_sync_runs").insert({
-            ...run, status: "ok", finished_at: new Date().toISOString(),
+            ...run,
+            status: "ok",
+            finished_at: new Date().toISOString(),
             payload: { edition: rows[0].raw_payload.edition, date: rows[0].publication_date },
           });
           if (log.error) throw log.error;
           return Response.json({
-            success: true, scraped: run.scraped_count, inserted: run.inserted_count,
-            skipped: run.skipped_count, alertsCreated: run.alerts_created,
-            edition: rows[0].raw_payload.edition, date: rows[0].publication_date,
+            success: true,
+            scraped: run.scraped_count,
+            inserted: run.inserted_count,
+            skipped: run.skipped_count,
+            alertsCreated: run.alerts_created,
+            edition: rows[0].raw_payload.edition,
+            date: rows[0].publication_date,
           });
         } catch (error) {
           console.error("sync-boletin-minero", error);
-          const message = "No se completó la sincronización oficial. Revisar registros del servidor.";
+          const message =
+            "No se completó la sincronización oficial. Revisar registros del servidor.";
           await adminClient.from("bulletin_sync_runs").insert({
-            ...run, status: "error", finished_at: new Date().toISOString(), error_message: message,
+            ...run,
+            status: "error",
+            finished_at: new Date().toISOString(),
+            error_message: message,
           });
           return Response.json({ success: false, error: message }, { status: 502 });
         }

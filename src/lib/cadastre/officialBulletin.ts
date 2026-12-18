@@ -28,7 +28,8 @@ export function parseIndex(html: string, page: URL) {
     !/^\d{4}-\d{2}-\d{2}$/.test(iso) ||
     !Number.isFinite(Date.parse(iso)) ||
     new Date(iso).toISOString().slice(0, 10) !== iso
-  ) throw new Error("Edición oficial inválida");
+  )
+    throw new Error("Edición oficial inválida");
 
   const section = page.searchParams.get("subseccion") ?? "7099";
   const links = new Set<string>();
@@ -42,18 +43,25 @@ export function parseIndex(html: string, page: URL) {
     if (sub && types.has(sub) && sub !== section && url.origin === page.origin) {
       links.add(sub);
     }
-    const match = url.pathname.match(/^\/publicaciones\/(\d{4}\/\d{2}\/\d{2})\/(\d+)\/07\/(\d+)\.pdf$/i);
+    const match = url.pathname.match(
+      /^\/publicaciones\/(\d{4}\/\d{2}\/\d{2})\/(\d+)\/07\/(\d+)\.pdf$/i,
+    );
     if (!match) continue;
     const [, pathDate, issue, cve] = match;
     if (
       url.hostname !== "www.diariooficial.interior.gob.cl" ||
-      pathDate.replaceAll("/", "-") !== iso || issue !== edition ||
-      !types.has(section) || !plain(a[2]).includes(cve)
-    ) throw new Error("PDF no corresponde a la edición o CVE");
+      pathDate.replaceAll("/", "-") !== iso ||
+      issue !== edition ||
+      !types.has(section) ||
+      !plain(a[2]).includes(cve)
+    )
+      throw new Error("PDF no corresponde a la edición o CVE");
     const before = html.slice(start, a.index);
     start = a.index + a[0].length;
-    const segments = plain(before.replace(/<\/(?:tr|li|p|h[1-6]|div)\s*>/gi, " | "))
-      .split("|").map((s) => s.trim()).filter(Boolean);
+    const segments = plain(before.replace(/<\/?(?:tr|li|p|h[1-6]|div)\b[^>]*>/gi, " | "))
+      .split("|")
+      .map((s) => s.trim())
+      .filter(Boolean);
     const label = segments.reverse().find((s) => /\s+\/\s+/.test(s)) ?? "";
     const parts = label.split(/\s+\/\s+/);
     const named = parts.length === 2 && label.length < 300;
@@ -80,9 +88,13 @@ export async function fetchOfficialIndex(read = fetch) {
     const response = await read(url, { signal, cache: "no-store" });
     if (!response.ok) throw new Error("HTTP " + response.status + " del Boletín");
     const page = new URL(response.url);
-    if (url.search && ["date", "edition", "subseccion"].some(
-      (k) => page.searchParams.get(k) !== url.searchParams.get(k),
-    )) throw new Error("Redirección a otra edición o sección");
+    if (
+      url.search &&
+      ["date", "edition", "subseccion"].some(
+        (k) => page.searchParams.get(k) !== url.searchParams.get(k),
+      )
+    )
+      throw new Error("Redirección a otra edición o sección");
     return parseIndex(await response.text(), page);
   }
 

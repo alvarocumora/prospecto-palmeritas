@@ -19,7 +19,8 @@ interface SendArgs {
 
 async function log(admin: SupabaseClient, row: Record<string, unknown>) {
   const { error } = await admin.from("email_send_log").insert(row);
-  if (error) console.error("email_send_log insert failed", { code: error.code, message: error.message });
+  if (error)
+    console.error("email_send_log insert failed", { code: error.code, message: error.message });
 }
 
 /**
@@ -38,7 +39,8 @@ export async function sendInternalEmail(
   const templateData = args.templateData ?? {};
   const idempotencyKey = args.idempotencyKey ?? `${templateName}:${recipientEmail}`;
   const email = recipientEmail.trim().toLowerCase();
-  if (!TEMPLATES[templateName]) return { ok: false, error: `Template '${templateName}' not registered` };
+  if (!TEMPLATES[templateName])
+    return { ok: false, error: `Template '${templateName}' not registered` };
 
   const admin = getAdmin();
 
