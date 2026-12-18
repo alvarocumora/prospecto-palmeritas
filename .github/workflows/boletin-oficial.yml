@@ -12,7 +12,7 @@ jobs:
   refresh:
     if: github.ref == 'refs/heads/main' && vars.BOM_ENABLED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,4 +21,16 @@ jobs:
         env:
           APP_ORIGIN: ${{ vars.BOM_APP_ORIGIN }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-        run: sh scripts/sync-boletin-oficial.sh
+        run: sh scripts/sync-boletin-oficial.sh > "$RUNNER_TEMP/index.json"
+      - name: Extraer pedimentos sin credenciales
+        if: vars.BOM_MAP_ENABLED == 'true'
+        run: |
+          python -m pip install pypdf==6.21.4
+          python scripts/project_bom_layer.py "$RUNNER_TEMP/index.json" "$RUNNER_TEMP/map.json"
+      - name: Publicar sólo geometrías con fuente comprobada
+        if: vars.BOM_MAP_ENABLED == 'true'
+        env:
+          APP_ORIGIN: ${{ vars.BOM_APP_ORIGIN }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          node scripts/publish-bom-map.mjs "$RUNNER_TEMP/map.json"
