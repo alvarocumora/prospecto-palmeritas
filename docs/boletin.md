@@ -37,7 +37,40 @@
 - **Rangos plausibles** (marcan `coordenada_fuera_de_rango` si se salen):
   Este 90.000–910.000 m; Norte 5.600.000–7.720.000 m.
 
-## Gate declarado — NO se inventa
+## Vigía del Boletín (dic-2026) — índice + PDF a mano + cruce
+
+Lo que ya corre en `.github/workflows/boletin-vigia.yml` (lunes a sábado 08:23 Chile,
+o a mano con *Run workflow*, eligiendo rango y provincias):
+
+1. **Índice** — `etl/boletin_indice.py` lee las ediciones de
+   `https://www.boletinoficialdemineria.cl/?date=DD-MM-AAAA` (pedimentos, más las
+   subsecciones 7100 manifestaciones y 7101 mensuras) y guarda en
+   `docs/boletin/vigia/avisos.csv` los avisos de las provincias vigiladas
+   (por defecto Choapa y Petorca): nombre, titular, región, provincia, CVE y link.
+   `docs/boletin/vigia/ultimo.md` lista los nuevos.
+2. **PDF a mano** — los PDF de los avisos viven en `diariooficial.interior.gob.cl`,
+   cuyo `robots.txt` prohíbe `/publicaciones/` a programas. **El vigía no los baja.**
+   Una persona abre los links de `ultimo.md`, guarda los PDF que importan y los sube
+   a `docs/boletin/pdfs/` (sirven también impresiones de expedientes OJV).
+3. **Cruce** — `etl/boletin_cruce.py` lee esos PDF con
+   `packages/reglas/boletin_extracto.py` (formato real en prosa: punto medio o de
+   interés, datum, huso, lados N-S/E-O, superficie y vértices), arma el rectángulo en
+   WGS84 con el juego SNGM y lo cruza contra `docs/boletin/areas_vigiladas.geojson`:
+   `traslape` (con ha), `colinda` y `proximidad` (500 m). Informe en
+   `docs/boletin/cruce/cruce.md` y polígonos en `docs/boletin/cruce/avisos.geojson`.
+
+**Áreas privadas.** Las piezas aún no presentadas no van al repo (es público). Para
+vigilarlas, guardar su GeoJSON en base64 en el secreto `BOLETIN_AREAS_PRIVADAS`: el
+job las cruza y deja el resultado solo como artefacto `boletin-cruce-privado`.
+
+**Validación del lector de extractos.** Probado contra 54 expedientes OJV reales y
+9 extractos de Valle Escondido (Los Vilos, nov-2026): 54/54 con punto, datum, huso
+y lados; las geometrías WGS84 coinciden con los vértices del expediente.
+
+**Lo que ningún método cubre.** Lo presentado en los últimos ~30 días aún no se
+publica; el catastro público de SERNAGEOMIN (VIEW_*) tiene corte 16-07-2026.
+
+## Gate declarado — NO se inventa (B3 original)
 
 - **Endpoint del Boletín (URL, login, periodicidad): SIN VERIFICAR.** El módulo no
   descarga nada por su cuenta; `run()` recibe el texto ya obtenido. La descarga

@@ -1,0 +1,104 @@
+name: Vigía Boletín Oficial de Minería
+
+# Lee el índice público del Boletín Oficial de Minería (boletinoficialdemineria.cl),
+# guarda los avisos de las provincias vigiladas y cruza contra las áreas vigiladas
+# los PDF que se hayan dejado a mano en docs/boletin/pdfs/.
+# No descarga PDF del Diario Oficial: su robots.txt lo prohíbe a programas.
+on:
+  workflow_dispatch:
+    inputs:
+      desde:
+        description: 'Desde (AAAA-MM-DD). Vacío = últimos 10 días'
+        required: false
+      hasta:
+        description: 'Hasta (AAAA-MM-DD). Vacío = hoy'
+        required: false
+      provincias:
+        description: 'Provincias separadas por coma'
+        required: false
+        default: 'Choapa,Petorca'
+  schedule:
+    - cron: '23 11 * * 1-6' # lunes a sábado 08:23 Chile (UTC-3)
+  push:
+    branches: [claude/boletin-vigia]
+    paths:
+      - 'etl/boletin_indice.py'
+      - 'etl/boletin_cruce.py'
+      - 'packages/reglas/boletin_extracto.py'
+      - 'docs/boletin/pdfs/**'
+      - '.github/workflows/boletin-vigia.yml'
+  pull_request:
+    paths:
+      - 'etl/boletin_*.py'
+      - 'packages/reglas/boletin_*.py'
+      - 'tests/boletin/**'
+      - '.github/workflows/boletin-vigia.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: boletin-vigia-${{ github.head_ref || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  vigia:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pyproj shapely pypdf pytest numpy
+      - name: Tests del Boletín
+        run: python -m pytest -q tests/boletin
+      - name: Rango
+        id: rango
+        run: |
+          DESDE="${{ github.event.inputs.desde }}"
+          if [ -z "$DESDE" ]; then
+            if [ "${{ github.event_name }}" = "push" ] && [ ! -f docs/boletin/vigia/avisos.csv ]; then
+              DESDE=2026-08-01   # primera corrida: barrido desde agosto
+            else
+              DESDE=$(date -u -d '10 days ago' +%F)
+            fi
+          fi
+          echo "desde=$DESDE" >> "$GITHUB_OUTPUT"
+          echo "hasta=${{ github.event.inputs.hasta }}" >> "$GITHUB_OUTPUT"
+          echo "provincias=${{ github.event.inputs.provincias || 'Choapa,Petorca' }}" >> "$GITHUB_OUTPUT"
+      - name: Leer índice del Boletín
+        run: |
+          ARGS="--desde ${{ steps.rango.outputs.desde }} --provincias '${{ steps.rango.outputs.provincias }}' --out docs/boletin/vigia --volcar docs/boletin/vigia/_html"
+          if [ -n "${{ steps.rango.outputs.hasta }}" ]; then ARGS="$ARGS --hasta ${{ steps.rango.outputs.hasta }}"; fi
+          eval python etl/boletin_indice.py $ARGS
+          cat docs/boletin/vigia/ultimo.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Cruzar PDF dejados a mano
+        env:
+          AREAS_PRIVADAS: ${{ secrets.BOLETIN_AREAS_PRIVADAS }}
+        run: |
+          python etl/boletin_cruce.py --pdfs docs/boletin/pdfs --areas docs/boletin/areas_vigiladas.geojson --out docs/boletin/cruce
+          cat docs/boletin/cruce/cruce.md >> "$GITHUB_STEP_SUMMARY"
+          # Áreas privadas (piezas aún no presentadas): solo como artefacto, nunca al repo.
+          if [ -n "$AREAS_PRIVADAS" ]; then
+            mkdir -p /tmp/privado && echo "$AREAS_PRIVADAS" | base64 -d > /tmp/privado/areas.geojson
+            python etl/boletin_cruce.py --pdfs docs/boletin/pdfs --areas docs/boletin/areas_vigiladas.geojson --areas /tmp/privado/areas.geojson --out /tmp/privado/cruce
+          fi
+      - name: Artefacto privado
+        uses: actions/upload-artifact@v4
+        with:
+          name: boletin-cruce-privado
+          path: /tmp/privado/cruce
+          if-no-files-found: ignore
+      - name: Guardar resultados
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs/boletin/vigia docs/boletin/cruce
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "Vigía Boletín: avisos y cruce ($(date +%d-%m-%Y))"
+          git push

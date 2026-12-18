@@ -229,10 +229,48 @@ def _puntuar_y_geolocalizar(r: RegistroBoletin) -> None:
     r.flags = flags
 
 
+def _extracto_mod():
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    if "boletin_extracto" in sys.modules:
+        return sys.modules["boletin_extracto"]
+    spec = importlib.util.spec_from_file_location(
+        "boletin_extracto", Path(__file__).with_name("boletin_extracto.py"))
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["boletin_extracto"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def registro_desde_extracto(e) -> RegistroBoletin:
+    """Adapta un Extracto en prosa (boletin_extracto.py) al registro B3."""
+    r = RegistroBoletin(tipo_acto=e.tipo_acto, rol=e.rol, nombre=e.nombre,
+                        titular=e.titular, comuna=e.comuna, huso=e.huso)
+    if e.datum == "PSAD56":
+        r.este_psad56, r.norte_psad56 = e.este, e.norte
+    r.lon, r.lat = e.lon, e.lat
+    r.confianza = e.confianza
+    r.flags = list(e.flags) + ([] if e.datum in (None, "PSAD56") else [f"datum_{e.datum.lower()}"])
+    if not e.geolocalizable and "no_geolocalizable" not in r.flags:
+        r.flags.append("no_geolocalizable")
+    r.origen_hash = _hash_registro(r)
+    return r
+
+
 def parsear_boletin(texto: str) -> list[RegistroBoletin]:
-    """Separa el texto en registros y parsea cada uno. Ignora bloques vacíos."""
+    """Separa el texto en registros y parsea cada uno. Ignora bloques vacíos.
+
+    Si el texto es un extracto real en prosa (formato publicado por el Boletín),
+    usa boletin_extracto.py; si viene como "CAMPO: valor", el parser por etiquetas.
+    """
     if not texto or not texto.strip():
         return []
+    bx = _extracto_mod()
+    if bx.es_extracto_en_prosa(texto) and not re.search(r"^\s*(tipo|rol|nombre)\s*:", texto, re.I | re.M):
+        partes = bx.separar_extractos(texto) or [texto]
+        return [registro_desde_extracto(bx.parsear_extracto(p)) for p in partes]
     bloques = SEP_REGISTRO.split(texto.strip())
     registros = [parsear_registro(b) for b in bloques if b and b.strip()]
     # Descartar bloques que no aportan ningún campo (ruido de cabecera/pie).
