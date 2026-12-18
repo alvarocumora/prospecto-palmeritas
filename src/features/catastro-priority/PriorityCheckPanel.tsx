@@ -42,7 +42,14 @@ export function PriorityCheckPanel({
     setRes(null);
     const la = Number(lat.replace(",", "."));
     const ln = Number(lng.replace(",", "."));
-    if (!lat.trim() || !lng.trim() || !Number.isFinite(la) || !Number.isFinite(ln) || Math.abs(la) > 90 || Math.abs(ln) > 180) {
+    if (
+      !lat.trim() ||
+      !lng.trim() ||
+      !Number.isFinite(la) ||
+      !Number.isFinite(ln) ||
+      Math.abs(la) > 90 ||
+      Math.abs(ln) > 180
+    ) {
       setErr("Ingresa latitud y longitud válidas (ej. -33.68, -71.21).");
       return;
     }
@@ -51,8 +58,10 @@ export function PriorityCheckPanel({
     try {
       const today = new Date().toISOString().slice(0, 10);
       const since = new Date(Date.now() - OJV_WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10);
-      const cutoff = new Date(Date.now() - BULLETIN_WINDOW_DAYS * 86400000).toISOString().slice(0, 10);
-      const d = 0.06 / Math.max(0.001, Math.cos(la * Math.PI / 180));
+      const cutoff = new Date(Date.now() - BULLETIN_WINDOW_DAYS * 86400000)
+        .toISOString()
+        .slice(0, 10);
+      const d = 0.06 / Math.max(0.001, Math.cos((la * Math.PI) / 180));
       const [sngmRaw, bRes, cRes, pending, latest, access] = await Promise.all([
         sngmIdentify(SNGM_CONCESIONES_URL, ln, la, true).catch(() => undefined),
         supabase
@@ -73,26 +82,44 @@ export function PriorityCheckPanel({
               .gte("filed_at", since)
               .limit(200)
           : Promise.resolve({ data: [] as never[], error: null }),
-        supabase.from("mining_bulletins").select("id", { count: "exact", head: true })
-          .eq("source", "bom-cl").gte("publication_date", cutoff)
+        supabase
+          .from("mining_bulletins")
+          .select("id", { count: "exact", head: true })
+          .eq("source", "bom-cl")
+          .gte("publication_date", cutoff)
           .or("centroid_lat.is.null,centroid_lng.is.null"),
-        supabase.from("bulletin_sync_runs").select("status,finished_at,payload")
-          .eq("source", "bom-cl").order("started_at", { ascending: false }).limit(1),
-        supabase.auth.getUser().then(({ data }) =>
-          data.user ? supabase.rpc("is_super_admin", { _user_id: data.user.id }) : null,
-        ),
+        supabase
+          .from("bulletin_sync_runs")
+          .select("status,finished_at,payload")
+          .eq("source", "bom-cl")
+          .order("started_at", { ascending: false })
+          .limit(1),
+        supabase.auth
+          .getUser()
+          .then(({ data }) =>
+            data.user ? supabase.rpc("is_super_admin", { _user_id: data.user.id }) : null,
+          ),
       ]);
       const gaps: string[] = [];
       if (access?.data !== true)
-        gaps.push("Sin acceso completo a las publicaciones y causas. Solicita revisión al administrador.");
+        gaps.push(
+          "Sin acceso completo a las publicaciones y causas. Solicita revisión al administrador.",
+        );
       const last = latest.data?.[0];
       const issueDate = (last?.payload as { date?: string } | null)?.date;
-      if (latest.error || last?.status !== "ok" || !last.finished_at ||
-          !(Date.parse(last.finished_at) >= Date.now() - 36 * 3600000) ||
-          !issueDate || !(Date.parse(issueDate) >= Date.now() - 4 * 86400000))
+      if (
+        latest.error ||
+        last?.status !== "ok" ||
+        !last.finished_at ||
+        !(Date.parse(last.finished_at) >= Date.now() - 36 * 3600000) ||
+        !issueDate ||
+        !(Date.parse(issueDate) >= Date.now() - 4 * 86400000)
+      )
         gaps.push("Sin sincronización reciente verificable del Boletín Oficial.");
       if (pending.error || pending.count == null || pending.count > 0)
-        gaps.push("Cobertura espacial incompleta del Boletín a nivel nacional. Revisar PDF oficiales.");
+        gaps.push(
+          "Cobertura espacial incompleta del Boletín a nivel nacional. Revisar PDF oficiales.",
+        );
       if (bRes.error || bRes.data?.length === 200) gaps.push("Consulta espacial incompleta.");
       if (!comuna.trim() || cRes.error || cRes.data?.length === 200)
         gaps.push("Falta consultar la comuna o faltan resultados judiciales.");

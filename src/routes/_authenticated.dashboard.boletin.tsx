@@ -66,7 +66,11 @@ function BoletinModule() {
     setSyncing(true);
     toast.loading("Sincronizando con el Boletín Oficial de Minería…", { id: "sync" });
     const result = await triggerBoletinSync().catch(() => ({
-      success: false, error: "No se pudo contactar al servidor.", inserted: 0, skipped: 0, alertsCreated: 0,
+      success: false,
+      error: "No se pudo contactar al servidor.",
+      inserted: 0,
+      skipped: 0,
+      alertsCreated: 0,
     }));
     toast.dismiss("sync");
     if (result.success) {
@@ -455,7 +459,10 @@ function BulletinSummary({ b }: { b: MiningBulletin }) {
           {b.publication_type}
         </span>
         {b.publication_number && (
-          <span className="font-mono text-text-secondary">{b.source === "bom-cl" ? "CVE-" : "#"}{b.publication_number}</span>
+          <span className="font-mono text-text-secondary">
+            {b.source === "bom-cl" ? "CVE-" : "#"}
+            {b.publication_number}
+          </span>
         )}
         {b.source === "bom-cl" && (b.centroid_lat == null || b.centroid_lng == null) && (
           <span>Sin ubicación verificada</span>

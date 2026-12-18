@@ -115,7 +115,11 @@ export async function sngmIdentify(
     const res = await fetch(`${layerUrl}/query?${params.toString()}`);
     if (!res.ok) throw new Error("HTTP " + res.status);
     const fc = (await res.json()) as GeoJSON.FeatureCollection & { error?: unknown };
-    if (fc.error || !Array.isArray(fc.features) || (fc.features.length && !fc.features[0]?.properties))
+    if (
+      fc.error ||
+      !Array.isArray(fc.features) ||
+      (fc.features.length && !fc.features[0]?.properties)
+    )
       throw new Error("Respuesta catastral inválida");
     return fc.features[0]?.properties ?? null;
   } catch (error) {

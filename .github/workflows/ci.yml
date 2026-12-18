@@ -27,12 +27,6 @@ jobs:
         id: dependencies
         run: npm ci
 
-      - name: Check formatting changes for bulletin files
-        run: |
-          npx --no-install prettier --write src/lib/cadastre/officialBulletin.ts src/lib/cadastre/officialBulletin.test.ts src/routes/hooks/sync-boletin-minero.ts src/lib/cadastre/priorityCheck.ts src/lib/cadastre/priorityCheck.test.ts src/lib/sngm.ts src/features/catastro-priority/PriorityCheckPanel.tsx src/routes/_authenticated.dashboard.boletin.tsx
-          git diff -- src/lib/cadastre/officialBulletin.ts src/lib/cadastre/officialBulletin.test.ts src/routes/hooks/sync-boletin-minero.ts src/lib/cadastre/priorityCheck.ts src/lib/cadastre/priorityCheck.test.ts src/lib/sngm.ts src/features/catastro-priority/PriorityCheckPanel.tsx src/routes/_authenticated.dashboard.boletin.tsx
-          git restore -- src/lib/cadastre/officialBulletin.ts src/lib/cadastre/officialBulletin.test.ts src/routes/hooks/sync-boletin-minero.ts src/lib/cadastre/priorityCheck.ts src/lib/cadastre/priorityCheck.test.ts src/lib/sngm.ts src/features/catastro-priority/PriorityCheckPanel.tsx src/routes/_authenticated.dashboard.boletin.tsx
-
       - name: Typecheck
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: npm run typecheck

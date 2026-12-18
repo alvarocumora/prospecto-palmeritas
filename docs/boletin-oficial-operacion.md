@@ -36,9 +36,38 @@ Los fallos y las ediciones sin CVE reconocibles requieren revisión manual.
 
 ## Cobertura
 
-Sólo índice actual, sin reconstrucción de días perdidos, OCR, RUT ni polígonos.
+El job programado sólo lee la edición vigente. No hay OCR, RUT ni polígonos automáticos.
 Las alertas del índice comparan nombres de titulares, no superficies. No se altera
 la ingestión de las otras fuentes ni se eliminan filas antiguas. Si falta georreferenciar
 algún aviso nacional reciente, el panel evita declarar libre un punto sin hallazgos.
 Revisar los PDF antes de tomar decisiones. La última edición visible corresponde
 al listado cargado, no acredita cobertura histórica completa.
+
+## Recuperar una edición omitida
+
+Con el mismo entorno protegido del job, ejecutar por cada edición confirmada en
+el archivo oficial (no interpolar fechas o números entre días):
+
+    sh scripts/sync-boletin-oficial.sh 2026-12-17 44626
+
+Usa el mismo endpoint autenticado con ?date=2026-12-17&edition=44626.
+Las filas se deduplican por CVE. El registro de ejecución usa bom-cl-history,
+sin adelantar la vigencia del índice ni generar alertas por titulares históricos.
+Ante redirecciones a otra fecha, detener la carga y revisar el enlace original.
+No usar la recuperación para reparar alertas: repetir el job corriente ese día.
+
+## Revisar un pedimento en PDF
+
+Descargar el PDF oficial desde el enlace del CVE. En un entorno Python con pypdf:
+
+    python scripts/review_bom_pdf.py /ruta/2918261.pdf 2918261
+    python -m unittest discover -s tests/boletin -p 'test_review_bom_pdf.py'
+
+La herramienta comprueba el CVE y reconoce sólo texto seleccionable en un formato
+acotado de punto medio, norte, este y dimensiones enteras en metros. Para proponer
+un anillo exige rectángulo, superficie consistente, datum y huso identificables.
+En la edición 44626, el texto del CVE 2918261 permite contrastar 300 ha,
+pero si falta el datum o huso se debe mantener sin geometría.
+La salida local está en metros UTM (este, norte). No es longitud/latitud.
+Validar original, hemisferio, datum, dimensiones y contexto con un profesional.
+No se escribe en Supabase, no se publican polígonos ni se disparan alertas.
