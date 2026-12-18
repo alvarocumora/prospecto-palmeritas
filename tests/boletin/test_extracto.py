@@ -178,3 +178,15 @@ def test_cruce_titular_propio_no_alerta():
     filas = bc.cruzar([("f", e)], [("misma", {}, Polygon(e.poligono_wgs84))], 500.0, ["MINERA EJEMPLO"])
     assert filas[0]["propio"] is True
     assert "alertas de terceros: 0" in bc.informe_md(filas, 1, 1, 500.0)
+
+
+def test_indice_formato_real_del_sitio():
+    """Recorte del índice real (01-08-2026, manifestaciones): title4/title5 dan región y provincia."""
+    h = (FIX / "indice_real_2026-08-01_manifestaciones.html").read_text(encoding="utf-8")
+    av = bi.parsear_indice(h, "2026-08-01", "44514", "manifestacion")
+    assert len(av) == 6
+    a = av[0]
+    assert a.nombre == "TALTAPE 5 1 AL 30"
+    assert a.titular.startswith("Río Tinto")
+    assert a.provincia == "Arica" and a.region.lower().startswith("arica")
+    assert all(x.tipo == "manifestacion" and x.provincia for x in av)

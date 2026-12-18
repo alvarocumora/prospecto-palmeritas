@@ -116,7 +116,55 @@ def _partir_aviso(texto: str) -> tuple[str, str, str, str]:
     return t, "", "", ""
 
 
+RE_FILA = re.compile(r"<tr\b[^>]*>(.*?)</tr>", re.S | re.I)
+RE_TD_CLASE = re.compile(r"""<td[^>]*class\s*=\s*["'](title[345])["'][^>]*>(.*?)</td>""", re.S | re.I)
+
+
+def _tipo_de_titulo(t: str) -> str:
+    n = norm(t)
+    for clave, tipo in SECCIONES:
+        if clave in n:
+            return tipo
+    return "otro"
+
+
+def parsear_indice_tabla(html_txt: str, fecha: str, edicion: str, tipo_defecto: Optional[str]) -> list[Aviso]:
+    """Formato real del sitio (verificado 18-12-2026): una tabla de filas donde
+    td.title3 = sección ("PEDIMENTOS MINEROS"), td.title4 = "REGIÓN DE ...",
+    td.title5 = "Provincia de ..." y tr.content = "NOMBRE / TITULAR" + link al PDF."""
+    avisos: list[Aviso] = []
+    vistos: set[str] = set()
+    sec, reg, prov = tipo_defecto, "", ""
+    for fila in RE_FILA.finditer(html_txt):
+        cuerpo = fila.group(1)
+        t = RE_TD_CLASE.search(cuerpo)
+        if t:
+            clase, txt = t.group(1).lower(), texto_html(t.group(2))
+            if clase == "title3":
+                sec = tipo_defecto or _tipo_de_titulo(txt)
+                reg = prov = ""
+            elif clase == "title4":
+                reg = re.sub(r"^regi[oó]n\s+(de(l| la| los)?\s+)?", "", txt, flags=re.I).strip().title()
+                prov = ""
+            elif clase == "title5":
+                prov = re.sub(r"^provincia\s+(de(l| la| los)?\s+)?", "", txt, flags=re.I).strip()
+            continue
+        m = RE_PDF.search(cuerpo)
+        if not m or m.group("cve") in vistos:
+            continue
+        vistos.add(m.group("cve"))
+        celda = re.search(r"<td[^>]*>(.*?)</td>", cuerpo, re.S | re.I)
+        txt = texto_html(celda.group(1)) if celda else ""
+        nombre, _, titular = txt.partition(" / ")
+        avisos.append(Aviso(fecha=fecha, edicion=edicion or m.group("ed"), tipo=sec or "otro",
+                            nombre=nombre.strip(), titular=titular.strip(), region=reg, provincia=prov,
+                            cve=m.group("cve"), pdf_url=m.group("url")))
+    return avisos
+
+
 def parsear_indice(html_txt: str, fecha: str, edicion: str, tipo_defecto: Optional[str]) -> list[Aviso]:
+    if re.search(r"""class\s*=\s*["']title5["']""", html_txt, re.I):
+        return parsear_indice_tabla(html_txt, fecha, edicion, tipo_defecto)
     avisos: list[Aviso] = []
     vistos: set[str] = set()
     for m in RE_PDF.finditer(html_txt):
