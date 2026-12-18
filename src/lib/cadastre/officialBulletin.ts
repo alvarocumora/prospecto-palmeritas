@@ -53,7 +53,7 @@ export function parseIndex(html: string, page: URL) {
       pathDate.replaceAll("/", "-") !== iso ||
       issue !== edition ||
       !types.has(section) ||
-      !plain(a[2]).includes(cve)
+      plain(a[2]).match(/CVE\s*[-:]?\s*(\d+)/i)?.[1] !== cve
     )
       throw new Error("PDF no corresponde a la edición o CVE");
     const before = html.slice(start, a.index);
@@ -82,7 +82,23 @@ export function parseIndex(html: string, page: URL) {
   return { links, rows, edition, iso };
 }
 
-export async function fetchOfficialIndex(read = fetch) {
+export function issueUrl(date: string, edition: string) {
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+    !/^\d{5,6}$/.test(edition) ||
+    !Number.isFinite(Date.parse(date)) ||
+    new Date(date).toISOString().slice(0, 10) !== date ||
+    date < "2017-07-03" ||
+    Date.parse(date) > Date.now()
+  )
+    throw new Error("Fecha o número de edición inválidos");
+  const url = new URL(BOM);
+  url.searchParams.set("date", date.split("-").reverse().join("-"));
+  url.searchParams.set("edition", edition);
+  return url;
+}
+
+export async function fetchOfficialIndex(read = fetch, issue?: { date: string; edition: string }) {
   const signal = AbortSignal.timeout(25000);
   async function get(url: URL) {
     const response = await read(url, { signal, cache: "no-store" });
@@ -98,7 +114,7 @@ export async function fetchOfficialIndex(read = fetch) {
     return parseIndex(await response.text(), page);
   }
 
-  const first = await get(new URL(BOM));
+  const first = await get(issue ? issueUrl(issue.date, issue.edition) : new URL(BOM));
   const rows = [...first.rows];
   for (const section of first.links) {
     const url = new URL(BOM);
@@ -110,5 +126,17 @@ export async function fetchOfficialIndex(read = fetch) {
     rows.push(...next.rows);
   }
   if (!rows.length) throw new Error("Sin CVE reconocidos. Revisar edición y formato oficial.");
-  return Array.from(new Map(rows.map((r) => [r.content_hash, r])).values());
+  const unique = new Map<string, (typeof rows)[number]>();
+  for (const row of rows) {
+    const prev = unique.get(row.content_hash);
+    if (
+      prev &&
+      (prev.publication_type !== row.publication_type ||
+        prev.concession_name !== row.concession_name ||
+        prev.holder_name !== row.holder_name)
+    )
+      throw new Error("CVE contradictorio en el índice oficial");
+    unique.set(row.content_hash, row);
+  }
+  return Array.from(unique.values());
 }

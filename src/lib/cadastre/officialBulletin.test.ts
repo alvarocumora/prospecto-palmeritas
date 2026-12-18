@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOM, fetchOfficialIndex, parseIndex } from "./officialBulletin";
+import { BOM, fetchOfficialIndex, issueUrl, parseIndex } from "./officialBulletin";
 
 const page = new URL(BOM + "?date=17-12-2026&edition=44626");
 const pdf =
@@ -42,5 +42,34 @@ describe("índice oficial de minería", () => {
   });
   it("no reporta éxito ante una portada vacía", async () => {
     await expect(fetchOfficialIndex(async () => response(""))).rejects.toThrow();
+  });
+});
+
+describe("recuperación de ediciones", () => {
+  const issue = { date: "2026-12-17", edition: "44626" };
+  it("usa exclusivamente la edición solicitada", async () => {
+    const rows = await fetchOfficialIndex(async (url) => {
+      expect(String(url)).toBe(page.href);
+      return response(html);
+    }, issue);
+    expect(rows[0].raw_payload.edition).toBe(issue.edition);
+  });
+  it("rechaza fechas imposibles y parámetros extra", () => {
+    expect(() => issueUrl("2024-02-30", "44626")).toThrow();
+    expect(() => issueUrl("2024-01-01", "44626&subseccion=1")).toThrow();
+  });
+  it("rechaza redirecciones a otra edición", async () => {
+    await expect(
+      fetchOfficialIndex(async () => response(html), {
+        date: "2025-02-01",
+        edition: "44000",
+      }),
+    ).rejects.toThrow();
+  });
+  it("no acepta un CVE parcial o contradictorio", async () => {
+    expect(() => parseIndex(html.replace("CVE-2918261", "CVE-29182610"), page)).toThrow();
+    await expect(
+      fetchOfficialIndex(async () => response(html + html.replace("IMPERIO 30", "OTRA"))),
+    ).rejects.toThrow();
   });
 });

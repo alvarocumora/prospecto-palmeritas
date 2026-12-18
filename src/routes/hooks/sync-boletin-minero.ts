@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
-import { fetchOfficialIndex } from "@/lib/cadastre/officialBulletin";
+import { fetchOfficialIndex, issueUrl } from "@/lib/cadastre/officialBulletin";
 
 export const Route = createFileRoute("/hooks/sync-boletin-minero")({
   server: {
@@ -51,8 +51,21 @@ export const Route = createFileRoute("/hooks/sync-boletin-minero")({
           }
         }
 
+        const params = new URL(request.url).searchParams;
+        let issue: { date: string; edition: string } | undefined;
+        if (params.has("date") || params.has("edition")) {
+          const date = params.get("date") ?? "";
+          const edition = params.get("edition") ?? "";
+          try {
+            issueUrl(date, edition);
+            issue = { date, edition };
+          } catch {
+            return Response.json({ success: false, error: "Edición inválida" }, { status: 400 });
+          }
+        }
+
         const run = {
-          source: "bom-cl",
+          source: issue ? "bom-cl-history" : "bom-cl",
           triggered_by: scheduled ? "cron" : "manual",
           started_at: new Date().toISOString(),
           scraped_count: 0,
@@ -61,7 +74,7 @@ export const Route = createFileRoute("/hooks/sync-boletin-minero")({
           alerts_created: 0,
         };
         try {
-          const rows = await fetchOfficialIndex();
+          const rows = await fetchOfficialIndex(fetch, issue);
           run.scraped_count = rows.length;
           const { data: watches, error } = await adminClient
             .from("bulletin_watch_holders")
@@ -79,7 +92,7 @@ export const Route = createFileRoute("/hooks/sync-boletin-minero")({
             if (inserted.error) throw inserted.error;
             run.inserted_count += inserted.data.length;
             run.skipped_count += batch.length - inserted.data.length;
-            if (!watches?.length) continue;
+            if (issue || !watches?.length) continue;
             const saved = await adminClient
               .from("mining_bulletins")
               .select("id,holder_name")
