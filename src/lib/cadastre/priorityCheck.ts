@@ -4,7 +4,7 @@
 // blanco en SERNAGEOMIN puede tener una solicitud anterior pendiente.
 // Resultado indicativo: no reemplaza estudio de títulos ni certificado del juzgado.
 
-export type CertaintyLevel = "ocupado" | "riesgo_ojv" | "condicionado" | "libre_indicativo";
+export type CertaintyLevel = "incompleto" | "ocupado" | "riesgo_ojv" | "condicionado" | "libre_indicativo";
 
 export type PriorClaim = {
   source: "sernageomin" | "boletin" | "ojv";
@@ -18,6 +18,7 @@ export type PriorClaim = {
 };
 
 export type PriorityInput = {
+  gaps?: string[];
   /** El punto cae dentro de una concesión digitalizada en SERNAGEOMIN. */
   sernageomin: { hit: boolean; label?: string | null } | null;
   bulletins: Array<{
@@ -130,6 +131,8 @@ export function evaluatePriority(input: PriorityInput): PriorityResult {
     reasons.push(
       `Hay ${recentBulletins.length} publicación(es) en el Boletín dentro de ${BULLETIN_RADIUS_KM} km en los últimos ${BULLETIN_WINDOW_DAYS} días.`,
     );
+  } else if (!input.sernageomin || input.gaps?.length) {
+    level = "incompleto";
   } else {
     level = "libre_indicativo";
     reasons.push(
@@ -139,15 +142,17 @@ export function evaluatePriority(input: PriorityInput): PriorityResult {
   if (input.sernageomin == null) {
     reasons.push("No se pudo consultar SERNAGEOMIN; el resultado es incompleto.");
   }
+  reasons.push(...(input.gaps ?? []));
   if (senior.length > 0) {
     reasons.push(
-      `${senior.length} solicitud(es) ingresaron antes que la tuya y tienen preferencia.`,
+      `${senior.length} solicitud(es) ingresaron antes que la tuya en la comuna. Verifica si afectan al mismo terreno.`,
     );
   }
   return { level, reasons, claims, senior };
 }
 
 export const LEVEL_LABEL: Record<CertaintyLevel, string> = {
+  incompleto: "Información insuficiente",
   ocupado: "Ocupado formal",
   riesgo_ojv: "Riesgo de prelación (OJV)",
   condicionado: "Vacancia condicionada (Boletín)",

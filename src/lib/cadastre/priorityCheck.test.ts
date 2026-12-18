@@ -70,3 +70,14 @@ describe("evaluatePriority", () => {
     expect(r.senior.map((c) => c.label)).toEqual(["temprano"]);
   });
 });
+
+describe("cobertura de fuentes", () => {
+  it("no declara libre cuando falla SERNAGEOMIN", () => {
+    expect(evaluatePriority({ ...base, sernageomin: null }).level).toBe("incompleto");
+  });
+  it("bloquea la vacancia con consultas incompletas y conserva los hallazgos", () => {
+    const partial = { ...base, gaps: ["Boletín pendiente"] };
+    expect(evaluatePriority(partial).level).toBe("incompleto");
+    expect(evaluatePriority({ ...partial, sernageomin: { hit: true } }).level).toBe("ocupado");
+  });
+});

@@ -98,9 +98,10 @@ export async function sngmIdentify(
   layerUrl: string,
   lng: number,
   lat: number,
+  strict = false,
 ): Promise<Record<string, unknown> | null> {
   const params = new URLSearchParams({
-    where: "1=1",
+    where: strict ? "SITUACION_CONCESION IN ('CONSTITUIDA','EN TRAMITE')" : "1=1",
     outFields: "*",
     geometry: `${lng},${lat}`,
     geometryType: "esriGeometryPoint",
@@ -112,11 +113,13 @@ export async function sngmIdentify(
   });
   try {
     const res = await fetch(`${layerUrl}/query?${params.toString()}`);
-    if (!res.ok) return null;
+    if (!res.ok) throw new Error("HTTP " + res.status);
     const fc = (await res.json()) as GeoJSON.FeatureCollection & { error?: unknown };
-    if ("error" in fc && fc.error) return null;
-    return (fc.features?.[0]?.properties as Record<string, unknown>) ?? null;
-  } catch {
+    if (fc.error || !Array.isArray(fc.features) || (fc.features.length && !fc.features[0]?.properties))
+      throw new Error("Respuesta catastral inválida");
+    return fc.features[0]?.properties ?? null;
+  } catch (error) {
+    if (strict) throw error;
     return null;
   }
 }

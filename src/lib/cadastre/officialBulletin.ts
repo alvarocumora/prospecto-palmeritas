@@ -1,0 +1,102 @@
+// Index only. Never infer a point, RUT or court filing date from an index entry.
+export const BOM = "https://www.boletinoficialdemineria.cl/";
+const types = new Map([
+  ["7099", "pedimento"],
+  ["7100", "manifestacion"],
+  ["7101", "mensura"],
+]);
+
+function plain(html: string) {
+  return html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&(?:nbsp|#160);/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&#(\d{1,5});/g, (_, code) => String.fromCharCode(Number(code)))
+    .replace(/&([aeiou])acute;/gi, (_, letter) => (letter + "\u0301").normalize())
+    .replace(/&([nN])tilde;/g, (_, letter) => (letter + "\u0303").normalize())
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function parseIndex(html: string, page: URL) {
+  const date = page.searchParams.get("date") ?? "";
+  const edition = page.searchParams.get("edition") ?? "";
+  const iso = date.split("-").reverse().join("-");
+  if (
+    page.origin !== new URL(BOM).origin ||
+    !/^\d{5,6}$/.test(edition) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(iso) ||
+    !Number.isFinite(Date.parse(iso)) ||
+    new Date(iso).toISOString().slice(0, 10) !== iso
+  ) throw new Error("Edición oficial inválida");
+
+  const section = page.searchParams.get("subseccion") ?? "7099";
+  const links = new Set<string>();
+  const rows = [];
+  let start = 0;
+  for (const a of html.matchAll(/<a\b[^>]*?\bhref\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
+    const href = a[1].replace(/&amp;/gi, "&");
+    if (!/subseccion=|\.pdf/i.test(href)) continue;
+    const url = new URL(href, page);
+    const sub = url.searchParams.get("subseccion");
+    if (sub && types.has(sub) && sub !== section && url.origin === page.origin) {
+      links.add(sub);
+    }
+    const match = url.pathname.match(/^\/publicaciones\/(\d{4}\/\d{2}\/\d{2})\/(\d+)\/07\/(\d+)\.pdf$/i);
+    if (!match) continue;
+    const [, pathDate, issue, cve] = match;
+    if (
+      url.hostname !== "www.diariooficial.interior.gob.cl" ||
+      pathDate.replaceAll("/", "-") !== iso || issue !== edition ||
+      !types.has(section) || !plain(a[2]).includes(cve)
+    ) throw new Error("PDF no corresponde a la edición o CVE");
+    const before = html.slice(start, a.index);
+    start = a.index + a[0].length;
+    const segments = plain(before.replace(/<\/(?:tr|li|p|h[1-6]|div)\s*>/gi, " | "))
+      .split("|").map((s) => s.trim()).filter(Boolean);
+    const label = segments.reverse().find((s) => /\s+\/\s+/.test(s)) ?? "";
+    const parts = label.split(/\s+\/\s+/);
+    const named = parts.length === 2 && label.length < 300;
+    rows.push({
+      source: "bom-cl",
+      content_hash: "bom-cl:" + cve,
+      publication_number: cve,
+      publication_date: iso,
+      publication_type: types.get(section)!,
+      source_url: "https://www.diariooficial.interior.gob.cl" + url.pathname,
+      concession_name: named ? parts[0] : null,
+      holder_name: named ? parts[1] : null,
+      raw_payload: { edition, section, cve, label: label.slice(-300) },
+    });
+  }
+  if ((html.match(/CVE\s*-\s*\d+/gi) ?? []).length > rows.length)
+    throw new Error("Hay CVE sin PDF reconocido");
+  return { links, rows, edition, iso };
+}
+
+export async function fetchOfficialIndex(read = fetch) {
+  const signal = AbortSignal.timeout(25000);
+  async function get(url: URL) {
+    const response = await read(url, { signal, cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status + " del Boletín");
+    const page = new URL(response.url);
+    if (url.search && ["date", "edition", "subseccion"].some(
+      (k) => page.searchParams.get(k) !== url.searchParams.get(k),
+    )) throw new Error("Redirección a otra edición o sección");
+    return parseIndex(await response.text(), page);
+  }
+
+  const first = await get(new URL(BOM));
+  const rows = [...first.rows];
+  for (const section of first.links) {
+    const url = new URL(BOM);
+    url.searchParams.set("date", first.iso.split("-").reverse().join("-"));
+    url.searchParams.set("edition", first.edition);
+    url.searchParams.set("subseccion", section);
+    const next = await get(url);
+    if (!next.rows.length) throw new Error("Sección oficial sin registros legibles");
+    rows.push(...next.rows);
+  }
+  if (!rows.length) throw new Error("Sin CVE reconocidos. Revisar edición y formato oficial.");
+  return Array.from(new Map(rows.map((r) => [r.content_hash, r])).values());
+}
