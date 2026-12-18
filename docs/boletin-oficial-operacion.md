@@ -71,3 +71,23 @@ pero si falta el datum o huso se debe mantener sin geometría.
 La salida local está en metros UTM (este, norte). No es longitud/latitud.
 Validar original, hemisferio, datum, dimensiones y contexto con un profesional.
 No se escribe en Supabase, no se publican polígonos ni se disparan alertas.
+
+## Cruce local de un pedimento contra la tabla B2
+
+En un entorno con pypdf, pyproj, psycopg 3 y acceso de lectura al catastro B2
+(PostGIS 3.1+ con GEOS 3.9+), configurar DATABASE_URL mediante secretos y ejecutar:
+
+    python scripts/review_bom_overlap.py /ruta/pedimento.pdf 2867032
+
+El PDF debe ser legible por el revisor y corresponder al CVE. El cálculo es
+indicativo y usa sólo versiones actuales (valid_to nulo) visibles de la fuente
+sernageomin_concesiones. Validar cobertura, estado jurídico y fecha de carga
+independientemente. No consulta el visor en vivo ni acredita disponibilidad.
+Se rechaza un catastro vacío. En una carga parcial la ausencia de intersecciones
+sólo describe los datos accesibles.
+
+La consulta transforma concesiones a la cuadrícula del pedimento y mide en
+hectáreas planas. Se usa una precisión de cálculo de 1 mm para estabilizar
+bordes compartidos, sin atribuir esa exactitud a los datos. La superficie total
+disuelve cruces entre roles. Los contactos aportan cero. El resultado es JSON
+local sin modificar concesiones, alertas ni proyectos.
