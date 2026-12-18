@@ -1,0 +1,534 @@
+
+
+<script>
+        </script>
+
+<link rel="stylesheet" type="text/css" href="/css/modal/css/style.css">
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Boletín Oficial de Minería</title>
+        <link rel="stylesheet" href="css/do.css">
+
+        <script src="js/jquery1.10.2.js"></script>
+
+        <!-- jquery ui -->
+        <link rel="stylesheet" href="plugins/jqueryui/jquery-ui.min.css">
+        <script src="plugins/jqueryui/jquery-ui.min.js"></script>
+        <script src="plugins/jqueryui/datepicker-es.js"></script>
+
+        <!-- owl carousel -->
+        <link rel="stylesheet" href="plugins/owl.carousel.2/assets/owl.carousel.css">
+        <script src="plugins/owl.carousel.2/owl.carousel.min.js"></script>
+
+        <!-- fancybox -->
+        <link rel="stylesheet" href="plugins/fancyapps/jquery.fancybox.css">
+        <script src="plugins/fancyapps/jquery.fancybox.pack.js"></script>
+
+        <link rel="stylesheet" href="css/timeline.css">
+        <script src="js/timeline.js"></script>
+
+        <script src="js/do.js"></script>
+        
+         
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-43680279-3"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+        gtag('js', new Date());
+
+        gtag('config', 'UA-43680279-3');
+    </script>
+
+    
+    </head>
+    <body>
+        <div class="wrap2">
+            <header>
+                <div class="bgImage">
+                    <img class="logoBoletin" src="css/bitmaps/logo_boletin.png" alt="" />
+                    <a href="https://www.diariooficial.interior.gob.cl/">
+                        <img class="logoGob" src="css/bitmaps/home-logo-main.png" alt="" />
+                        <img class="logoDO" src="css/bitmaps/logo_do_hd2.png" alt="" />
+                    </a>
+                </div>
+
+                <div class="contnav">
+                    <ul class="nav">
+                        <li><a  href="/"><img src="css/bitmaps/home.png" alt="" /><p>Inicio</p></a></li>
+                        <li><a  href="javascript:void(0);" class="lnkEdicionesAnteriores"><img src="css/bitmaps/ico_ediciones_anteriores.jpg" alt="" /> <p>Ediciones anteriores</p></a></li>
+                        <li><a href="informacion.php" title=""><img src="css/bitmaps/ico_infor_general.jpg" alt="" /> <p class="info_general">Información General</p></a></li>
+                        <li><a href="http://www.diariooficial.interior.gob.cl/verificacion/" target="_blanck" title=""><img src="css/bitmaps/ico_verificacion.jpg" alt="" /> <p>Verificación</p></a></li>
+                        <li><a href="contacto.php" title=""><img src="css/bitmaps/ico_contacto.jpg" alt="" /> <p>Contacto</p></a></li>
+                    </ul>
+
+                    <ul class="zoom">
+                        <li><a class="decreaseFont" href="javascript:void(0)" title="">-a</a></li>
+                        <li><a class="resetFont" href="javascript:void(0)" title="">a</a></li>
+                        <li><a class="increaseFont" href="javascript:void(0)" title="">+a</a></li>
+                        <li><a class="blackWhite" href="javascript:void(0)" title="">a</a></li>
+                    </ul>
+                </div>
+
+                                    <ul class="menu">
+                        <li>
+                            <a href="/?date=01-08-2026&edition=44514&subseccion=7099" class="active" title="">
+                                <span class="icon_bom_big bom7099"></span>
+                                <p>Pedimentos<br />Mineros</p>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="select" title="">
+                                <span class="icon_bom_big bom7100"></span>
+                                <p>Manifestaciones Mineras</p>
+                            </a>
+                        </li>
+                        <!--<li>
+                            <a href="/?date=01-08-2026&edition=44514&subseccion=7101" class="active" title="">
+                                <span class="icon_bom_big bom7101"></span>
+                                <p>Solicitudes de Mensura</p>
+                            </a>
+                        </li>-->
+                        <li>
+                            <a class="active" title="">
+                                <span class="icon_bom_big bom7000"></span>
+                                <p>Solicitud/Oposición<br/>de Mensura</p>
+                            </a>
+                            <ul class="submenu">
+                                <li>
+                                    <a href="/?date=01-08-2026&edition=44514&subseccion=7101" class="active" title="">
+                                        <span class="icon_bom_big bom7101"></span>
+                                        <p>Solicitudes de Mensura</p>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a  title="">
+                                        <span class="icon_bom_big bom7101"></span>
+                                        <p>Oposiciones de Mensura</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li>
+                            <a  title="">
+                                <span class="icon_bom_big bom7102"></span>
+                                <p>Extractos<br/>Artículo 83</p>
+                            </a>
+                        </li>
+                        <li>
+                            <a  title="">
+                                <span class="icon_bom_big bom7108"></span>
+                                <p>Citaciones a Junta<br />y Asamblea</p>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/?date=01-08-2026&edition=44514&subseccion=7103" class="active" title="">
+                                <span class="icon_bom_big bom7103"></span>
+                                <p>Sentencias de Exploración</p>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/?date=01-08-2026&edition=44514&subseccion=7104" class="active" title="">
+                                <span class="icon_bom_big bom7104"></span>
+                                <p>Sentencias de Explotación</p>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/?date=01-08-2026&edition=44514&subseccion=7112" class="active" title="">
+                                <span class="icon_bom_big bom7112"></span>
+                                <p>Prórrogas Concesión de Exploración</p>
+                            </a>
+                        </li>
+                        <li>
+                            <a  title="">
+                                <span class="icon_bom_big bom7105"></span>
+                                <p>Renuncias de Concesión Minera</p>
+                            </a>
+                        </li>
+                        <li>
+                            <a  title="">
+                                <span class="icon_bom_big bom7000"></span>
+                                <p>Otras<br/>publicaciones</p>
+                            </a>
+                            <ul class="submenu">
+                                <li>
+                                    <a  title="">
+                                        <span class="icon_bom_big bom7109"></span>
+                                        <p>Acuerdos Junta de Accionistas</p>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a  title="">
+                                        <span class="icon_bom_big bom7107"></span>
+                                        <p>Nómina Concesiones para Remate</p>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a  title="">
+                                        <span class="icon_bom_big bom7110"></span>
+                                        <p>Nómina Beneficiados Patente Rebajada</p>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a  title="">
+                                        <span class="icon_bom_big bom7113"></span>
+                                        <p>Nómina de Concesiones Art. 90</p>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a  title="">
+                                        <span class="icon_bom_big bom7106"></span>
+                                        <p>Vigencia Inscripción Actas de Mensura</p>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a  title="">
+                                        <span class="icon_bom_big bom7111"></span>
+                                        <p>Otras<br/>publicaciones</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                
+                <div class="containerdate">
+                    <ul>
+                        <li class="alignleft">
+                            Edición Núm. 44.514.                        </li>
+                        <li class="date">
+                            <strong>Sábado 01 de Agosto de 2026</strong>
+                        </li>
+                        <li class="alignright">
+                                                            <a class="summary" target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/sumarios/44514.pdf" title="">
+                                    Sumario de la Edición
+                                </a>
+                                                    </li>
+                    </ul>
+                </div>
+            </header>
+<section class="norma_general">
+    <div class="wrapsection">
+
+
+            <table cellmargin="10">
+                <tr>
+                    <td class="title1">Sumario <span class="border"></span></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td class="title2">Boletín Oficial de Minería <span class="border"></span></td>
+                    <td></td>
+                </tr>
+
+                <!-- foreach -->
+                                        <tr>
+                            <td class="title3"> MANIFESTACIONES MINERAS <span class="border"></span></td>
+                            <td class="backeditions">
+                                            <span class="border"></span>
+                            </td>
+                        </tr>
+
+                        <!-- foreach -->
+                                                        <tr>
+                                    <td class="title4">REGIÓN DE ARICA Y PARINACOTA</td>
+                                    <td></td>
+                                </tr>
+
+                                <!-- foreach -->
+                                                                                                        <tr>
+                                                <td class="title5">Provincia de Arica</td>
+                                                <td></td>
+                                            </tr>
+                                        
+                                                                                        <!-- foreach -->
+                                    
+                                                                                                        <!-- foreach -->
+                                                        <tr class="content">
+                                                            <td>TALTAPE 5 1 AL 30 / Río Tinto Mining And Exploration Limited Agencia en Chile <span class="border dotted"></span></td>
+                                                            <td><a target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/44514/07/2847460.pdf" title="">Ver PDF (CVE-2847460)</a><span class="border dotted"></span></td>
+                                                        </tr>
+                                                    
+                                                                                                                                            <tr>
+                                    <td class="title4">REGIÓN DE ATACAMA</td>
+                                    <td></td>
+                                </tr>
+
+                                <!-- foreach -->
+                                                                                                        <tr>
+                                                <td class="title5">Provincia de Copiapó</td>
+                                                <td></td>
+                                            </tr>
+                                        
+                                                                                        <!-- foreach -->
+                                    
+                                                                                                        <!-- foreach -->
+                                                        <tr class="content">
+                                                            <td>CORONA 1 AL 10 / Compañía Minera Minerales Copiapó Limitada <span class="border dotted"></span></td>
+                                                            <td><a target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/44514/07/2847358.pdf" title="">Ver PDF (CVE-2847358)</a><span class="border dotted"></span></td>
+                                                        </tr>
+                                                                                                            <!-- foreach -->
+                                                        <tr class="content">
+                                                            <td>CORONA 2 1 AL 10 / Compañía Minera Minerales Copiapó Limitada <span class="border dotted"></span></td>
+                                                            <td><a target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/44514/07/2847359.pdf" title="">Ver PDF (CVE-2847359)</a><span class="border dotted"></span></td>
+                                                        </tr>
+                                                                                                            <!-- foreach -->
+                                                        <tr class="content">
+                                                            <td>CORONA 3 1 AL 6 / Compañía Minera Minerales Copiapó Limitada <span class="border dotted"></span></td>
+                                                            <td><a target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/44514/07/2847360.pdf" title="">Ver PDF (CVE-2847360)</a><span class="border dotted"></span></td>
+                                                        </tr>
+                                                    
+                                                                                                                                                        <tr>
+                                                <td class="title5">Provincia de Huasco</td>
+                                                <td></td>
+                                            </tr>
+                                        
+                                                                                        <!-- foreach -->
+                                    
+                                                                                                        <!-- foreach -->
+                                                        <tr class="content">
+                                                            <td>CAMILA 1 AL 30 / Inversiones CGS SpA <span class="border dotted"></span></td>
+                                                            <td><a target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/44514/07/2847113.pdf" title="">Ver PDF (CVE-2847113)</a><span class="border dotted"></span></td>
+                                                        </tr>
+                                                                                                            <!-- foreach -->
+                                                        <tr class="content">
+                                                            <td>EL ALTO DORADO 1 AL 4 / Fredes Varas Alfonso Patricio <span class="border dotted"></span></td>
+                                                            <td><a target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/44514/07/2847007.pdf" title="">Ver PDF (CVE-2847007)</a><span class="border dotted"></span></td>
+                                                        </tr>
+                                                                                                            <!-- foreach -->
+                                                        <tr class="content">
+                                                            <td>LA DICHOSA I 1 AL 24 / Kincade Pefaur Daniel Etienne <span class="border dotted"></span></td>
+                                                            <td><a target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/44514/07/2847069.pdf" title="">Ver PDF (CVE-2847069)</a><span class="border dotted"></span></td>
+                                                        </tr>
+                                                                                                            <!-- foreach -->
+                                                        <tr class="content">
+                                                            <td>LA DICHOSA II 1 AL 20 / Kincade Pefaur Daniel Etienne <span class="border dotted"></span></td>
+                                                            <td><a target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/44514/07/2847068.pdf" title="">Ver PDF (CVE-2847068)</a><span class="border dotted"></span></td>
+                                                        </tr>
+                                                                                                            <!-- foreach -->
+                                                        <tr class="content">
+                                                            <td>LA DICHOSA III 1 AL 5 / Kincade Pefaur Daniel Etienne <span class="border dotted"></span></td>
+                                                            <td><a target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/44514/07/2847275.pdf" title="">Ver PDF (CVE-2847275)</a><span class="border dotted"></span></td>
+                                                        </tr>
+                                                                                                            <!-- foreach -->
+                                                        <tr class="content">
+                                                            <td>MORADO DORADO 1 AL 4 / Fredes Varas Alfonso Patricio <span class="border dotted"></span></td>
+                                                            <td><a target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/44514/07/2847008.pdf" title="">Ver PDF (CVE-2847008)</a><span class="border dotted"></span></td>
+                                                        </tr>
+                                                    
+                                                                                                                                            <tr>
+                                    <td class="title4">REGIÓN DE COQUIMBO</td>
+                                    <td></td>
+                                </tr>
+
+                                <!-- foreach -->
+                                                                                                        <tr>
+                                                <td class="title5">Provincia de Elqui</td>
+                                                <td></td>
+                                            </tr>
+                                        
+                                                                                        <!-- foreach -->
+                                    
+                                                                                                        <!-- foreach -->
+                                                        <tr class="content">
+                                                            <td>MERCEDES 1 AL 10 / Rojas González Raúl Enrique <span class="border dotted"></span></td>
+                                                            <td><a target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/44514/07/2846151.pdf" title="">Ver PDF (CVE-2846151)</a><span class="border dotted"></span></td>
+                                                        </tr>
+                                                    
+                                                                                                                                                        <tr>
+                                                <td class="title5">Provincia de Limarí</td>
+                                                <td></td>
+                                            </tr>
+                                        
+                                                                                        <!-- foreach -->
+                                    
+                                                                                                        <!-- foreach -->
+                                                        <tr class="content">
+                                                            <td>LA COMPAÑERA DE 1 AL 5 / Varas Jiménez Pedro Enrique <span class="border dotted"></span></td>
+                                                            <td><a target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/44514/07/2847408.pdf" title="">Ver PDF (CVE-2847408)</a><span class="border dotted"></span></td>
+                                                        </tr>
+                                                                                                            <!-- foreach -->
+                                                        <tr class="content">
+                                                            <td>MINA ENTRE CERROS 1 AL 12 / Sociedad Minera Los Limarinos SpA <span class="border dotted"></span></td>
+                                                            <td><a target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/44514/07/2847472.pdf" title="">Ver PDF (CVE-2847472)</a><span class="border dotted"></span></td>
+                                                        </tr>
+                                                    
+                                                                                                                                            <tr>
+                                    <td class="title4">REGIÓN DE VALPARAÍSO</td>
+                                    <td></td>
+                                </tr>
+
+                                <!-- foreach -->
+                                                                                                        <tr>
+                                                <td class="title5">Provincia de Petorca</td>
+                                                <td></td>
+                                            </tr>
+                                        
+                                                                                        <!-- foreach -->
+                                    
+                                                                                                        <!-- foreach -->
+                                                        <tr class="content">
+                                                            <td>LUCAS 5 1/12 / Pontigo Olivares Ronald Félix <span class="border dotted"></span></td>
+                                                            <td><a target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/44514/07/2847329.pdf" title="">Ver PDF (CVE-2847329)</a><span class="border dotted"></span></td>
+                                                        </tr>
+                                                    
+                                                                                                                                            <tr>
+                                    <td class="title4">REGIÓN DEL MAULE</td>
+                                    <td></td>
+                                </tr>
+
+                                <!-- foreach -->
+                                                                                                        <tr>
+                                                <td class="title5">Provincia de Talca</td>
+                                                <td></td>
+                                            </tr>
+                                        
+                                                                                        <!-- foreach -->
+                                    
+                                                                                                        <!-- foreach -->
+                                                        <tr class="content">
+                                                            <td>ARIDOS SAN RAFAEL DEL 1 AL 64 / Ávila Espinoza Cristián Luis <span class="border dotted"></span></td>
+                                                            <td><a target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/44514/07/2846976.pdf" title="">Ver PDF (CVE-2846976)</a><span class="border dotted"></span></td>
+                                                        </tr>
+                                                    
+                                                                                                                                            <tr>
+                                    <td class="title4">REGIÓN DEL BIOBÍO</td>
+                                    <td></td>
+                                </tr>
+
+                                <!-- foreach -->
+                                                                                                        <tr>
+                                                <td class="title5">Provincia de Concepción</td>
+                                                <td></td>
+                                            </tr>
+                                        
+                                                                                        <!-- foreach -->
+                                    
+                                                                                                        <!-- foreach -->
+                                                        <tr class="content">
+                                                            <td>EHECATL 5 A, 1 AL 20 / wpd Negrete SpA <span class="border dotted"></span></td>
+                                                            <td><a target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/44514/07/2846944.pdf" title="">Ver PDF (CVE-2846944)</a><span class="border dotted"></span></td>
+                                                        </tr>
+                                                    
+                                                                                                                                                        <tr>
+                                                <td class="title5">Provincia de Biobío</td>
+                                                <td></td>
+                                            </tr>
+                                        
+                                                                                        <!-- foreach -->
+                                    
+                                                                                                        <!-- foreach -->
+                                                        <tr class="content">
+                                                            <td>NANCY 15, 1 AL 60 / Prospecciones Greenfield SpA <span class="border dotted"></span></td>
+                                                            <td><a target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/44514/07/2846942.pdf" title="">Ver PDF (CVE-2846942)</a><span class="border dotted"></span></td>
+                                                        </tr>
+                                                                                                            <!-- foreach -->
+                                                        <tr class="content">
+                                                            <td>NANCY 16, 1 AL 60 / Prospecciones Greenfield SpA <span class="border dotted"></span></td>
+                                                            <td><a target="_blank" href="http://www.diariooficial.interior.gob.cl/publicaciones/2026/08/01/44514/07/2846943.pdf" title="">Ver PDF (CVE-2846943)</a><span class="border dotted"></span></td>
+                                                        </tr>
+                                                    
+                                                                                                                                    </table>
+
+            <div class="title_section">
+                <span class="number">VII</span> Sección
+                <span class="border"></span>
+            </div>
+
+    </div>
+</section>
+
+
+<footer>
+    <div class="wrapcontact">
+        <ul class="contact">
+            <li class="info" style="width: 250px">
+                <div>
+                    <label>Director:</label>
+                    <p><strong>Giovanni Calder&oacute;n Bassi</strong></p>
+                </div>
+                <div>
+                    <label>Sitio Web:</label>
+                    <p>www.diarioficial.cl</p>
+                </div>
+                
+            </li>
+            <li class="info" style="width: 250px">
+                
+                <div>
+                    <label>Mesa Central:</label>
+                    <!--<p>600 613 5700</p>-->
+                    <p> 600 613 5700  </p>
+                </div>
+                
+                
+            </li>
+            <li class="info" style="width: 360px">
+                <div>
+                    <label class="large">Consultas E-mail:</label>
+                    <p>consultas@diarioficial.cl</p>
+                </div>
+                <div>
+                    <label>Dirección:</label>
+                    <p>Dr. Torres Boonen 511, Providencia, Santiago</p>
+                </div>
+            </li>
+            <!--<li class="logoboa" style="width: 200px">
+                <p>Miembro de la Red de Diarios Oficiales Americanos</p>
+                <img src="css/bitmaps/logo_redboa.jpg" alt="">
+            </li>-->
+        </ul>
+    </div>
+    <br />
+    <div class="contactInfo">
+        <p><span>MESA DE AYUDA</span> 600 613 5700 | HORARIO DE ATENCIÓN:  De Lunes a Jueves de 9:00 a 14:00 hrs y de 15:00 a 17:00 hrs. Viernes de 9:00 a 14:00 hrs y de 15:00 a 16:00 hrs.</p>
+    </div>
+</footer>
+</div>
+<section class="edicion_anterior">
+    <div class="wrapsection">
+        <div class="calendar">
+            <div class="hdr">
+                <div class="years">
+                                            <div data-year="2017">2017</div>
+                                            <div data-year="2018">2018</div>
+                                            <div data-year="2019">2019</div>
+                                            <div data-year="2020">2020</div>
+                                            <div data-year="2021">2021</div>
+                                            <div data-year="2022">2022</div>
+                                            <div data-year="2023">2023</div>
+                                            <div data-year="2024">2024</div>
+                                            <div data-year="2025">2025</div>
+                                            <div data-year="2026">2026</div>
+                    
+                </div>
+
+                <div class="months">
+                    <div data-month="01">Enero</div>
+                    <div data-month="02">Febrero</div>
+                    <div data-month="03">Marzo</div>
+                    <div data-month="04">Abril</div>
+                    <div data-month="05">Mayo</div>
+                    <div data-month="06">Junio</div>
+                    <div data-month="07">Julio</div>
+                    <div data-month="08">Agosto</div>
+                    <div data-month="09">Septiembre</div>
+                    <div data-month="10">Octubre</div>
+                    <div data-month="11">Noviembre</div>
+                    <div data-month="12">Diciembre</div>
+                </div>
+            </div>
+
+            <div class="dates">
+                
+            </div>
+        </div>
+    </div>
+</section>
+
+</body>
+</html>
