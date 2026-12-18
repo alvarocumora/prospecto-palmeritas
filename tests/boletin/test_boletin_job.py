@@ -137,3 +137,49 @@ def test_registro_baja_confianza_en_cola(db_url):
         assert cur.fetchone()[0] == 1
         cur.execute("SELECT geolocalizable FROM public.boletin_cola_revision")
         assert cur.fetchone()[0] is False
+
+
+def test_polygon_review_utm(db_url):
+    """El centro queda fuera del cruce. Dos roles comparten área y otro toca el borde."""
+    from runpy import run_path
+    import psycopg
+
+    tool = run_path(str(ROOT / "scripts/review_bom_overlap.py"))
+    row = tool["review"](
+        "CVE 1234567 PEDIMENTO Punto medio UTM Norte: 7000000 metros Este: 500000 metros. "
+        "Rectángulo Norte a Sur de 1000 metros Este a Oeste de 1000 metros "
+        "100 hectáreas WGS84 Huso 19 Sur", "1234567",
+    )
+    with psycopg.connect(db_url) as conn, conn.cursor() as cur:
+        cur.execute("SET LOCAL search_path TO public, extensions")
+        with pytest.raises(ValueError, match="sin datos visibles"):
+            tool["overlap"](cur, row)
+        with pytest.raises(ValueError, match="rectángulo"):
+            tool["overlap"](cur, {"status": "revisar"})
+        cur.execute("INSERT INTO public.fuentes_datos (id, nombre) "
+                    "VALUES ('sernageomin_concesiones','test') ON CONFLICT DO NOTHING")
+        for rol, west, east in [
+            ("A", 500100, 500600), ("B", 500300, 500700),
+            ("C", 500500, 500800), ("D", 499000, 499300),
+            ("HIST", 499500, 500500),
+        ]:
+            cur.execute("""
+                INSERT INTO public.catastro_concesiones
+                    (fuente_id, external_id, tipo, estado, geom, origen_hash, valid_to)
+                VALUES ('sernageomin_concesiones', %s, 'EXPLOTACION', 'CONSTITUIDA',
+                    ST_Multi(ST_Transform(ST_MakeEnvelope(%s,6999500,%s,7000500,32719),4326)),
+                    'test', CASE WHEN %s THEN now() ELSE NULL END)
+            """, (rol, west, east, rol == "HIST"))
+        result = tool["overlap"](cur, row)
+        assert result["interseccion_union_ha"] == pytest.approx(40)
+        assert result["porcentaje_intersectado"] == pytest.approx(40)
+        assert [(h["rol"], h["tipo"], h["ha"]) for h in result["coincidencias"]] == [
+            ("A", "superposicion", 40), ("B", "superposicion", 20), ("C", "contacto", 0),
+        ]
+        # Exercise the canonical PSAD56 transform separately.
+        psad = dict(row, datum="PSAD56")
+        params = tool["parameters"](psad)
+        cur.execute("SELECT ST_X(g), ST_Y(g) FROM (SELECT ST_Transform("
+                    "ST_MakePoint(500000,7000000), %s::text, 4326) g) q", (params["proj"],))
+        assert cur.fetchone() == pytest.approx(bp.psad56_utm_a_wgs84(500000, 7000000, 19), abs=1e-7)
+        conn.rollback()
