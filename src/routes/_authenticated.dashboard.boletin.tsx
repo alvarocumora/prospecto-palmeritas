@@ -64,8 +64,14 @@ function BoletinModule() {
 
   const onSync = async () => {
     setSyncing(true);
-    toast.loading("Sincronizando con boletinminero.cl…", { id: "sync" });
-    const result = await triggerBoletinSync();
+    toast.loading("Sincronizando con el Boletín Oficial de Minería…", { id: "sync" });
+    const result = await triggerBoletinSync().catch(() => ({
+      success: false,
+      error: "No se pudo contactar al servidor.",
+      inserted: 0,
+      skipped: 0,
+      alertsCreated: 0,
+    }));
     toast.dismiss("sync");
     if (result.success) {
       toast.success(
@@ -100,6 +106,7 @@ function BoletinModule() {
       if (filterType !== "all" && b.publication_type !== filterType) return false;
       if (!s) return true;
       return (
+        (b.publication_number && ("cve-" + b.publication_number).includes(s)) ||
         (b.holder_name ?? "").toLowerCase().includes(s) ||
         (b.holder_rut ?? "").toLowerCase().includes(s) ||
         (b.concession_name ?? "").toLowerCase().includes(s) ||
@@ -118,7 +125,7 @@ function BoletinModule() {
         <div>
           <h1 className="text-xl font-semibold">Boletín Oficial de Minería</h1>
           <p className="text-xs text-text-secondary mt-0.5">
-            Pedimentos, mensuras y manifestaciones publicadas en boletinminero.cl
+            Pedimentos, mensuras y manifestaciones publicadas en el Boletín Oficial de Minería
             {active && (
               <>
                 {" "}
@@ -157,12 +164,8 @@ function BoletinModule() {
         />
         <Stat label="Titulares vigilados" value={String(watchHolders.length)} />
         <Stat
-          label="Última sync"
-          value={
-            bulletins[0]?.scraped_at
-              ? new Date(bulletins[0].scraped_at).toLocaleDateString("es-CL")
-              : "—"
-          }
+          label="Última edición oficial visible"
+          value={bulletins.find((b) => b.source === "bom-cl")?.publication_date ?? "—"}
         />
       </div>
 
@@ -347,7 +350,7 @@ function BoletinModule() {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar titular, RUT, concesión o comuna…"
+              placeholder="Buscar CVE, titular, RUT, concesión o comuna…"
               className="flex-1 min-w-[200px] px-3 py-1.5 text-sm bg-bg-secondary border border-border rounded focus:outline-none focus:ring-1 focus:ring-primary"
             />
             <div className="flex gap-1">
@@ -456,7 +459,13 @@ function BulletinSummary({ b }: { b: MiningBulletin }) {
           {b.publication_type}
         </span>
         {b.publication_number && (
-          <span className="font-mono text-text-secondary">#{b.publication_number}</span>
+          <span className="font-mono text-text-secondary">
+            {b.source === "bom-cl" ? "CVE-" : "#"}
+            {b.publication_number}
+          </span>
+        )}
+        {b.source === "bom-cl" && (b.centroid_lat == null || b.centroid_lng == null) && (
+          <span>Sin ubicación verificada</span>
         )}
         {b.publication_date && <span className="text-text-secondary">{b.publication_date}</span>}
         {b.source_url && (
