@@ -1,5 +1,8 @@
 import unittest
-from scripts.review_bom_pdf import review
+from pathlib import Path
+from runpy import run_path
+
+review = run_path(str(Path(__file__).resolve().parents[2] / "scripts" / "review_bom_pdf.py"))["review"]
 
 SAMPLE = """CVE 2918261 PEDIMENTO Punto medio U.T.M. Norte: 7.017.500 metros y
 Este: 507.500 metros. Rectángulo de Norte a Sur medirán 3.000 metros,
