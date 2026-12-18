@@ -5,7 +5,6 @@ import re
 import sys
 from pathlib import Path
 from urllib.request import HTTPRedirectHandler, build_opener
-from pypdf import PdfReader
 from review_bom_pdf import review
 
 PDF = re.compile(
@@ -33,6 +32,7 @@ def project(url, read):
 
 
 def read_pdf(url):
+    from pypdf import PdfReader
     with build_opener(NoRedirect()).open(url, timeout=12) as response:
         data = response.read(8_000_001)
     if len(data) > 8_000_000 or not data.startswith(b"%PDF-"):

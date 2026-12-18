@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 
 const url = new URL("/hooks/sync-boletin-minero?mode=map", process.env.APP_ORIGIN);
-if (url.protocol !== "https:" || !process.env.CRON_SECRET) throw new Error("Configuración inválida");
+if (url.protocol !== "https:" || !process.env.CRON_SECRET)
+  throw new Error("Configuración inválida");
 const rows = JSON.parse(readFileSync(process.argv[2], "utf8"));
 if (!Array.isArray(rows)) throw new Error("Lote inválido");
 for (let i = 0; i < rows.length; i += 100) {

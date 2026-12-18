@@ -64,7 +64,10 @@ export const Route = createFileRoute("/hooks/sync-boletin-minero")({
             .select("source_url")
             .eq("source", "bom-cl")
             .eq("publication_type", "pedimento")
-            .in("publication_number", rows.map((p) => p.cve));
+            .in(
+              "publication_number",
+              rows.map((p) => p.cve),
+            );
           if (error) return new Response("Index unavailable", { status: 503 });
           const urls = new Set(data.map((row) => row.source_url));
           if (rows.some((p) => !urls.has(officialPdf(p))))

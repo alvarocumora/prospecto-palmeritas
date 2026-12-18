@@ -125,7 +125,8 @@ export function BulletinLayer({ map, active, toggle }: Props) {
                 </a>
               </div>
               <p className="text-muted-foreground">
-                {data.length === limit ? "Últimos 500" : data.length} en revisión · Cobertura parcial
+                {data.length === limit ? "Últimos 500" : data.length} en revisión · Cobertura
+                parcial
               </p>
             </>
           )}

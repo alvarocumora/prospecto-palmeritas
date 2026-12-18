@@ -1164,9 +1164,7 @@ function NationalCatastroMap() {
                 dashed
               />
               <LegendRow color={MAP_COLORS.eliminada} label="Caducada / eliminada" dashed />
-              {showBulletin && (
-                <LegendRow color="#fb923c" label="Boletín · en revisión" dashed />
-              )}
+              {showBulletin && <LegendRow color="#fb923c" label="Boletín · en revisión" dashed />}
               {featureCount != null && !needsZoom && (
                 <div className="pt-1 border-t border-border/60 text-foreground">
                   {featureCount.toLocaleString("es-CL")} concesiones en vista

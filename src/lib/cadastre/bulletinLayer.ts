@@ -26,8 +26,7 @@ export function officialPdf(p: Candidate) {
 }
 
 export function candidateFeature(p: Candidate): Feature<Polygon, Candidate> {
-  const ellipsoid =
-    p.datum === "PSAD56" ? "+ellps=intl +towgs84=-288,175,-376" : "+datum=WGS84";
+  const ellipsoid = p.datum === "PSAD56" ? "+ellps=intl +towgs84=-288,175,-376" : "+datum=WGS84";
   const crs = `+proj=utm +zone=${p.zone} +south ${ellipsoid} +units=m +no_defs`;
   const transform = proj4(crs, "EPSG:4326");
   const ring = [
