@@ -23,12 +23,6 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Diagnose lockfile drift on Node 22
-        run: |
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          git diff -- package-lock.json
-          git restore package-lock.json
-
       - name: Install dependencies
         id: dependencies
         run: npm ci
