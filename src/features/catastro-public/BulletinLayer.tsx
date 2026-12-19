@@ -26,17 +26,18 @@ async function loadCandidates(filter: string) {
 type Props = {
   map: Map | null;
   active: boolean;
+  initialCve?: string;
   toggle: () => void;
   onPick?: () => void;
   onLocate?: () => void;
 };
 
-export function BulletinLayer({ map, active, toggle, onPick, onLocate }: Props) {
-  const [input, setInput] = useState("");
-  const [filter, setFilter] = useState("");
+export function BulletinLayer({ map, active, initialCve = "", toggle, onPick, onLocate }: Props) {
+  const [input, setInput] = useState(initialCve);
+  const [filter, setFilter] = useState(initialCve);
   const [invalid, setInvalid] = useState(false);
   const [hits, setHits] = useState<string[]>([]);
-  const [cve, select] = useState("");
+  const [cve, select] = useState(initialCve);
   const { data, isError, isLoading, refetch } = useQuery({
     queryKey: ["bom-map-candidates", filter],
     enabled: active,

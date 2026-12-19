@@ -22,13 +22,13 @@ const CSV_COLUMNS = [
 
 function rol(p: Record<string, unknown>): string {
   const n = p.NUMERO_ROL ?? "";
-  const dv = p.DV_ROL ? `-${p.DV_ROL}` : "";
+  const dv = p.DV_ROL != null && p.DV_ROL !== "" ? `-${p.DV_ROL}` : "";
   return n === "" ? "" : `${n}${dv}`;
 }
 
 function rut(p: Record<string, unknown>): string {
   const n = p.TITULAR_RUT ?? "";
-  const dv = p.TITULAR_DV ? `-${p.TITULAR_DV}` : "";
+  const dv = p.TITULAR_DV != null && p.TITULAR_DV !== "" ? `-${p.TITULAR_DV}` : "";
   return n === "" ? "" : `${n}${dv}`;
 }
 
