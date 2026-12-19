@@ -15,7 +15,7 @@ import { toast } from "sonner";
 
 const COMMODITIES = ["Au", "Au-Cu", "Cu", "Cu-Mo", "Ag", "Pb-Zn", "Li", "Fe", "Otro"];
 
-export function OnboardingWizard() {
+export function NewProjectWizard() {
   const { user } = useAuth();
   const { refresh, setActiveId } = useProjects();
   const [step, setStep] = useState(0);

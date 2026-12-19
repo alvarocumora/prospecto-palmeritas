@@ -170,14 +170,14 @@ for (const width of [390, 1440]) {
   });
 
   await scenario(page, prefix + "-prospecting-customer-entry", async () => {
+    // /catastro redirects straight to /catastro/mapa (2026-11-16); test the real entry point.
     await startAt(page, "/catastro");
-    await page
-      .getByRole("heading", { level: 1, name: /Catastro minero de Chile/i })
-      .waitFor({ timeout: 15000 });
-    const search = page.getByPlaceholder(/Codelco/i);
+    await page.waitForURL(/\/catastro\/mapa(?:\?|$)/, { timeout: 15000 });
+    const search = page.getByPlaceholder(/Nombre, rol, comuna, CVE/i);
+    await search.waitFor({ timeout: 15000 });
     assert.ok(await search.isVisible(), "professionals must find concession search without login");
     await search.fill("Codelco");
-    assert.ok(await page.getByRole("button", { name: /^Buscar$/i }).isEnabled());
+    assert.ok(await page.getByRole("button", { name: "Buscar", exact: true }).isEnabled());
     // Avoid executing live search or modifying customer data in smoke checks.
     await snapshot(page, prefix + "-prospecting");
   });
