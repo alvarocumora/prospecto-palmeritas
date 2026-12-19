@@ -74,14 +74,14 @@ export function PortalGate({
   };
 
   if (isLoading) {
-    return <p className="text-sm text-[hsl(var(--im-ink-soft))]">Verificando enlace…</p>;
+    return <p className="text-sm text-content-muted">Verificando enlace…</p>;
   }
 
   if (!info?.valid) {
     return (
-      <div className="rounded-lg border border-[hsl(var(--im-hairline))] p-8 bg-white">
+      <div className="rounded-lg border border-hairline p-8 bg-white">
         <h1 className="font-serif text-2xl mb-2">Enlace no válido</h1>
-        <p className="text-sm text-[hsl(var(--im-ink-soft))]">
+        <p className="text-sm text-content-muted">
           El enlace expiró o no corresponde a una operación activa. Solicítelo nuevamente a su
           contraparte en Geocapitals.
         </p>
@@ -90,19 +90,17 @@ export function PortalGate({
   }
 
   return (
-    <div className="max-w-lg mx-auto rounded-lg border border-[hsl(var(--im-hairline))] bg-white p-8">
-      <p className="text-xs uppercase tracking-[0.2em] text-[hsl(var(--im-accent-brand))]">
-        Acceso restringido
-      </p>
+    <div className="max-w-lg mx-auto rounded-lg border border-hairline bg-white p-8">
+      <p className="text-xs uppercase tracking-[0.2em] text-accent-brand">Acceso restringido</p>
       <h1 className="font-serif text-2xl mt-2">
         {info.reference ?? "Operación"} · Panel de contraparte
       </h1>
-      <p className="text-sm text-[hsl(var(--im-ink-soft))] mt-2">
+      <p className="text-sm text-content-muted mt-2">
         Este panel no es público. Valida tu correo autorizado para abrirlo; te enviaremos un código
         de un solo uso válido por 15 minutos.
       </p>
       {info.hints.length > 0 && (
-        <p className="text-xs text-[hsl(var(--im-ink-soft))] mt-2">
+        <p className="text-xs text-content-muted mt-2">
           Correos habilitados: {info.hints.join(" · ")}
         </p>
       )}
@@ -110,20 +108,20 @@ export function PortalGate({
       {step === "email" ? (
         <div className="mt-6 space-y-3">
           <label className="block text-xs">
-            <span className="block text-[hsl(var(--im-ink-soft))] mb-1">Correo autorizado</span>
+            <span className="block text-content-muted mb-1">Correo autorizado</span>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && void sendCode()}
               placeholder="nombre@empresa.com"
-              className="w-full px-3 py-2 rounded border border-[hsl(var(--im-hairline))] bg-white text-sm"
+              className="w-full px-3 py-2 rounded border border-hairline bg-white text-sm"
             />
           </label>
           <button
             onClick={() => void sendCode()}
             disabled={busy}
-            className="px-4 py-2 rounded bg-[hsl(var(--im-accent-brand))] text-white text-sm font-medium hover:opacity-90 disabled:opacity-50"
+            className="px-4 py-2 rounded bg-accent-brand text-white text-sm font-medium hover:opacity-90 disabled:opacity-50"
           >
             {busy ? "Enviando…" : "Enviarme el código"}
           </button>
@@ -131,9 +129,7 @@ export function PortalGate({
       ) : (
         <div className="mt-6 space-y-3">
           <label className="block text-xs">
-            <span className="block text-[hsl(var(--im-ink-soft))] mb-1">
-              Código enviado a {email}
-            </span>
+            <span className="block text-content-muted mb-1">Código enviado a {email}</span>
             <input
               inputMode="numeric"
               maxLength={6}
@@ -141,14 +137,14 @@ export function PortalGate({
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
               onKeyDown={(e) => e.key === "Enter" && void verify()}
               placeholder="••••••"
-              className="w-full px-3 py-2 rounded border border-[hsl(var(--im-hairline))] bg-white text-lg tracking-[0.5em]"
+              className="w-full px-3 py-2 rounded border border-hairline bg-white text-lg tracking-[0.5em]"
             />
           </label>
           <div className="flex items-center gap-3">
             <button
               onClick={() => void verify()}
               disabled={busy}
-              className="px-4 py-2 rounded bg-[hsl(var(--im-accent-brand))] text-white text-sm font-medium hover:opacity-90 disabled:opacity-50"
+              className="px-4 py-2 rounded bg-accent-brand text-white text-sm font-medium hover:opacity-90 disabled:opacity-50"
             >
               {busy ? "Validando…" : "Entrar al panel"}
             </button>
@@ -157,7 +153,7 @@ export function PortalGate({
                 setStep("email");
                 setCode("");
               }}
-              className="text-sm text-[hsl(var(--im-ink-soft))]"
+              className="text-sm text-content-muted"
             >
               Usar otro correo
             </button>
@@ -165,7 +161,7 @@ export function PortalGate({
         </div>
       )}
 
-      <p className="mt-6 text-xs text-[hsl(var(--im-ink-soft))]">
+      <p className="mt-6 text-xs text-content-muted">
         ¿Tu correo no está habilitado? Escríbenos a info@geocapitals.com o WhatsApp +56 9 6218 4071.
       </p>
     </div>

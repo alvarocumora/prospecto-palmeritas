@@ -368,6 +368,9 @@ export function OnboardingWizard({ onComplete }: { onComplete?: () => void }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {invStep === 0 && (
               <>
+                <div className="md:col-span-2 text-[10px] uppercase tracking-wider font-mono text-muted-foreground">
+                  Identidad
+                </div>
                 <Field label="Nombre completo *">
                   <Input value={inv.full_name} onChange={(v) => setInv({ ...inv, full_name: v })} />
                 </Field>
@@ -438,6 +441,9 @@ export function OnboardingWizard({ onComplete }: { onComplete?: () => void }) {
             )}
             {invStep === 0 && (
               <>
+                <div className="md:col-span-2 mt-1 border-t border-border pt-3 text-[10px] uppercase tracking-wider font-mono text-muted-foreground">
+                  Acreditación
+                </div>
                 <Field label="RUT / Tax ID *">
                   <Input
                     value={inv.tax_id}

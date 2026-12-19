@@ -85,16 +85,13 @@ export default function PortalPage({ token, role }: { token: string; role: Role 
 
   if (error) {
     return (
-      <div
-        data-theme="im-light"
-        className="min-h-screen bg-[hsl(var(--surface-paper))] text-[hsl(var(--content))]"
-      >
+      <div data-theme="im-light" className="min-h-screen bg-surface text-content">
         <div className="mx-auto max-w-2xl px-4 py-24">
-          <div className="rounded-xl border border-[hsl(var(--hairline))] bg-white p-8 text-center shadow-sm">
-            <Lock className="mx-auto h-8 w-8 text-[hsl(var(--content-subtle))]" />
+          <div className="rounded-xl border border-hairline bg-white p-8 text-center shadow-sm">
+            <Lock className="mx-auto h-8 w-8 text-content-subtle" />
             <h1 className="mt-4 font-serif text-2xl">Enlace no disponible</h1>
-            <p className="mt-2 text-sm text-[hsl(var(--content-subtle))]">{error}</p>
-            <p className="mt-6 text-xs text-[hsl(var(--content-subtle))]">
+            <p className="mt-2 text-sm text-content-subtle">{error}</p>
+            <p className="mt-6 text-xs text-content-subtle">
               Contacta a tu ejecutivo de Geocapitals o escribe a{" "}
               <a className="underline" href="mailto:info@geocapitals.com">
                 info@geocapitals.com
@@ -109,8 +106,8 @@ export default function PortalPage({ token, role }: { token: string; role: Role 
 
   if (!data) {
     return (
-      <div data-theme="im-light" className="min-h-screen bg-[hsl(var(--surface-paper))]">
-        <div className="mx-auto max-w-2xl px-4 py-24 text-center text-sm text-[hsl(var(--content-subtle))]">
+      <div data-theme="im-light" className="min-h-screen bg-surface">
+        <div className="mx-auto max-w-2xl px-4 py-24 text-center text-sm text-content-subtle">
           Cargando portal…
         </div>
       </div>
@@ -122,21 +119,18 @@ export default function PortalPage({ token, role }: { token: string; role: Role 
   const alreadyLinked = data.invitation.accepted || claimed;
 
   return (
-    <div
-      data-theme="im-light"
-      className="min-h-screen bg-[hsl(var(--surface-paper))] text-[hsl(var(--content))]"
-    >
+    <div data-theme="im-light" className="min-h-screen bg-surface text-content">
       {/* Header */}
-      <header className="border-b border-[hsl(var(--hairline))] bg-white/70 backdrop-blur">
+      <header className="border-b border-hairline bg-white/70 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <div>
-            <div className="text-[10px] uppercase tracking-[0.24em] text-[hsl(var(--content-subtle))]">
+            <div className="text-[10px] uppercase tracking-[0.24em] text-content-subtle">
               {copy.eyebrow}
             </div>
             <div className="mt-1 font-serif text-lg">{copy.title}</div>
           </div>
           <div className="text-right">
-            <div className="text-[10px] uppercase tracking-[0.24em] text-[hsl(var(--content-subtle))]">
+            <div className="text-[10px] uppercase tracking-[0.24em] text-content-subtle">
               Operación
             </div>
             <div className="mt-1 font-mono text-sm">{op.code}</div>
@@ -146,7 +140,7 @@ export default function PortalPage({ token, role }: { token: string; role: Role 
 
       <main className="mx-auto max-w-6xl px-4 py-8 space-y-8">
         <section>
-          <p className="max-w-2xl text-sm text-[hsl(var(--content-subtle))]">{copy.description}</p>
+          <p className="max-w-2xl text-sm text-content-subtle">{copy.description}</p>
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Card
               label="Producto"
@@ -165,12 +159,12 @@ export default function PortalPage({ token, role }: { token: string; role: Role 
 
         {/* Auth / claim panel */}
         {!alreadyLinked && (
-          <section className="rounded-xl border border-[hsl(var(--hairline))] bg-white p-6 shadow-sm">
+          <section className="rounded-xl border border-hairline bg-white p-6 shadow-sm">
             <div className="flex items-start gap-3">
-              <ShieldCheck className="h-5 w-5 text-[hsl(var(--accent-brand))]" />
+              <ShieldCheck className="h-5 w-5 text-accent-brand" />
               <div className="flex-1">
                 <div className="font-serif text-lg">Vincula tu acceso</div>
-                <p className="mt-1 text-sm text-[hsl(var(--content-subtle))]">
+                <p className="mt-1 text-sm text-content-subtle">
                   Este enlace fue emitido para <b>{data.invitation.email}</b>. Debes iniciar sesión
                   con ese correo para quedar vinculado a la operación.
                 </p>
@@ -183,7 +177,7 @@ export default function PortalPage({ token, role }: { token: string; role: Role 
                           redirect: typeof window !== "undefined" ? window.location.pathname : "/",
                         } as never
                       }
-                      className="inline-flex items-center rounded-md bg-[hsl(var(--accent-brand))] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+                      className="inline-flex items-center rounded-md bg-accent-brand px-4 py-2 text-sm font-medium text-white hover:opacity-90"
                     >
                       Iniciar sesión / registrarme
                     </Link>
@@ -205,7 +199,7 @@ export default function PortalPage({ token, role }: { token: string; role: Role 
         <section>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-serif text-xl">Documentación</h2>
-            <span className="text-xs text-[hsl(var(--content-subtle))]">
+            <span className="text-xs text-content-subtle">
               {data.documents.length} documento{data.documents.length === 1 ? "" : "s"} compartido
               {data.documents.length === 1 ? "" : "s"}
             </span>
@@ -222,31 +216,24 @@ export default function PortalPage({ token, role }: { token: string; role: Role 
         <section>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-serif text-xl">Próximas acciones</h2>
-            <span className="text-xs text-[hsl(var(--content-subtle))]">
-              {data.tasks.length} tarea(s)
-            </span>
+            <span className="text-xs text-content-subtle">{data.tasks.length} tarea(s)</span>
           </div>
           {data.tasks.length === 0 ? (
             <EmptyState icon={CheckCircle2} text="No hay tareas pendientes por ahora." />
           ) : (
             <div className="grid gap-3">
               {data.tasks.map((t) => (
-                <div
-                  key={t.id}
-                  className="rounded-lg border border-[hsl(var(--hairline))] bg-white p-4"
-                >
+                <div key={t.id} className="rounded-lg border border-hairline bg-white p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="text-sm font-medium">{t.title}</div>
                       {t.description && (
-                        <div className="mt-1 text-xs text-[hsl(var(--content-subtle))]">
-                          {t.description}
-                        </div>
+                        <div className="mt-1 text-xs text-content-subtle">{t.description}</div>
                       )}
                     </div>
                     <StatusPill status={t.status} />
                   </div>
-                  <div className="mt-2 flex items-center gap-3 text-xs text-[hsl(var(--content-subtle))]">
+                  <div className="mt-2 flex items-center gap-3 text-xs text-content-subtle">
                     {t.due_date && (
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3 w-3" /> {t.due_date}
@@ -263,10 +250,10 @@ export default function PortalPage({ token, role }: { token: string; role: Role 
         {/* Messages */}
         <section>
           <h2 className="mb-3 font-serif text-xl">Mensajes con Geocapitals</h2>
-          <div className="rounded-xl border border-[hsl(var(--hairline))] bg-white">
+          <div className="rounded-xl border border-hairline bg-white">
             <div className="max-h-72 space-y-3 overflow-y-auto p-4">
               {data.messages.length === 0 ? (
-                <div className="text-center text-xs text-[hsl(var(--content-subtle))]">
+                <div className="text-center text-xs text-content-subtle">
                   <MessageCircle className="mx-auto h-6 w-6 opacity-40" /> Sin mensajes aún.
                 </div>
               ) : (
@@ -278,8 +265,8 @@ export default function PortalPage({ token, role }: { token: string; role: Role 
                     <div
                       className={`max-w-[80%] rounded-lg px-3 py-2 text-sm ${
                         m.author_role === role
-                          ? "bg-[hsl(var(--accent-brand))] text-white"
-                          : "bg-[hsl(var(--surface-paper))] text-[hsl(var(--content))]"
+                          ? "bg-accent-brand text-white"
+                          : "bg-surface text-content"
                       }`}
                     >
                       <div className="text-[10px] uppercase opacity-70">
@@ -292,7 +279,7 @@ export default function PortalPage({ token, role }: { token: string; role: Role 
               )}
             </div>
             {alreadyLinked && (
-              <div className="border-t border-[hsl(var(--hairline))] p-3">
+              <div className="border-t border-hairline p-3">
                 <div className="flex gap-2">
                   <Textarea
                     value={msg}
@@ -309,7 +296,7 @@ export default function PortalPage({ token, role }: { token: string; role: Role 
           </div>
         </section>
 
-        <footer className="border-t border-[hsl(var(--hairline))] pt-6 text-center text-xs text-[hsl(var(--content-subtle))]">
+        <footer className="border-t border-hairline pt-6 text-center text-xs text-content-subtle">
           Portal seguro · Geocapitals · info@geocapitals.com · WhatsApp +56 9 6218 4071
         </footer>
       </main>
@@ -319,10 +306,8 @@ export default function PortalPage({ token, role }: { token: string; role: Role 
 
 function Card({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-[hsl(var(--hairline))] bg-white p-4">
-      <div className="text-[10px] uppercase tracking-[0.2em] text-[hsl(var(--content-subtle))]">
-        {label}
-      </div>
+    <div className="rounded-lg border border-hairline bg-white p-4">
+      <div className="text-[10px] uppercase tracking-[0.2em] text-content-subtle">{label}</div>
       <div className="mt-1 text-sm">{value}</div>
     </div>
   );
@@ -330,9 +315,9 @@ function Card({ label, value }: { label: string; value: string }) {
 
 function EmptyState({ icon: Icon, text }: { icon: typeof FileText; text: string }) {
   return (
-    <div className="rounded-lg border border-dashed border-[hsl(var(--hairline))] bg-white/50 p-8 text-center">
-      <Icon className="mx-auto h-6 w-6 text-[hsl(var(--content-subtle))]" />
-      <p className="mt-2 text-xs text-[hsl(var(--content-subtle))]">{text}</p>
+    <div className="rounded-lg border border-dashed border-hairline bg-white/50 p-8 text-center">
+      <Icon className="mx-auto h-6 w-6 text-content-subtle" />
+      <p className="mt-2 text-xs text-content-subtle">{text}</p>
     </div>
   );
 }

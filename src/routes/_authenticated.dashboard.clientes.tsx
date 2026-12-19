@@ -17,6 +17,7 @@ import {
   Percent,
   CheckCircle2,
 } from "lucide-react";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   getClientsOverview,
   listPartners,
@@ -75,6 +76,7 @@ const EMPTY_FORM = {
 };
 
 function ClientesPage() {
+  const { confirm } = useConfirmDialog();
   const [tab, setTab] = useState<Tab>("clientes");
   const clientsFn = useServerFn(getClientsOverview);
   const partnersFn = useServerFn(listPartners);
@@ -154,7 +156,12 @@ function ClientesPage() {
   };
 
   const onDelete = async (p: PartnerRow) => {
-    if (!window.confirm(`¿Eliminar a ${p.name} de tu cartera?`)) return;
+    const ok = await confirm({
+      title: `¿Eliminar a ${p.name} de tu cartera?`,
+      destructive: true,
+      confirmLabel: "Eliminar",
+    });
+    if (!ok) return;
     try {
       await delFn({ data: { id: p.id } });
       toast.success("Asociado eliminado.");
@@ -465,6 +472,7 @@ const COMMISSION_EMPTY = {
 };
 
 function CommissionsTab({ partners }: { partners: PartnerRow[] }) {
+  const { confirm } = useConfirmDialog();
   const listFn = useServerFn(listCommissions);
   const tradesFn = useServerFn(listMyTrades);
   const saveFn = useServerFn(upsertCommission);
@@ -533,7 +541,12 @@ function CommissionsTab({ partners }: { partners: PartnerRow[] }) {
   };
 
   const onDelete = async (id: string) => {
-    if (!window.confirm("¿Eliminar esta comisión?")) return;
+    const ok = await confirm({
+      title: "¿Eliminar esta comisión?",
+      destructive: true,
+      confirmLabel: "Eliminar",
+    });
+    if (!ok) return;
     try {
       await delFn({ data: { id } });
       toast.success("Comisión eliminada.");

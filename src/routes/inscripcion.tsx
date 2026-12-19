@@ -249,16 +249,13 @@ function InscripcionWizard() {
   }
 
   return (
-    <div
-      data-theme="im-light"
-      className="min-h-screen bg-[hsl(var(--surface-paper))] text-[hsl(var(--content))]"
-    >
-      <header className="border-b border-[hsl(var(--hairline))] bg-[hsl(var(--surface))]">
+    <div data-theme="im-light" className="min-h-screen bg-surface text-content">
+      <header className="border-b border-hairline bg-surface">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
           <Link to="/" className="font-serif text-xl">
             Geocapitals
           </Link>
-          <span className="text-xs uppercase tracking-[0.2em] text-[hsl(var(--content-subtle))]">
+          <span className="text-xs uppercase tracking-[0.2em] text-content-subtle">
             Portal de proveedores
           </span>
         </div>
@@ -266,21 +263,21 @@ function InscripcionWizard() {
 
       <main className="mx-auto max-w-3xl px-4 py-8">
         <div className="mb-8">
-          <div className="mb-2 flex items-center justify-between text-xs uppercase tracking-wider text-[hsl(var(--content-subtle))]">
+          <div className="mb-2 flex items-center justify-between text-xs uppercase tracking-wider text-content-subtle">
             <span>Paso {step} de 4</span>
             <span>{Math.round((step / 4) * 100)}%</span>
           </div>
-          <div className="h-1 w-full overflow-hidden rounded bg-[hsl(var(--hairline))]">
+          <div className="h-1 w-full overflow-hidden rounded bg-hairline">
             <div
-              className="h-full bg-[hsl(var(--accent-brand))] transition-all"
+              className="h-full bg-accent-brand transition-all"
               style={{ width: `${(step / 4) * 100}%` }}
             />
           </div>
         </div>
 
         {/* Aviso institucional */}
-        <div className="mb-6 flex gap-3 rounded border border-[hsl(var(--hairline))] bg-[hsl(var(--surface))] p-4 text-sm">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[hsl(var(--accent-brand))]" />
+        <div className="mb-6 flex gap-3 rounded border border-hairline bg-surface p-4 text-sm">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent-brand" />
           <p>
             Geocapitals <strong>nunca</strong> solicita pagos, comisiones ni anticipos para
             registrar o evaluar una oferta. Si alguien te lo pide en nuestro nombre, escribe a{" "}
@@ -354,7 +351,7 @@ function Paso1({
       <div>
         <Label>País</Label>
         <select
-          className="mt-1 w-full rounded border border-[hsl(var(--hairline))] bg-white p-2"
+          className="mt-1 w-full rounded border border-hairline bg-white p-2"
           value={form.country}
           onChange={(e) => setForm({ ...form, country: e.target.value as FormState["country"] })}
         >
@@ -422,9 +419,7 @@ function Paso1({
             <label
               key={val}
               className={`flex cursor-pointer items-center gap-2 rounded border p-3 text-sm ${
-                form.supplierRole === val
-                  ? "border-[hsl(var(--accent-brand))] bg-[hsl(var(--surface))]"
-                  : "border-[hsl(var(--hairline))]"
+                form.supplierRole === val ? "border-accent-brand bg-surface" : "border-hairline"
               }`}
             >
               <input
@@ -441,7 +436,7 @@ function Paso1({
         <div>
           <Label>¿Cuántas personas o empresas hay entre ti y el dueño del material?</Label>
           <select
-            className="mt-1 w-full rounded border border-[hsl(var(--hairline))] bg-white p-2"
+            className="mt-1 w-full rounded border border-hairline bg-white p-2"
             value={form.intermediariesCount}
             onChange={(e) => setForm({ ...form, intermediariesCount: e.target.value })}
           >
@@ -500,7 +495,7 @@ function Paso2({ form, setForm }: { form: FormState; setForm: (f: FormState) => 
         <div>
           <Label>¿Permiso de exportación vigente?</Label>
           <select
-            className="mt-1 w-full rounded border border-[hsl(var(--hairline))] bg-white p-2"
+            className="mt-1 w-full rounded border border-hairline bg-white p-2"
             value={form.hasExportPermit}
             onChange={(e) => setForm({ ...form, hasExportPermit: e.target.value })}
           >
@@ -514,7 +509,7 @@ function Paso2({ form, setForm }: { form: FormState; setForm: (f: FormState) => 
         <div>
           <Label>¿Puedes documentar cadena de custodia mina → puerto?</Label>
           <select
-            className="mt-1 w-full rounded border border-[hsl(var(--hairline))] bg-white p-2"
+            className="mt-1 w-full rounded border border-hairline bg-white p-2"
             value={form.chainOfCustody}
             onChange={(e) => setForm({ ...form, chainOfCustody: e.target.value })}
           >
@@ -527,7 +522,7 @@ function Paso2({ form, setForm }: { form: FormState; setForm: (f: FormState) => 
         <div>
           <Label>Estado actual del material</Label>
           <select
-            className="mt-1 w-full rounded border border-[hsl(var(--hairline))] bg-white p-2"
+            className="mt-1 w-full rounded border border-hairline bg-white p-2"
             value={form.materialAvailability}
             onChange={(e) => setForm({ ...form, materialAvailability: e.target.value })}
           >
@@ -550,7 +545,7 @@ function Paso3({ form, setForm }: { form: FormState; setForm: (f: FormState) => 
         <div>
           <Label>Producto</Label>
           <select
-            className="mt-1 w-full rounded border border-[hsl(var(--hairline))] bg-white p-2"
+            className="mt-1 w-full rounded border border-hairline bg-white p-2"
             value={form.product}
             onChange={(e) => setForm({ ...form, product: e.target.value })}
           >
@@ -565,7 +560,7 @@ function Paso3({ form, setForm }: { form: FormState; setForm: (f: FormState) => 
         <div>
           <Label>Presentación</Label>
           <select
-            className="mt-1 w-full rounded border border-[hsl(var(--hairline))] bg-white p-2"
+            className="mt-1 w-full rounded border border-hairline bg-white p-2"
             value={form.presentation}
             onChange={(e) => setForm({ ...form, presentation: e.target.value })}
           >
@@ -588,7 +583,7 @@ function Paso3({ form, setForm }: { form: FormState; setForm: (f: FormState) => 
               className="font-mono"
             />
             <select
-              className="rounded border border-[hsl(var(--hairline))] bg-white px-2"
+              className="rounded border border-hairline bg-white px-2"
               value={form.gradeUnit}
               onChange={(e) => setForm({ ...form, gradeUnit: e.target.value })}
             >
@@ -625,7 +620,7 @@ function Paso3({ form, setForm }: { form: FormState; setForm: (f: FormState) => 
         <div>
           <Label>Condición de venta</Label>
           <select
-            className="mt-1 w-full rounded border border-[hsl(var(--hairline))] bg-white p-2"
+            className="mt-1 w-full rounded border border-hairline bg-white p-2"
             value={form.incoterm}
             onChange={(e) => setForm({ ...form, incoterm: e.target.value })}
           >
@@ -662,9 +657,7 @@ function Paso3({ form, setForm }: { form: FormState; setForm: (f: FormState) => 
               type="button"
               onClick={() => setForm({ ...form, priceBasis: val })}
               className={`rounded border px-3 py-1.5 text-sm ${
-                form.priceBasis === val
-                  ? "border-[hsl(var(--accent-brand))] bg-[hsl(var(--surface))]"
-                  : "border-[hsl(var(--hairline))]"
+                form.priceBasis === val ? "border-accent-brand bg-surface" : "border-hairline"
               }`}
             >
               {label}
@@ -684,9 +677,7 @@ function Paso3({ form, setForm }: { form: FormState; setForm: (f: FormState) => 
             const val = idx >= 0 ? form.penalizables[idx].value : "";
             return (
               <div key={el} className="flex flex-col gap-1">
-                <span className="text-xs uppercase tracking-wide text-[hsl(var(--content-subtle))]">
-                  {el}
-                </span>
+                <span className="text-xs uppercase tracking-wide text-content-subtle">{el}</span>
                 <Input
                   type="number"
                   value={val}
@@ -716,9 +707,7 @@ function Paso3({ form, setForm }: { form: FormState; setForm: (f: FormState) => 
               type="button"
               onClick={() => setForm({ ...form, acceptsInspection: v })}
               className={`rounded border px-3 py-1.5 text-sm capitalize ${
-                form.acceptsInspection === v
-                  ? "border-[hsl(var(--accent-brand))] bg-[hsl(var(--surface))]"
-                  : "border-[hsl(var(--hairline))]"
+                form.acceptsInspection === v ? "border-accent-brand bg-surface" : "border-hairline"
               }`}
             >
               {v}
@@ -736,9 +725,7 @@ function Paso3({ form, setForm }: { form: FormState; setForm: (f: FormState) => 
               type="button"
               onClick={() => setForm({ ...form, canSendSample: v })}
               className={`rounded border px-3 py-1.5 text-sm ${
-                form.canSendSample === v
-                  ? "border-[hsl(var(--accent-brand))] bg-[hsl(var(--surface))]"
-                  : "border-[hsl(var(--hairline))]"
+                form.canSendSample === v ? "border-accent-brand bg-surface" : "border-hairline"
               }`}
             >
               {v ? "Sí" : "No"}
@@ -762,13 +749,13 @@ function Paso4({
   return (
     <section className="space-y-4">
       <h2 className="font-serif text-2xl">Consentimiento y envío</h2>
-      <p className="text-sm text-[hsl(var(--content-subtle))]">
+      <p className="text-sm text-content-subtle">
         Los documentos (certificado de análisis, título/mandato, fotos y estatutos) los subes en tu
         panel después de crear cuenta con este mismo correo. Sin documentos, la oferta no avanza a
         evaluación.
       </p>
 
-      <div className="max-h-56 overflow-y-auto rounded border border-[hsl(var(--hairline))] bg-white p-3 text-xs text-[hsl(var(--content-subtle))] whitespace-pre-wrap">
+      <div className="max-h-56 overflow-y-auto rounded border border-hairline bg-white p-3 text-xs text-content-subtle whitespace-pre-wrap">
         <div className="mb-2 font-mono text-[10px] uppercase">
           Política vigente: {policy?.version ?? "—"}
         </div>

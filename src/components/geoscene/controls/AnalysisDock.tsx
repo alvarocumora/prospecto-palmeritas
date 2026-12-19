@@ -8,7 +8,7 @@ type LngLat = [number, number];
 const fmtM = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(2)} km` : `${m.toFixed(0)} m`);
 
 const btn = (on: boolean) =>
-  `min-h-9 rounded border px-2.5 font-mono text-[10px] uppercase tracking-wider focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-brand ${
+  `min-h-9 rounded border px-2.5 font-mono text-xs uppercase tracking-wider focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-brand ${
     on
       ? "border-accent-brand bg-accent-brand text-primary-foreground"
       : "border-hairline bg-surface text-content hover:border-content/30"
@@ -81,7 +81,7 @@ export function AnalysisDock({
       className="pointer-events-none absolute bottom-3 left-1/2 z-30 flex bg-transparent [&>*]:pointer-events-auto max-w-[calc(100%-1.5rem)] -translate-x-1/2 flex-col items-center gap-2"
     >
       {measuring && measurePts.length > 0 && (
-        <div className="rounded border border-hairline bg-surface/95 px-3 py-1.5 font-mono text-[11px] text-content shadow">
+        <div className="rounded border border-hairline bg-surface/95 px-3 py-1.5 font-mono text-xs text-content shadow">
           {measurePts.length} pto · {fmtM(len)}
           {z0 != null && z1 != null && measurePts.length > 1 && <> · Δz {(z1 - z0).toFixed(0)} m</>}
           {area > 0 && <> · {(area / 10_000).toFixed(2)} ha</>}
@@ -133,7 +133,7 @@ export function AnalysisDock({
               );
             })}
           </svg>
-          <figcaption className="max-w-44 text-center text-[9px] text-muted-foreground">
+          <figcaption className="max-w-44 text-center text-xs text-muted-foreground">
             Polos · Schmidt, hemisferio inferior · {planes.length} vetas con rumbo y manteo MEDIDOS
           </figcaption>
         </figure>
@@ -201,13 +201,13 @@ export function AnalysisDock({
               aria-label="Filtro de intensidad espectral"
               value={spectralTop}
               onChange={(e) => onSpectralTop(e.target.value as SpectralTop)}
-              className="min-h-9 rounded border border-hairline bg-surface px-2 font-mono text-[10px] text-content"
+              className="min-h-9 rounded border border-hairline bg-surface px-2 font-mono text-xs text-content"
             >
               <option value="p95">Top 5 %</option>
               <option value="p90">Top 10 %</option>
               <option value="all">Todas</option>
             </select>
-            <label className="flex min-h-9 items-center gap-1 px-1 font-mono text-[10px] text-content">
+            <label className="flex min-h-9 items-center gap-1 px-1 font-mono text-xs text-content">
               <input
                 type="checkbox"
                 checked={includeOxides}
@@ -225,7 +225,7 @@ export function AnalysisDock({
               if (e.target.value) onViewPreset(e.target.value as MiningViewPreset);
               e.target.value = "";
             }}
-            className="min-h-9 rounded border border-hairline bg-surface px-2 font-mono text-[10px] text-content"
+            className="min-h-9 rounded border border-hairline bg-surface px-2 font-mono text-xs text-content"
           >
             <option value="" disabled>
               Vista…
@@ -238,7 +238,7 @@ export function AnalysisDock({
           </select>
         )}
         {hasTerrain && (
-          <label className="flex min-h-9 items-center gap-1.5 px-1 font-mono text-[10px] text-content">
+          <label className="flex min-h-9 items-center gap-1.5 px-1 font-mono text-xs text-content">
             Terreno
             <input
               type="range"

@@ -161,7 +161,7 @@ export function TradeComplianceChecklist({
 
   if (checklistQ.isLoading) {
     return (
-      <div className="rounded-md border border-[hsl(var(--im-hairline,var(--border)))] p-4 text-sm text-muted-foreground">
+      <div className="rounded-md border border-border p-4 text-sm text-muted-foreground">
         Cargando checklist de compliance…
       </div>
     );
@@ -178,14 +178,14 @@ export function TradeComplianceChecklist({
 
   if (groups.length === 0) {
     return (
-      <div className="rounded-md border border-dashed border-[hsl(var(--im-hairline,var(--border)))] p-4 text-sm text-muted-foreground">
+      <div className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">
         No hay estructura de documentos definida para este commodity todavía.
       </div>
     );
   }
 
   return (
-    <section className="rounded-md border border-[hsl(var(--im-hairline,var(--border)))] bg-white p-5 space-y-4">
+    <section className="rounded-md border border-border bg-white p-5 space-y-4">
       <header className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h2 className="font-serif text-xl">{title}</h2>
@@ -233,10 +233,10 @@ export function TradeComplianceChecklist({
       <div className="space-y-5">
         {groups.map((g) => (
           <div key={g.n}>
-            <h3 className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground border-b border-[hsl(var(--im-hairline,var(--border)))] pb-1 mb-2">
+            <h3 className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground border-b border-border pb-1 mb-2">
               {g.n}. {g.section}
             </h3>
-            <ul className="divide-y divide-[hsl(var(--im-hairline,var(--border)))]">
+            <ul className="divide-y divide-border">
               {g.items.map((it) => {
                 const style = STATUS_STYLE[it.status];
                 const { Icon } = style;
@@ -276,7 +276,7 @@ export function TradeComplianceChecklist({
                     </div>
                     {onUpload && it.status !== "firmado" && (
                       <label
-                        className={`shrink-0 text-xs px-3 py-1.5 rounded border border-[hsl(var(--im-hairline,var(--border)))] cursor-pointer hover:bg-neutral-50 inline-flex items-center gap-1 ${
+                        className={`shrink-0 text-xs px-3 py-1.5 rounded border border-border cursor-pointer hover:bg-neutral-50 inline-flex items-center gap-1 ${
                           busy === it.doc_kind ? "opacity-60 pointer-events-none" : ""
                         }`}
                       >

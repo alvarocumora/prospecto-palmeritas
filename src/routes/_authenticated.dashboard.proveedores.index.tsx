@@ -73,34 +73,28 @@ function InboxPage() {
   }, [rows]);
 
   return (
-    <div
-      data-theme="im-light"
-      className="min-h-screen bg-[hsl(var(--surface-paper))] text-[hsl(var(--content))]"
-    >
+    <div data-theme="im-light" className="min-h-screen bg-surface text-content">
       <div className="mx-auto max-w-6xl px-4 py-8">
         <div className="mb-8 flex items-end justify-between">
           <div>
-            <div className="text-xs uppercase tracking-[0.2em] text-[hsl(var(--content-subtle))]">
+            <div className="text-xs uppercase tracking-[0.2em] text-content-subtle">
               Staff · Portal de proveedores
             </div>
             <h1 className="mt-1 font-serif text-3xl">Bandeja de inscripciones</h1>
-            <p className="mt-1 max-w-2xl text-sm text-[hsl(var(--content-subtle))]">
+            <p className="mt-1 max-w-2xl text-sm text-content-subtle">
               Cada fila es un proveedor que completó el formulario público. Entra al detalle para
               revisar oferta, documentos y ejecutar la extracción IA del certificado.
             </p>
           </div>
-          <Link
-            to="/dashboard/trades"
-            className="text-xs underline text-[hsl(var(--content-subtle))]"
-          >
+          <Link to="/dashboard/trades" className="text-xs underline text-content-subtle">
             Mesa de operaciones
           </Link>
         </div>
 
-        <div className="mb-6 flex flex-wrap items-center gap-3 rounded border border-[hsl(var(--hairline))] bg-white p-3">
-          <Filter className="h-4 w-4 text-[hsl(var(--content-subtle))]" />
+        <div className="mb-6 flex flex-wrap items-center gap-3 rounded border border-hairline bg-white p-3">
+          <Filter className="h-4 w-4 text-content-subtle" />
           <select
-            className="rounded border border-[hsl(var(--hairline))] bg-white px-2 py-1 text-sm"
+            className="rounded border border-hairline bg-white px-2 py-1 text-sm"
             value={status}
             onChange={(e) => setStatus(e.target.value)}
           >
@@ -111,7 +105,7 @@ function InboxPage() {
             ))}
           </select>
           <select
-            className="rounded border border-[hsl(var(--hairline))] bg-white px-2 py-1 text-sm"
+            className="rounded border border-hairline bg-white px-2 py-1 text-sm"
             value={country}
             onChange={(e) => setCountry(e.target.value)}
           >
@@ -128,7 +122,7 @@ function InboxPage() {
             onChange={(e) => setSearch(e.target.value)}
             className="max-w-xs"
           />
-          <div className="ml-auto text-xs text-[hsl(var(--content-subtle))]">
+          <div className="ml-auto text-xs text-content-subtle">
             {loading ? "Cargando…" : `${rows.length} resultado(s)`}
           </div>
         </div>
@@ -144,9 +138,9 @@ function InboxPage() {
           ))}
         </div>
 
-        <div className="overflow-x-auto rounded border border-[hsl(var(--hairline))] bg-white">
+        <div className="overflow-x-auto rounded border border-hairline bg-white">
           <table className="min-w-full text-sm">
-            <thead className="bg-[hsl(var(--surface))] text-xs uppercase tracking-wide text-[hsl(var(--content-subtle))]">
+            <thead className="bg-surface text-xs uppercase tracking-wide text-content-subtle">
               <tr>
                 <th className="p-3 text-left">Folio</th>
                 <th className="p-3 text-left">Empresa</th>
@@ -161,20 +155,17 @@ function InboxPage() {
             <tbody>
               {rows.length === 0 && !loading ? (
                 <tr>
-                  <td colSpan={8} className="p-6 text-center text-[hsl(var(--content-subtle))]">
+                  <td colSpan={8} className="p-6 text-center text-content-subtle">
                     Sin inscripciones con estos filtros.
                   </td>
                 </tr>
               ) : (
                 rows.map((r) => (
-                  <tr
-                    key={r.id}
-                    className="border-t border-[hsl(var(--hairline))] hover:bg-[hsl(var(--surface))]/40"
-                  >
+                  <tr key={r.id} className="border-t border-hairline hover:bg-surface/40">
                     <td className="p-3 font-mono text-xs">{r.folio}</td>
                     <td className="p-3">
                       <div className="font-medium">{r.legal_name}</div>
-                      <div className="text-xs text-[hsl(var(--content-subtle))]">
+                      <div className="text-xs text-content-subtle">
                         {r.contact_name} · {r.email}
                       </div>
                     </td>
@@ -193,7 +184,7 @@ function InboxPage() {
                       <Link
                         to="/dashboard/proveedores/$id"
                         params={{ id: r.id }}
-                        className="inline-flex items-center gap-1 text-sm text-[hsl(var(--accent-brand))]"
+                        className="inline-flex items-center gap-1 text-sm text-accent-brand"
                       >
                         Abrir <ArrowRight className="h-3 w-3" />
                       </Link>

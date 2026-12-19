@@ -101,7 +101,7 @@ function DetailPage() {
   }, [refresh]);
 
   if (loading || !data) {
-    return <div className="p-8 text-sm text-[hsl(var(--content-subtle))]">Cargando…</div>;
+    return <div className="p-8 text-sm text-content-subtle">Cargando…</div>;
   }
 
   const supplier = data.supplier as unknown as Sup;
@@ -114,31 +114,28 @@ function DetailPage() {
     if (!extractionByDoc.has(e.document_id)) extractionByDoc.set(e.document_id, e);
 
   return (
-    <div
-      data-theme="im-light"
-      className="min-h-screen bg-[hsl(var(--surface-paper))] text-[hsl(var(--content))]"
-    >
+    <div data-theme="im-light" className="min-h-screen bg-surface text-content">
       <div className="mx-auto max-w-5xl px-4 py-8">
         <Link
           to="/dashboard/proveedores"
-          className="mb-6 inline-flex items-center gap-1 text-xs text-[hsl(var(--content-subtle))]"
+          className="mb-6 inline-flex items-center gap-1 text-xs text-content-subtle"
         >
           <ArrowLeft className="h-3 w-3" /> Bandeja
         </Link>
 
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="text-xs uppercase tracking-[0.2em] text-[hsl(var(--content-subtle))]">
+            <div className="text-xs uppercase tracking-[0.2em] text-content-subtle">
               Folio {supplier.folio} · {supplier.country}
             </div>
             <h1 className="mt-1 font-serif text-3xl">{supplier.legal_name}</h1>
-            <p className="mt-1 text-sm text-[hsl(var(--content-subtle))]">
+            <p className="mt-1 text-sm text-content-subtle">
               {supplier.contact_name} · {supplier.email} · {supplier.phone_e164} · rol{" "}
               <em>{supplier.supplier_role}</em>
             </p>
           </div>
           <div className="flex flex-col items-end gap-2">
-            <span className="rounded-full bg-[hsl(var(--surface))] px-3 py-1 text-xs uppercase tracking-wide">
+            <span className="rounded-full bg-surface px-3 py-1 text-xs uppercase tracking-wide">
               {supplier.status.replace(/_/g, " ")}
             </span>
             <div className="flex flex-wrap gap-1">
@@ -177,14 +174,12 @@ function DetailPage() {
           <h2 className="font-serif text-xl">Oferta declarada</h2>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
             {offers.length === 0 && (
-              <div className="text-sm text-[hsl(var(--content-subtle))]">
-                Sin ofertas registradas.
-              </div>
+              <div className="text-sm text-content-subtle">Sin ofertas registradas.</div>
             )}
             {offers.map((o) => (
-              <div key={o.id} className="rounded border border-[hsl(var(--hairline))] bg-white p-4">
+              <div key={o.id} className="rounded border border-hairline bg-white p-4">
                 <div className="font-serif text-lg">{o.product}</div>
-                <div className="mt-1 text-xs text-[hsl(var(--content-subtle))]">
+                <div className="mt-1 text-xs text-content-subtle">
                   {o.presentation ?? "—"} · {o.incoterm ?? "sin incoterm"} ·{" "}
                   {o.port_or_delivery ?? "—"}
                 </div>
@@ -207,7 +202,7 @@ function DetailPage() {
         <section className="mt-10">
           <h2 className="font-serif text-xl">Documentos</h2>
           {documents.length === 0 ? (
-            <p className="mt-2 text-sm text-[hsl(var(--content-subtle))]">
+            <p className="mt-2 text-sm text-content-subtle">
               El proveedor aún no ha cargado documentos.
             </p>
           ) : (
@@ -220,19 +215,14 @@ function DetailPage() {
                   d.mime_type?.includes("pdf") ||
                   d.mime_type?.startsWith("image/");
                 return (
-                  <div
-                    key={d.id}
-                    className="rounded border border-[hsl(var(--hairline))] bg-white p-4"
-                  >
+                  <div key={d.id} className="rounded border border-hairline bg-white p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2 font-medium">
                           <FileText className="h-4 w-4" /> {d.doc_type}
-                          <span className="text-xs text-[hsl(var(--content-subtle))]">
-                            {d.mime_type ?? "—"}
-                          </span>
+                          <span className="text-xs text-content-subtle">{d.mime_type ?? "—"}</span>
                         </div>
-                        <div className="mt-0.5 text-xs text-[hsl(var(--content-subtle))]">
+                        <div className="mt-0.5 text-xs text-content-subtle">
                           Cargado {new Date(d.uploaded_at).toLocaleString("es-CL")} · estado{" "}
                           <em>{d.review_status}</em>
                         </div>
@@ -311,15 +301,10 @@ function DetailPage() {
         <section className="mt-10">
           <h2 className="font-serif text-xl">Notas de revisión</h2>
           <div className="mt-3 space-y-3">
-            {notes.length === 0 && (
-              <p className="text-sm text-[hsl(var(--content-subtle))]">Aún no hay notas.</p>
-            )}
+            {notes.length === 0 && <p className="text-sm text-content-subtle">Aún no hay notas.</p>}
             {notes.map((n) => (
-              <div
-                key={n.id}
-                className="rounded border border-[hsl(var(--hairline))] bg-white p-3 text-sm"
-              >
-                <div className="mb-1 flex justify-between text-xs text-[hsl(var(--content-subtle))]">
+              <div key={n.id} className="rounded border border-hairline bg-white p-3 text-sm">
+                <div className="mb-1 flex justify-between text-xs text-content-subtle">
                   <span>{new Date(n.created_at).toLocaleString("es-CL")}</span>
                   <span
                     className={
@@ -335,7 +320,7 @@ function DetailPage() {
               </div>
             ))}
           </div>
-          <div className="mt-4 rounded border border-[hsl(var(--hairline))] bg-white p-3">
+          <div className="mt-4 rounded border border-hairline bg-white p-3">
             <Textarea
               value={noteBody}
               onChange={(e) => setNoteBody(e.target.value)}
@@ -384,9 +369,7 @@ function DetailPage() {
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-[10px] uppercase tracking-wide text-[hsl(var(--content-subtle))]">
-        {label}
-      </div>
+      <div className="text-[10px] uppercase tracking-wide text-content-subtle">{label}</div>
       <div className="font-mono">{value}</div>
     </div>
   );
@@ -402,8 +385,8 @@ function ExtractionCard({ ext }: { ext: Ext }) {
     notes?: string | null;
   };
   return (
-    <div className="mt-4 rounded border border-[hsl(var(--hairline))] bg-[hsl(var(--surface))] p-3 text-sm">
-      <div className="mb-2 flex items-center gap-2 text-xs uppercase tracking-wider text-[hsl(var(--content-subtle))]">
+    <div className="mt-4 rounded border border-hairline bg-surface p-3 text-sm">
+      <div className="mb-2 flex items-center gap-2 text-xs uppercase tracking-wider text-content-subtle">
         <Sparkles className="h-3 w-3" /> Extracción IA ·{" "}
         {new Date(ext.created_at).toLocaleString("es-CL")}
       </div>
@@ -415,7 +398,7 @@ function ExtractionCard({ ext }: { ext: Ext }) {
       </div>
       {f.elements && f.elements.length > 0 && (
         <table className="mt-3 min-w-full text-xs">
-          <thead className="text-[10px] uppercase tracking-wider text-[hsl(var(--content-subtle))]">
+          <thead className="text-[10px] uppercase tracking-wider text-content-subtle">
             <tr>
               <th className="text-left">Elemento</th>
               <th className="text-right">Valor</th>
@@ -424,7 +407,7 @@ function ExtractionCard({ ext }: { ext: Ext }) {
           </thead>
           <tbody>
             {f.elements.map((e, i) => (
-              <tr key={i} className="border-t border-[hsl(var(--hairline))]">
+              <tr key={i} className="border-t border-hairline">
                 <td>{e.element}</td>
                 <td className="text-right font-mono">{e.value ?? "—"}</td>
                 <td className="pl-3">{e.unit ?? "—"}</td>
@@ -433,7 +416,7 @@ function ExtractionCard({ ext }: { ext: Ext }) {
           </tbody>
         </table>
       )}
-      {f.notes && <p className="mt-2 text-xs text-[hsl(var(--content-subtle))]">{f.notes}</p>}
+      {f.notes && <p className="mt-2 text-xs text-content-subtle">{f.notes}</p>}
     </div>
   );
 }

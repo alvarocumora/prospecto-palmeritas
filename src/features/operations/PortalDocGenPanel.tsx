@@ -38,9 +38,9 @@ export function PortalDocGenPanel({ token, session }: { token: string; session: 
   };
 
   return (
-    <section className="rounded-lg border border-[hsl(var(--im-hairline))] bg-white p-6">
+    <section className="rounded-lg border border-hairline bg-white p-6">
       <h2 className="font-serif text-xl">Generar documentos</h2>
-      <p className="text-sm text-[hsl(var(--im-ink-soft))] mt-1">
+      <p className="text-sm text-content-muted mt-1">
         Documentos con los datos de esta operación, sello Geocapitals y QR de verificación. Se
         generan en PDF listos para firmar o enviar.
       </p>
@@ -49,19 +49,14 @@ export function PortalDocGenPanel({ token, session }: { token: string; session: 
         {PORTAL_DOC_TYPES.map((docType) => {
           const done = links[docType];
           return (
-            <div
-              key={docType}
-              className="rounded border border-[hsl(var(--im-hairline))] p-4 flex flex-col gap-2"
-            >
+            <div key={docType} className="rounded border border-hairline p-4 flex flex-col gap-2">
               <p className="text-sm font-medium">{PORTAL_DOC_LABELS[docType]}</p>
-              <p className="text-xs text-[hsl(var(--im-ink-soft))] flex-1">
-                {PORTAL_DOC_HINTS[docType]}
-              </p>
+              <p className="text-xs text-content-muted flex-1">{PORTAL_DOC_HINTS[docType]}</p>
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => void generate(docType)}
                   disabled={busy !== null}
-                  className="px-3 py-1.5 rounded bg-[hsl(var(--im-accent-brand))] text-white text-xs font-medium hover:opacity-90 disabled:opacity-50"
+                  className="px-3 py-1.5 rounded bg-accent-brand text-white text-xs font-medium hover:opacity-90 disabled:opacity-50"
                 >
                   {busy === docType ? "Generando…" : done ? "Regenerar" : "Generar PDF"}
                 </button>
@@ -70,7 +65,7 @@ export function PortalDocGenPanel({ token, session }: { token: string; session: 
                     href={done.url}
                     download={done.filename}
                     rel="noopener"
-                    className="text-xs underline text-[hsl(var(--im-accent-brand))]"
+                    className="text-xs underline text-accent-brand"
                   >
                     Descargar
                   </a>

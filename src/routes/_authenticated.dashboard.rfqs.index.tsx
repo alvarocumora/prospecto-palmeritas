@@ -47,18 +47,15 @@ function RfqIndex() {
   }, []);
 
   return (
-    <div
-      data-theme="im-light"
-      className="min-h-screen bg-[hsl(var(--surface-paper))] text-[hsl(var(--content))]"
-    >
+    <div data-theme="im-light" className="min-h-screen bg-surface text-content">
       <div className="mx-auto max-w-6xl px-4 py-8">
         <div className="mb-8 flex items-end justify-between">
           <div>
-            <div className="text-xs uppercase tracking-[0.2em] text-[hsl(var(--content-subtle))]">
+            <div className="text-xs uppercase tracking-[0.2em] text-content-subtle">
               Comprador · Solicitudes de cotización
             </div>
             <h1 className="mt-1 font-serif text-3xl">Mis RFQ</h1>
-            <p className="mt-1 max-w-2xl text-sm text-[hsl(var(--content-subtle))]">
+            <p className="mt-1 max-w-2xl text-sm text-content-subtle">
               Publica lo que necesitas comprar. Geocapitals distribuye tu RFQ entre proveedores
               verificados y te devuelve postulaciones con puntaje de riesgo.
             </p>
@@ -70,9 +67,9 @@ function RfqIndex() {
           </Link>
         </div>
 
-        <div className="overflow-x-auto rounded border border-[hsl(var(--hairline))] bg-white">
+        <div className="overflow-x-auto rounded border border-hairline bg-white">
           <table className="min-w-full text-sm">
-            <thead className="bg-[hsl(var(--surface))] text-xs uppercase tracking-wide text-[hsl(var(--content-subtle))]">
+            <thead className="bg-surface text-xs uppercase tracking-wide text-content-subtle">
               <tr>
                 <th className="p-3 text-left">Folio</th>
                 <th className="p-3 text-left">Comprador</th>
@@ -86,25 +83,23 @@ function RfqIndex() {
             <tbody>
               {rows.length === 0 && !loading ? (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-[hsl(var(--content-subtle))]">
+                  <td colSpan={7} className="p-8 text-center text-content-subtle">
                     Aún no tienes RFQ. Crea el primero.
                   </td>
                 </tr>
               ) : (
                 rows.map((r) => (
-                  <tr key={r.id} className="border-t border-[hsl(var(--hairline))]">
+                  <tr key={r.id} className="border-t border-hairline">
                     <td className="p-3 font-mono text-xs">{r.public_ref}</td>
                     <td className="p-3">
                       <div className="font-medium">{r.buyer_company ?? r.buyer_name}</div>
-                      <div className="text-xs text-[hsl(var(--content-subtle))]">
-                        {r.buyer_name}
-                      </div>
+                      <div className="text-xs text-content-subtle">{r.buyer_name}</div>
                     </td>
                     <td className="p-3">{r.destination_country ?? "—"}</td>
                     <td className="p-3">{r.incoterm ?? "—"}</td>
                     <td className="p-3">{r.is_public ? "Sí" : "No"}</td>
                     <td className="p-3">
-                      <span className="rounded-full bg-[hsl(var(--surface))] px-2 py-0.5 text-xs uppercase tracking-wide">
+                      <span className="rounded-full bg-surface px-2 py-0.5 text-xs uppercase tracking-wide">
                         {STATUS_LABEL[r.status] ?? r.status}
                       </span>
                     </td>
@@ -125,7 +120,7 @@ function RfqIndex() {
                         <Link
                           to="/dashboard/rfqs/$id"
                           params={{ id: r.id }}
-                          className="text-sm text-[hsl(var(--accent-brand))]"
+                          className="text-sm text-accent-brand"
                         >
                           Abrir →
                         </Link>

@@ -65,6 +65,7 @@ import {
 } from "@/lib/tradeDocuments";
 import { TradePackPanel } from "@/features/trades/TradePackPanel";
 import { useTradeDetailRealtime } from "@/features/trade-board/useTradeBoardRealtime";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export const Route = createFileRoute("/_authenticated/dashboard/trades")({
   head: () => ({ meta: [{ title: "Trade Desk — Geocapitals" }] }),
@@ -1754,6 +1755,7 @@ function SupplierPanel({
   currentName: string | null;
   onLinked: () => void;
 }) {
+  const { promptDialog } = useConfirmDialog();
   const listFn = useServerFn(listPartners);
   const upsertFn = useServerFn(upsertPartner);
   const linkFn = useServerFn(linkPartnerToTrade);
@@ -1825,10 +1827,10 @@ function SupplierPanel({
       let overrideEmail: string | undefined;
       let overrideName: string | undefined;
       if (!partnerId || !partner?.email) {
-        const ask = window.prompt(
-          "Email del proveedor para enviar NDA + LOI + link del Portal:",
-          partner?.email ?? "",
-        );
+        const ask = await promptDialog({
+          title: "Email del proveedor para enviar NDA + LOI + link del Portal",
+          defaultValue: partner?.email ?? "",
+        });
         if (!ask) {
           setOnboarding(false);
           return;

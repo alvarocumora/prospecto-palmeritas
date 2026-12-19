@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { listInvestorProfiles, approveInvestor, rejectInvestor } from "@/lib/investors.functions";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export const Route = createFileRoute("/_authenticated/dashboard/admin/investors")({
   head: () => ({ meta: [{ title: "Admin · Inversionistas — Geocapitals" }] }),
@@ -43,6 +44,7 @@ interface Row {
 const fmtUsd = (n: number | null) => (n ? `$${(n / 1000).toLocaleString()}K` : "—");
 
 function AdminInvestorsPage() {
+  const { promptDialog } = useConfirmDialog();
   const [status, setStatus] = useState<Status>("pending_review");
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
@@ -78,7 +80,7 @@ function AdminInvestorsPage() {
   };
 
   const onReject = async (r: Row) => {
-    const reason = window.prompt(`Motivo de rechazo para ${r.full_name}:`);
+    const reason = await promptDialog({ title: `Motivo de rechazo para ${r.full_name}` });
     if (!reason || reason.trim().length < 3) return;
     setActing(r.user_id);
     try {

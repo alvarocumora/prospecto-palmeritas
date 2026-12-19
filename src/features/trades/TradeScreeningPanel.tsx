@@ -120,7 +120,7 @@ export function TradeScreeningPanel({ tradeId }: { tradeId: string }) {
   const rows = q.data ?? [];
 
   return (
-    <section className="rounded-md border border-[hsl(var(--im-hairline,var(--border)))] bg-white p-5 space-y-4">
+    <section className="rounded-md border border-border bg-white p-5 space-y-4">
       <header className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h2 className="font-serif text-xl">Screening de sanciones</h2>
@@ -138,7 +138,7 @@ export function TradeScreeningPanel({ tradeId }: { tradeId: string }) {
       </header>
 
       {showForm && (
-        <div className="rounded border border-[hsl(var(--im-hairline,var(--border)))] bg-neutral-50 p-3 grid sm:grid-cols-2 gap-2">
+        <div className="rounded border border-border bg-neutral-50 p-3 grid sm:grid-cols-2 gap-2">
           <label className="text-xs sm:col-span-2">
             <span className="block text-muted-foreground mb-1">Sujeto</span>
             <input
@@ -241,12 +241,12 @@ export function TradeScreeningPanel({ tradeId }: { tradeId: string }) {
       {q.isLoading ? (
         <div className="text-sm text-muted-foreground">Cargando screenings…</div>
       ) : rows.length === 0 ? (
-        <div className="rounded border border-dashed border-[hsl(var(--im-hairline,var(--border)))] p-4 text-sm text-muted-foreground text-center">
+        <div className="rounded border border-dashed border-border p-4 text-sm text-muted-foreground text-center">
           Sin screenings registrados. El ítem "Screening de sanciones" del checklist queda en estado
           "falta" hasta que registres al menos un chequeo con outcome clear.
         </div>
       ) : (
-        <ul className="divide-y divide-[hsl(var(--im-hairline,var(--border)))]">
+        <ul className="divide-y divide-border">
           {rows.map((r) => {
             const s = OUTCOME_STYLE[r.outcome];
             const { Icon } = s;

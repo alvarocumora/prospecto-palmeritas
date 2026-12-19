@@ -117,7 +117,7 @@ export function TradeMarginPanel({ tradeId }: { tradeId: string }) {
   };
 
   return (
-    <div className="rounded-md border border-[hsl(var(--im-hairline,var(--border)))] bg-white p-4">
+    <div className="rounded-md border border-border bg-white p-4">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h3 className="text-sm font-semibold inline-flex items-center gap-2">
           <Coins className="h-4 w-4" /> Margen y reparto{" "}
