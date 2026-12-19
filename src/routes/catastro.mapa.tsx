@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { z } from "zod";
@@ -306,11 +306,17 @@ function NationalCatastroMap() {
   }, []);
   const [showEliminadas, setShowEliminadas] = useState<boolean>(!!search.elim);
   const [showBulletin, setShowBulletin] = useState(false);
+  const [compact, setCompact] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [showLabels, setShowLabels] = useState(true);
   const [panelOpen, setPanelOpen] = useState(true);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [selected, setSelected] = useState<SelectedProps | null>(null);
+  const revealBulletin = useCallback(() => {
+    setSelected(null);
+    setCompact(false);
+    setShowFilters(false);
+  }, []);
   const [pais, setPais] = useState<Pais>(search.pais ?? "CL");
   const [analysisSelection, setAnalysisSelection] = useState<SelectedProps[]>([]);
 
@@ -713,7 +719,20 @@ function NationalCatastroMap() {
         </div>
 
         {/* Panel flotante: búsqueda + filtros + resultados */}
-        <div className="absolute top-2 left-2 right-2 sm:right-auto sm:w-[360px] z-[500] flex flex-col gap-2 max-h-[calc(100%-1rem)] print:hidden">
+        <button
+          type="button"
+          aria-expanded={!compact}
+          aria-controls="catastro-search"
+          className="absolute left-2 top-2 z-[501] flex h-10 items-center gap-2 rounded-lg border bg-background/95 px-3 text-xs font-medium shadow print:hidden"
+          onClick={() => setCompact((v) => !v)}
+        >
+          {compact ? <Search className="size-4" /> : <ChevronDown className="size-4 rotate-180" />}
+          <span className="max-[360px]:sr-only">{compact ? "Buscar y filtrar" : "Ocultar panel"}</span>
+        </button>
+        <div
+          id="catastro-search"
+          className={`absolute top-14 left-2 right-2 sm:right-auto sm:w-[360px] z-[500] flex-col gap-2 max-h-[calc(100%-4rem)] overflow-y-auto overscroll-contain print:hidden ${compact ? "hidden" : "flex"}`}
+        >
           <div className="rounded-lg border border-border bg-background/95 backdrop-blur shadow-lg">
             <div className="px-2.5 pt-2.5">
               <CatastroModeTabs active="explorar" />
@@ -753,6 +772,7 @@ function NationalCatastroMap() {
                 <input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
+                  aria-label="Buscar concesiones por titular, RUT o código"
                   placeholder={
                     pais === "CL"
                       ? "Titular, RUT, código…"
@@ -768,6 +788,7 @@ function NationalCatastroMap() {
                       mutation.reset();
                       globalMutation.reset();
                     }}
+                    aria-label="Limpiar búsqueda de concesiones"
                     className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-muted-foreground hover:text-foreground"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -792,6 +813,11 @@ function NationalCatastroMap() {
               <BulletinLayer
                 map={mapReady ? mapObjRef.current : null}
                 active={showBulletin}
+                onPick={revealBulletin}
+                onLocate={() => {
+                  if (mapObjRef.current && mapObjRef.current.getContainer().clientWidth <= 700)
+                    setCompact(true);
+                }}
                 toggle={() => {
                   setSelected(null);
                   setShowBulletin((v) => !v);
@@ -985,7 +1011,7 @@ function NationalCatastroMap() {
         )}
 
         {/* Controles de mapa: basemap + geolocalización */}
-        <div className="absolute top-2 right-2 z-[500] flex flex-col gap-2 print:hidden">
+        <div className="absolute top-2 right-2 z-[500] flex flex-row sm:flex-col gap-0.5 sm:gap-2 print:hidden">
           <button
             type="button"
             onClick={() => setToolsOpen((v) => !v)}
@@ -1034,7 +1060,7 @@ function NationalCatastroMap() {
 
         {/* Ficha rápida del polígono seleccionado */}
         {selected && (
-          <div className="absolute bottom-3 right-3 z-[500] w-[280px] max-w-[calc(100%-1.5rem)] rounded-lg border border-border bg-background/95 backdrop-blur shadow-lg p-3 print:hidden">
+          <div className="absolute bottom-3 right-3 z-[500] w-[280px] max-h-[65dvh] overflow-y-auto max-w-[calc(100%-1.5rem)] rounded-lg border border-border bg-background/95 backdrop-blur shadow-lg p-3 print:hidden">
             <div className="flex items-start justify-between gap-2 mb-2">
               <div className="min-w-0">
                 <div className="text-xs font-mono font-semibold truncate">
@@ -1046,6 +1072,7 @@ function NationalCatastroMap() {
               </div>
               <button
                 type="button"
+                aria-label="Cerrar ficha de concesión"
                 onClick={() => setSelected(null)}
                 className="p-0.5 text-muted-foreground hover:text-foreground shrink-0"
               >
