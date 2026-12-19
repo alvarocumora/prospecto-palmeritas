@@ -13,6 +13,7 @@ import {
   type CustodyEvent,
 } from "@/hooks/useCoreInventory";
 import { Boxes, Plus, Trash2, X, Package, Truck, ArrowRight } from "lucide-react";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/dashboard/inventory")({
@@ -172,6 +173,7 @@ function BoxesTable({
   onUpdate: (id: string, patch: Partial<CoreBox>) => Promise<{ error: string | null }>;
   onDelete: (id: string) => Promise<{ error: string | null }>;
 }) {
+  const { confirm } = useConfirmDialog();
   if (boxes.length === 0) {
     return (
       <div className="rounded border border-dashed border-border bg-bg-secondary p-12 text-center">
@@ -247,7 +249,12 @@ function BoxesTable({
                   <button
                     type="button"
                     onClick={async () => {
-                      if (!window.confirm(`¿Eliminar caja ${b.box_code}?`)) return;
+                      const ok = await confirm({
+                        title: `¿Eliminar caja ${b.box_code}?`,
+                        destructive: true,
+                        confirmLabel: "Eliminar",
+                      });
+                      if (!ok) return;
                       const { error } = await onDelete(b.id);
                       if (error) toast.error(error);
                       else toast.success("Eliminada");
@@ -673,6 +680,6 @@ function Field({
 
 function DialogStyles() {
   return (
-    <style>{`.input { width: 100%; background: hsl(var(--background)); border: 1px solid hsl(var(--border)); border-radius: 4px; padding: 6px 8px; font-family: ui-monospace, monospace; font-size: 12px; }`}</style>
+    <style>{`.input { width: 100%; background: var(--background); border: 1px solid var(--border); border-radius: 4px; padding: 6px 8px; font-family: ui-monospace, monospace; font-size: 12px; }`}</style>
   );
 }

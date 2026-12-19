@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Building2,
   CheckCircle2,
@@ -58,6 +59,7 @@ const KYC_SUGGESTED = [
 ];
 
 function SupplierPortalPage() {
+  const { confirm } = useConfirmDialog();
   const { profile, user, loading } = useAuth();
   const listLots = useServerFn(listMyCommodityLots);
   const listSigns = useServerFn(listMySignRequests);
@@ -107,7 +109,12 @@ function SupplierPortalPage() {
   };
 
   const onDelete = async (doc: KycDoc) => {
-    if (!window.confirm(`¿Eliminar "${doc.name}"?`)) return;
+    const ok = await confirm({
+      title: `¿Eliminar "${doc.name}"?`,
+      destructive: true,
+      confirmLabel: "Eliminar",
+    });
+    if (!ok) return;
     setDeleting(doc.path);
     try {
       await deleteFn({ data: { path: doc.path } });

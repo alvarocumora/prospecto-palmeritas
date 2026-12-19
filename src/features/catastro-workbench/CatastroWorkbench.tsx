@@ -38,6 +38,7 @@ import { downloadEscritoDocx } from "@/lib/cadastre/escritoDocx";
 import { pedimentoInDatum, utmToLngLat, PSAD56_NOTE, type Datum } from "@/lib/cadastre/datum";
 import { loadCases, saveCases, overlapsWithOwn, type OwnCase } from "@/lib/cadastre/ownCases";
 import { ENAMI_ANTECEDENTS } from "@/lib/cadastre/enamiAntecedents";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 
 type Tab = "pedimento" | "prelacion" | "boletin" | "causas";
 const ENAMI_SRC = "wb-enami";
@@ -125,6 +126,7 @@ export function ojvVertexText(p: PedimentoResult) {
 }
 
 export function CatastroWorkbench({ map, onClose }: { map: MLMap | null; onClose: () => void }) {
+  const { promptDialog } = useConfirmDialog();
   const [tab, setTab] = useState<Tab>("pedimento");
   const [busy, setBusy] = useState(false);
   const [ped, setPed] = useState<PedimentoResult | null>(null);
@@ -143,11 +145,16 @@ export function CatastroWorkbench({ map, onClose }: { map: MLMap | null; onClose
   useEffect(() => setOwn(loadCases()), [tab]);
   const pedOut = useMemo(() => (ped ? pedimentoInDatum(ped, datum) : null), [ped, datum]);
   const ownHits = useMemo(() => (ped ? overlapsWithOwn(ped.rectangleWgs84, own) : []), [ped, own]);
-  const saveAsOwn = () => {
+  const saveAsOwn = async () => {
     if (!ped) return;
     const name =
       (datos.concesion || "").trim() || `DISEÑO ${new Date().toISOString().slice(0, 10)}`;
-    const rit = window.prompt("Rol / RIT asignado (deja vacío si aún no se ingresa):", "") || null;
+    const rit =
+      (await promptDialog({
+        title: "Rol / RIT asignado",
+        description: "Deja vacío si aún no se ingresa.",
+        optional: true,
+      })) || null;
     const next: OwnCase[] = [
       ...loadCases(),
       {

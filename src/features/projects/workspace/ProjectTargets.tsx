@@ -28,6 +28,7 @@ import {
   Loader2,
   Satellite,
 } from "lucide-react";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 import { toast } from "sonner";
 // react-leaflet toca `window` al importarse: cargar solo en cliente (evita crash SSR).
 const TargetsMap = lazy(() =>
@@ -51,6 +52,7 @@ export function TargetsPage({ projectId }: { projectId: string }) {
   const role = useProjectRole();
   const { targets, loading, addTarget, updateStage, deleteTarget } =
     useExplorationTargets(projectId);
+  const { confirm, promptDialog } = useConfirmDialog();
   const [showForm, setShowForm] = useState(false);
   const [view, setView] = useState<"kanban" | "map" | "ranking">("kanban");
   const [exporting, setExporting] = useState(false);
@@ -182,7 +184,8 @@ export function TargetsPage({ projectId }: { projectId: string }) {
     const next = TARGET_STAGES[nextIdx];
     let reason: string | undefined;
     if (next === "closed") {
-      reason = window.prompt("Motivo de cierre del target:") ?? undefined;
+      reason =
+        (await promptDialog({ title: "Motivo de cierre del target", optional: true })) ?? undefined;
       if (reason === undefined) return;
     }
     const { error } = await updateStage(id, next, reason);
@@ -191,7 +194,13 @@ export function TargetsPage({ projectId }: { projectId: string }) {
   }
 
   async function onDelete(t: ExplorationTarget) {
-    if (!window.confirm(`¿Eliminar target ${t.code}? No se puede deshacer.`)) return;
+    const ok = await confirm({
+      title: `¿Eliminar target ${t.code}?`,
+      description: "No se puede deshacer.",
+      destructive: true,
+      confirmLabel: "Eliminar",
+    });
+    if (!ok) return;
     const { error } = await deleteTarget(t.id);
     if (error) toast.error(error);
     else toast.success("Eliminado");
@@ -746,7 +755,7 @@ function TargetDialog({
           </div>
         </form>
       </div>
-      <style>{`.input { width: 100%; background: hsl(var(--background)); border: 1px solid hsl(var(--border)); border-radius: 4px; padding: 6px 8px; font-family: ui-monospace, monospace; font-size: 12px; }`}</style>
+      <style>{`.input { width: 100%; background: var(--background); border: 1px solid var(--border); border-radius: 4px; padding: 6px 8px; font-family: ui-monospace, monospace; font-size: 12px; }`}</style>
     </div>
   );
 }

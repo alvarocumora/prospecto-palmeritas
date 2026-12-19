@@ -9,6 +9,7 @@ import {
   voidSignRequest,
   type SignRequestRow,
 } from "@/lib/documents/signing.functions";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 
 // Panel único de solicitudes de firma emitidas por el usuario: estado real
 // (pendiente / firmado / expirado / anulado) y anulación de links pendientes.
@@ -54,6 +55,7 @@ const STATUS_META: Record<
 };
 
 function FirmasPage() {
+  const { confirm } = useConfirmDialog();
   const listFn = useServerFn(listMySignRequests);
   const voidFn = useServerFn(voidSignRequest);
   const { data, isLoading, refetch } = useQuery({
@@ -73,8 +75,13 @@ function FirmasPage() {
   }, [rows]);
 
   const onVoid = async (r: SignRequestRow) => {
-    if (!window.confirm(`¿Anular la solicitud de firma de "${r.title}"? El link dejará de servir.`))
-      return;
+    const ok = await confirm({
+      title: `¿Anular la solicitud de firma de "${r.title}"?`,
+      description: "El link dejará de servir.",
+      destructive: true,
+      confirmLabel: "Anular",
+    });
+    if (!ok) return;
     setVoiding(r.id);
     try {
       await voidFn({ data: { id: r.id } });

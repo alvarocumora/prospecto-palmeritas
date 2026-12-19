@@ -8,6 +8,8 @@ import { BrandButton } from "@/components/brand";
 
 type Pref = "hualane" | "valle-escondido" | "indiferente";
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function CollateralLeadForm({ amount, months }: { amount: number; months: number }) {
   const submit = useServerFn(submitCollateralLead);
   const [f, setF] = useState({
@@ -17,6 +19,14 @@ export function CollateralLeadForm({ amount, months }: { amount: number; months:
     pref: "indiferente" as Pref,
     message: "",
   });
+  const [attempted, setAttempted] = useState(false);
+  const errors: Partial<Record<"name" | "email", string>> = {};
+  if (!f.name.trim() || f.name.trim().length < 2) {
+    errors.name = "Ingresa tu nombre completo.";
+  }
+  if (!EMAIL_RE.test(f.email.trim())) {
+    errors.email = "Ingresa un email válido.";
+  }
   const mut = useMutation({
     mutationFn: () =>
       submit({
@@ -51,8 +61,11 @@ export function CollateralLeadForm({ amount, months }: { amount: number; months:
   const cls = "brand-input";
   return (
     <form
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
+        setAttempted(true);
+        if (Object.keys(errors).length > 0) return;
         mut.mutate();
       }}
       className="border border-hairline bg-surface p-5 md:p-6 space-y-4"
@@ -66,9 +79,8 @@ export function CollateralLeadForm({ amount, months }: { amount: number; months:
         </span>
       </div>
       <div className="grid sm:grid-cols-2 gap-3">
-        <L t="Nombre">
+        <L t="Nombre" error={attempted ? errors.name : undefined}>
           <input
-            required
             minLength={2}
             maxLength={200}
             className={cls}
@@ -76,9 +88,8 @@ export function CollateralLeadForm({ amount, months }: { amount: number; months:
             onChange={(e) => setF({ ...f, name: e.target.value })}
           />
         </L>
-        <L t="Email">
+        <L t="Email" error={attempted ? errors.email : undefined}>
           <input
-            required
             type="email"
             maxLength={320}
             className={cls}
@@ -135,13 +146,14 @@ export function CollateralLeadForm({ amount, months }: { amount: number; months:
   );
 }
 
-function L({ t, children }: { t: string; children: React.ReactNode }) {
+function L({ t, error, children }: { t: string; error?: string; children: React.ReactNode }) {
   return (
     <label className="block">
       <span className="text-[11px] font-mono uppercase tracking-wider text-content-subtle block mb-1.5">
         {t}
       </span>
       {children}
+      {error && <span className="mt-1 block text-xs text-destructive">{error}</span>}
     </label>
   );
 }

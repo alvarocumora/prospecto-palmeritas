@@ -58,30 +58,26 @@ function DetailPage() {
     void refresh();
   }, [refresh]);
 
-  if (loading || !data)
-    return <div className="p-8 text-sm text-[hsl(var(--content-subtle))]">Cargando…</div>;
+  if (loading || !data) return <div className="p-8 text-sm text-content-subtle">Cargando…</div>;
   const { rfq, products, applications } = data;
 
   return (
-    <div
-      data-theme="im-light"
-      className="min-h-screen bg-[hsl(var(--surface-paper))] text-[hsl(var(--content))]"
-    >
+    <div data-theme="im-light" className="min-h-screen bg-surface text-content">
       <div className="mx-auto max-w-5xl px-4 py-8">
         <Link
           to="/dashboard/rfqs"
-          className="mb-6 inline-flex items-center gap-1 text-xs text-[hsl(var(--content-subtle))]"
+          className="mb-6 inline-flex items-center gap-1 text-xs text-content-subtle"
         >
           <ArrowLeft className="h-3 w-3" /> Mis RFQ
         </Link>
 
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="text-xs uppercase tracking-[0.2em] text-[hsl(var(--content-subtle))]">
+            <div className="text-xs uppercase tracking-[0.2em] text-content-subtle">
               RFQ {rfq.public_ref} · {rfq.destination_country ?? "—"}
             </div>
             <h1 className="mt-1 font-serif text-3xl">{rfq.buyer_company ?? rfq.buyer_name}</h1>
-            <p className="mt-1 text-sm text-[hsl(var(--content-subtle))]">
+            <p className="mt-1 text-sm text-content-subtle">
               {rfq.incoterm ?? "—"} · Publicado{" "}
               {new Date(rfq.created_at).toLocaleDateString("es-CL")}
               {rfq.is_public ? " · Marketplace público" : " · Privado"}
@@ -117,9 +113,9 @@ function DetailPage() {
           <h2 className="font-serif text-xl">Productos</h2>
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
             {products.map((p) => (
-              <div key={p.id} className="rounded border border-[hsl(var(--hairline))] bg-white p-4">
+              <div key={p.id} className="rounded border border-hairline bg-white p-4">
                 <div className="font-serif text-lg">{p.product_name}</div>
-                <div className="mt-1 text-xs text-[hsl(var(--content-subtle))]">
+                <div className="mt-1 text-xs text-content-subtle">
                   {p.purity ?? "—"} · {p.packaging ?? "—"} · {p.incoterm ?? rfq.incoterm ?? "—"}
                 </div>
                 <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
@@ -135,7 +131,7 @@ function DetailPage() {
         <section className="mt-10">
           <h2 className="font-serif text-xl">Postulaciones ({applications.length})</h2>
           {applications.length === 0 ? (
-            <p className="mt-2 text-sm text-[hsl(var(--content-subtle))]">
+            <p className="mt-2 text-sm text-content-subtle">
               Aún no hay proveedores postulados. Comparte el marketplace para atraer ofertas.
             </p>
           ) : (
@@ -150,14 +146,11 @@ function DetailPage() {
                   compliance_score: number;
                 } | null;
                 return (
-                  <div
-                    key={a.id}
-                    className="rounded border border-[hsl(var(--hairline))] bg-white p-4"
-                  >
+                  <div key={a.id} className="rounded border border-hairline bg-white p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <div className="font-medium">{s?.legal_name ?? "Proveedor"}</div>
-                        <div className="text-xs text-[hsl(var(--content-subtle))]">
+                        <div className="text-xs text-content-subtle">
                           Folio {s?.folio ?? "—"} · {s?.country ?? "—"} · Postulado{" "}
                           {new Date(a.created_at).toLocaleDateString("es-CL")}
                         </div>
@@ -185,7 +178,7 @@ function DetailPage() {
                       </div>
                     )}
                     {a.notes && (
-                      <p className="mt-2 whitespace-pre-wrap text-sm text-[hsl(var(--content-subtle))]">
+                      <p className="mt-2 whitespace-pre-wrap text-sm text-content-subtle">
                         {a.notes}
                       </p>
                     )}
@@ -231,9 +224,7 @@ function DetailPage() {
 function Metric({ label, value }: { label: string; value: string | number }) {
   return (
     <div>
-      <div className="text-[10px] uppercase tracking-wide text-[hsl(var(--content-subtle))]">
-        {label}
-      </div>
+      <div className="text-[10px] uppercase tracking-wide text-content-subtle">{label}</div>
       <div className="font-mono">{value}</div>
     </div>
   );

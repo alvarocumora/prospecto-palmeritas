@@ -2,6 +2,7 @@ import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/r
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { ConfirmDialogProvider } from "@/components/ui/confirm-dialog";
 import { AuthProvider } from "@/hooks/useAuth";
 import { LocaleProvider } from "@/features/marketing/i18n";
 import { CurrencyProvider } from "@/lib/currency";
@@ -143,8 +144,10 @@ function RootComponent() {
       <AuthProvider>
         <LocaleProvider>
           <CurrencyProvider>
-            <Outlet />
-            <Toaster />
+            <ConfirmDialogProvider>
+              <Outlet />
+              <Toaster />
+            </ConfirmDialogProvider>
           </CurrencyProvider>
         </LocaleProvider>
       </AuthProvider>

@@ -28,6 +28,7 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 
 type NegotiationRow = {
   id: string;
@@ -99,6 +100,7 @@ export function TradeNegotiationPanel({
   onAccepted?: () => void;
 }) {
   const qc = useQueryClient();
+  const { confirm, promptDialog } = useConfirmDialog();
   const [replyTo, setReplyTo] = useState<NegotiationRow | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -141,11 +143,15 @@ export function TradeNegotiationPanel({
 
   const respond = async (offer: NegotiationRow, action: "accept" | "reject") => {
     const note =
-      action === "reject" ? (window.prompt("Motivo del rechazo (opcional)") ?? null) : null;
+      action === "reject"
+        ? ((await promptDialog({ title: "Motivo del rechazo (opcional)", optional: true })) ?? null)
+        : null;
     if (action === "accept") {
-      const ok = window.confirm(
-        "¿Aceptar esta propuesta? Los términos (precio, cantidad, Incoterm, pago) se aplicarán al trade y se superarán otras ofertas abiertas.",
-      );
+      const ok = await confirm({
+        title: "¿Aceptar esta propuesta?",
+        description:
+          "Los términos (precio, cantidad, Incoterm, pago) se aplicarán al trade y se superarán otras ofertas abiertas.",
+      });
       if (!ok) return;
     }
     setBusy(offer.id);
@@ -173,7 +179,7 @@ export function TradeNegotiationPanel({
   };
 
   return (
-    <section className="rounded-md border border-[hsl(var(--im-hairline,var(--border)))] bg-white p-5 space-y-4">
+    <section className="rounded-md border border-border bg-white p-5 space-y-4">
       <header className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h2 className="font-serif text-xl flex items-center gap-2">
@@ -197,7 +203,7 @@ export function TradeNegotiationPanel({
               setReplyTo(null);
               setFormOpen((v) => !v);
             }}
-            className="text-xs px-3 py-1.5 rounded border border-[hsl(var(--im-hairline,var(--border)))] hover:bg-neutral-50 inline-flex items-center gap-1"
+            className="text-xs px-3 py-1.5 rounded border border-border hover:bg-neutral-50 inline-flex items-center gap-1"
           >
             {formOpen && !replyTo ? (
               <>
@@ -229,11 +235,11 @@ export function TradeNegotiationPanel({
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Cargando hilo de negociación…</p>
       ) : rows.length === 0 ? (
-        <div className="rounded-md border border-dashed border-[hsl(var(--im-hairline,var(--border)))] p-4 text-sm text-muted-foreground">
+        <div className="rounded-md border border-dashed border-border p-4 text-sm text-muted-foreground">
           Aún no hay propuestas. Envía la primera oferta para iniciar la negociación estructurada.
         </div>
       ) : (
-        <ol className="relative border-l border-[hsl(var(--im-hairline,var(--border)))] ml-2 space-y-4">
+        <ol className="relative border-l border-border ml-2 space-y-4">
           {rows.map((r) => {
             const st = STATUS_STYLE[r.status];
             const isOpen = r.status === "proposed";
@@ -341,7 +347,7 @@ export function TradeNegotiationPanel({
                         setReplyTo(r);
                         setFormOpen(true);
                       }}
-                      className="text-xs px-3 py-1 rounded border border-[hsl(var(--im-hairline,var(--border)))] hover:bg-neutral-50 inline-flex items-center gap-1"
+                      className="text-xs px-3 py-1 rounded border border-border hover:bg-neutral-50 inline-flex items-center gap-1"
                     >
                       <Reply className="w-3 h-3" /> Contra-ofertar
                     </button>
@@ -445,7 +451,7 @@ function ProposeForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-md border border-[hsl(var(--im-hairline,var(--border)))] bg-neutral-50/40 p-4 space-y-3"
+      className="rounded-md border border-border bg-neutral-50/40 p-4 space-y-3"
     >
       <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-muted-foreground">
         {replyTo ? (
@@ -577,7 +583,7 @@ function ProposeForm({
         <button
           type="button"
           onClick={onCancel}
-          className="text-xs px-3 py-1.5 rounded border border-[hsl(var(--im-hairline,var(--border)))] hover:bg-neutral-50"
+          className="text-xs px-3 py-1.5 rounded border border-border hover:bg-neutral-50"
         >
           Cancelar
         </button>

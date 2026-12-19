@@ -128,12 +128,12 @@ export function SensitivityTornadoPanel({ scenarioId }: { scenarioId: string }) 
                 />
                 <Bar dataKey="low" stackId="a">
                   {chartData.map((_, i) => (
-                    <Cell key={i} fill="hsl(var(--signal-red) / 0.7)" />
+                    <Cell key={i} fill="color-mix(in oklab, var(--signal-red) 70%, transparent)" />
                   ))}
                 </Bar>
                 <Bar dataKey="high" stackId="a">
                   {chartData.map((_, i) => (
-                    <Cell key={i} fill="hsl(var(--signal-cyan) / 0.7)" />
+                    <Cell key={i} fill="color-mix(in oklab, var(--signal-cyan) 70%, transparent)" />
                   ))}
                 </Bar>
               </BarChart>

@@ -14,6 +14,7 @@ import {
   KYC_CHECKLIST,
   type KycRow,
 } from "@/lib/tradeKyc.functions";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const STATUS_LABEL: Record<string, string> = {
   pending: "Pendiente",
@@ -39,6 +40,7 @@ async function fileToBase64(file: File): Promise<string> {
 }
 
 export function TradeKycPanel({ tradeId }: { tradeId: string }) {
+  const { promptDialog } = useConfirmDialog();
   const qc = useQueryClient();
   const list = useServerFn(listTradeKyc);
   const upload = useServerFn(uploadTradeKycDocument);
@@ -184,15 +186,20 @@ export function TradeKycPanel({ tradeId }: { tradeId: string }) {
                     <select
                       value={status}
                       onChange={async (e) => {
+                        const nextStatus = e.target.value;
+                        const note =
+                          nextStatus === "observed"
+                            ? ((await promptDialog({
+                                title: "Observación para la contraparte",
+                                optional: true,
+                              })) ?? undefined)
+                            : undefined;
                         try {
                           await review({
                             data: {
                               id: row.id,
-                              reviewStatus: e.target.value as "approved",
-                              note:
-                                e.target.value === "observed"
-                                  ? (window.prompt("Observación para la contraparte:") ?? undefined)
-                                  : undefined,
+                              reviewStatus: nextStatus as "approved",
+                              note,
                             },
                           });
                           toast.success("Estado actualizado.");

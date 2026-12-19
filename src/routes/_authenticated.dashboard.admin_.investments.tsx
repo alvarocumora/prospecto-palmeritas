@@ -13,6 +13,7 @@ import {
 } from "@/lib/tickets.functions";
 import { getCapTableAdmin, type CapTablePosition, type CapTableSpv } from "@/lib/spv.functions";
 import { INVESTABLE_PROJECTS, TICKET_STATUS_LABEL, fmtMoney } from "@/lib/investor/rounds";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 
 function pctOf(shares: number, total: number): string {
   if (!total) return "—";
@@ -398,13 +399,14 @@ function TicketsTable({
   }>;
 }) {
   const qc = useQueryClient();
+  const { promptDialog } = useConfirmDialog();
   const actFn = useServerFn(staffTicketAction);
   const [busy, setBusy] = useState<string | null>(null);
 
   async function act(id: string, action: "issue_contract" | "settle" | "cancel") {
     let reason: string | null = null;
     if (action === "cancel") {
-      reason = window.prompt("Motivo de cancelación:");
+      reason = await promptDialog({ title: "Motivo de cancelación" });
       if (!reason) return;
     }
     setBusy(id);

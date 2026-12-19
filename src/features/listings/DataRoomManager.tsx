@@ -15,8 +15,10 @@ import {
   requestDataRoomUpload,
   type DataRoomFileRow,
 } from "@/lib/dataRoom.functions";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export function DataRoomManager({ listingId }: { listingId: string }) {
+  const { confirm } = useConfirmDialog();
   const [files, setFiles] = useState<DataRoomFileRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -75,7 +77,12 @@ export function DataRoomManager({ listingId }: { listingId: string }) {
   };
 
   const onDelete = async (f: DataRoomFileRow) => {
-    if (!window.confirm(`¿Eliminar "${f.file_name}" del data room?`)) return;
+    const ok = await confirm({
+      title: `¿Eliminar "${f.file_name}" del data room?`,
+      destructive: true,
+      confirmLabel: "Eliminar",
+    });
+    if (!ok) return;
     try {
       await deleteDataRoomFile({ data: { listingId, fileId: f.id } });
       toast.success("Archivo eliminado");

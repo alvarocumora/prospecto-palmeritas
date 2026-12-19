@@ -340,7 +340,7 @@ function TrackingPage() {
             ? `Faltan ${missing} documento(s) obligatorio(s)`
             : "Cargando estado de compliance…";
         return (
-          <div className="rounded-md border border-[hsl(var(--im-hairline,var(--border)))] bg-white p-4 flex items-center justify-between gap-3 flex-wrap">
+          <div className="rounded-md border border-border bg-white p-4 flex items-center justify-between gap-3 flex-wrap">
             <div className="text-xs">
               <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
                 Etapa actual

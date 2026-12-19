@@ -94,21 +94,18 @@ function NewRfq() {
   };
 
   return (
-    <div
-      data-theme="im-light"
-      className="min-h-screen bg-[hsl(var(--surface-paper))] text-[hsl(var(--content))]"
-    >
+    <div data-theme="im-light" className="min-h-screen bg-surface text-content">
       <div className="mx-auto max-w-4xl px-4 py-8">
-        <div className="text-xs uppercase tracking-[0.2em] text-[hsl(var(--content-subtle))]">
+        <div className="text-xs uppercase tracking-[0.2em] text-content-subtle">
           Comprador · Nuevo RFQ
         </div>
         <h1 className="mt-1 font-serif text-3xl">Publica una solicitud de cotización</h1>
-        <p className="mt-1 text-sm text-[hsl(var(--content-subtle))]">
+        <p className="mt-1 text-sm text-content-subtle">
           Los datos comerciales sensibles quedan bajo NDA. Los proveedores solo ven el resumen del
           producto y contactan a través de Geocapitals.
         </p>
 
-        <div className="mt-8 space-y-4 rounded border border-[hsl(var(--hairline))] bg-white p-5">
+        <div className="mt-8 space-y-4 rounded border border-hairline bg-white p-5">
           <h2 className="font-serif text-lg">Datos del comprador</h2>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <Field label="Nombre de contacto *">
@@ -125,7 +122,7 @@ function NewRfq() {
             </Field>
             <Field label="Incoterm preferido">
               <select
-                className="w-full rounded border border-[hsl(var(--hairline))] bg-white px-2 py-2 text-sm"
+                className="w-full rounded border border-hairline bg-white px-2 py-2 text-sm"
                 value={incoterm}
                 onChange={(e) => setIncoterm(e.target.value)}
               >
@@ -149,7 +146,7 @@ function NewRfq() {
           </div>
         </div>
 
-        <div className="mt-6 space-y-4 rounded border border-[hsl(var(--hairline))] bg-white p-5">
+        <div className="mt-6 space-y-4 rounded border border-hairline bg-white p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-serif text-lg">Productos solicitados</h2>
             <Button
@@ -161,9 +158,9 @@ function NewRfq() {
             </Button>
           </div>
           {products.map((p, idx) => (
-            <div key={idx} className="rounded border border-[hsl(var(--hairline))] p-3">
+            <div key={idx} className="rounded border border-hairline p-3">
               <div className="mb-2 flex items-center justify-between">
-                <div className="text-xs font-mono uppercase tracking-wider text-[hsl(var(--content-subtle))]">
+                <div className="text-xs font-mono uppercase tracking-wider text-content-subtle">
                   Producto {idx + 1}
                 </div>
                 {products.length > 1 && (
@@ -280,7 +277,7 @@ function NewRfq() {
           ))}
         </div>
 
-        <div className="mt-6 rounded border border-[hsl(var(--hairline))] bg-white p-5">
+        <div className="mt-6 rounded border border-hairline bg-white p-5">
           <Field label="Notas comerciales">
             <Textarea
               rows={4}
@@ -310,9 +307,7 @@ function NewRfq() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <Label className="text-xs uppercase tracking-wide text-[hsl(var(--content-subtle))]">
-        {label}
-      </Label>
+      <Label className="text-xs uppercase tracking-wide text-content-subtle">{label}</Label>
       <div className="mt-1">{children}</div>
     </div>
   );

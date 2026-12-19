@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CheckCircle2, Download, FileText, Lock, Upload, AlertCircle, Loader2 } from "lucide-react";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 
 type Role = "buyer" | "seller" | "geocapitals";
 
@@ -65,7 +66,7 @@ function fileToBase64(file: File): Promise<string> {
 function StatusBadge({ doc }: { doc: OperationDocLike }) {
   if (doc.is_frozen)
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-[hsl(var(--hairline))] bg-[hsl(var(--surface-paper))] px-2 py-0.5 text-[10px] uppercase tracking-wide text-[hsl(var(--content))]">
+      <span className="inline-flex items-center gap-1 rounded-full border border-hairline bg-surface px-2 py-0.5 text-[10px] uppercase tracking-wide text-content">
         <Lock className="h-3 w-3" /> Congelado
       </span>
     );
@@ -73,7 +74,7 @@ function StatusBadge({ doc }: { doc: OperationDocLike }) {
     approved: "border-emerald-600/40 bg-emerald-50 text-emerald-800",
     rejected: "border-red-600/40 bg-red-50 text-red-800",
     needs_revision: "border-amber-600/40 bg-amber-50 text-amber-800",
-    pending: "border-[hsl(var(--hairline))] bg-white text-[hsl(var(--content-subtle))]",
+    pending: "border-hairline bg-white text-content-subtle",
   };
   const s = doc.review_status ?? "pending";
   const label =
@@ -108,6 +109,7 @@ export function OperationDocumentsPanel({
   canReview?: boolean;
   onChange?: () => void | Promise<void>;
 }) {
+  const { promptDialog } = useConfirmDialog();
   const upload = useServerFn(uploadOperationDocument);
   const getUrl = useServerFn(getOperationDocumentUrl);
   const review = useServerFn(reviewOperationDocument);
@@ -172,13 +174,13 @@ export function OperationDocumentsPanel({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-[hsl(var(--hairline))] bg-white p-4">
+      <div className="rounded-xl border border-hairline bg-white p-4">
         <div className="mb-3 flex items-center gap-2 font-serif text-lg">
           <Upload className="h-4 w-4" /> Subir documento
         </div>
         <div className="grid gap-2 md:grid-cols-[180px_1fr]">
           <select
-            className="rounded-md border border-[hsl(var(--hairline))] bg-white px-2 py-2 text-sm"
+            className="rounded-md border border-hairline bg-white px-2 py-2 text-sm"
             value={kind}
             onChange={(e) => setKind(e.target.value)}
           >
@@ -205,7 +207,7 @@ export function OperationDocumentsPanel({
             <AlertCircle className="h-3 w-3" /> {error}
           </div>
         )}
-        <div className="mt-3 flex items-center justify-between text-xs text-[hsl(var(--content-subtle))]">
+        <div className="mt-3 flex items-center justify-between text-xs text-content-subtle">
           <span>Máx. 15MB · PDF, imágenes, Office.</span>
           <Button size="sm" onClick={submit} disabled={busy}>
             {busy ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : null}
@@ -214,16 +216,14 @@ export function OperationDocumentsPanel({
         </div>
       </div>
 
-      <div className="rounded-xl border border-[hsl(var(--hairline))] bg-white">
-        <div className="flex items-center gap-2 border-b border-[hsl(var(--hairline))] px-4 py-3 font-serif text-lg">
+      <div className="rounded-xl border border-hairline bg-white">
+        <div className="flex items-center gap-2 border-b border-hairline px-4 py-3 font-serif text-lg">
           <FileText className="h-4 w-4" /> Documentos ({documents.length})
         </div>
         {documents.length === 0 ? (
-          <div className="p-6 text-center text-sm text-[hsl(var(--content-subtle))]">
-            Sin documentos aún.
-          </div>
+          <div className="p-6 text-center text-sm text-content-subtle">Sin documentos aún.</div>
         ) : (
-          <ul className="divide-y divide-[hsl(var(--hairline))]">
+          <ul className="divide-y divide-hairline">
             {documents.map((d) => (
               <li key={d.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
@@ -231,14 +231,12 @@ export function OperationDocumentsPanel({
                     <div className="truncate text-sm font-medium">{d.title}</div>
                     <StatusBadge doc={d} />
                   </div>
-                  <div className="mt-0.5 text-[11px] uppercase tracking-wide text-[hsl(var(--content-subtle))]">
+                  <div className="mt-0.5 text-[11px] uppercase tracking-wide text-content-subtle">
                     {d.kind} · v{d.version} · {d.uploaded_by_role} ·{" "}
                     {new Date(d.created_at).toLocaleDateString()}
                   </div>
                   {d.review_notes && (
-                    <div className="mt-1 text-xs text-[hsl(var(--content-subtle))]">
-                      Nota: {d.review_notes}
-                    </div>
+                    <div className="mt-1 text-xs text-content-subtle">Nota: {d.review_notes}</div>
                   )}
                 </div>
                 <div className="flex items-center gap-1">
@@ -265,10 +263,11 @@ export function OperationDocumentsPanel({
                         variant="ghost"
                         title="Solicitar ajustes"
                         onClick={async () => {
-                          const notes = window.prompt(
-                            "Notas para el firmante:",
-                            d.review_notes ?? "",
-                          );
+                          const notes = await promptDialog({
+                            title: "Notas para el firmante",
+                            defaultValue: d.review_notes ?? "",
+                            optional: true,
+                          });
                           if (notes == null) return;
                           await review({
                             data: {

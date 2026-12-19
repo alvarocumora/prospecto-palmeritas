@@ -106,7 +106,7 @@ export function SceneLayerPanel({
             <Layers3 className="h-3.5 w-3.5" />
             Capas
           </div>
-          <div className="mt-0.5 text-[9px] uppercase tracking-wider text-muted-foreground">
+          <div className="mt-0.5 text-xs uppercase tracking-wider text-muted-foreground">
             GeoScene3D · {mode}
           </div>
         </div>
@@ -130,7 +130,7 @@ export function SceneLayerPanel({
             open
             className="group mb-2 border-b border-hairline pb-2 last:border-0"
           >
-            <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between font-mono text-xs uppercase tracking-wider text-muted-foreground">
               {folder}
               <span className="transition-transform group-open:rotate-90">›</span>
             </summary>
@@ -169,11 +169,11 @@ export function SceneLayerPanel({
                               active ? "bg-accent-brand" : "bg-muted-foreground/30"
                             }`}
                           />
-                          <span className="flex-1 truncate text-[11px] font-medium leading-tight text-foreground">
+                          <span className="flex-1 truncate text-xs font-medium leading-tight text-foreground">
                             {definition.label}
                           </span>
                           {counts?.[definition.id] != null && (
-                            <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
+                            <span className="shrink-0 font-mono text-xs text-muted-foreground">
                               {counts[definition.id].toLocaleString("es-CL")}
                             </span>
                           )}
@@ -186,12 +186,12 @@ export function SceneLayerPanel({
                                 scale={definition.scaleLabel}
                                 size="xs"
                               />
-                              <span className="text-[9px] text-muted-foreground">
+                              <span className="text-xs text-muted-foreground">
                                 {definition.sourceSystem}
                               </span>
                             </div>
                             {definition.caution && (
-                              <div className="mt-1.5 text-[9px] leading-snug text-amber-600">
+                              <div className="mt-1.5 text-xs leading-snug text-amber-600">
                                 {definition.caution}
                               </div>
                             )}
@@ -199,7 +199,7 @@ export function SceneLayerPanel({
                         )}
                       </BrandButton>
                       {active && onOpacity && counts?.[definition.id] != null && (
-                        <label className="flex items-center gap-2 px-2 text-[9px] uppercase tracking-wider text-muted-foreground">
+                        <label className="flex items-center gap-2 px-2 text-xs uppercase tracking-wider text-muted-foreground">
                           Opacidad
                           <input
                             type="range"
@@ -209,7 +209,7 @@ export function SceneLayerPanel({
                             value={Math.round((opacity?.[definition.id] ?? 1) * 100)}
                             onChange={(e) => onOpacity(definition.id, Number(e.target.value) / 100)}
                             aria-label={`Opacidad ${definition.label}`}
-                            className="flex-1 accent-[hsl(var(--primary))]"
+                            className="flex-1 accent-accent-brand"
                           />
                           <span className="w-8 text-right font-mono">
                             {Math.round((opacity?.[definition.id] ?? 1) * 100)}%
@@ -235,7 +235,7 @@ function SpectralLegend({
   items: readonly { label: string; color: [number, number, number] }[];
 }) {
   return (
-    <div className="mb-2 rounded border border-hairline bg-surface/60 p-1.5 font-mono text-[9px]">
+    <div className="mb-2 rounded border border-hairline bg-surface/60 p-1.5 font-mono text-xs">
       <div className="mb-1 px-1 uppercase tracking-wider text-muted-foreground">
         Firmas espectrales · modeladas
       </div>
@@ -283,7 +283,7 @@ function PriorityFilter({
   const p1 = stats.P1.ha;
   return (
     <div className="mb-2 rounded border border-hairline bg-surface/60 p-1.5">
-      <p className="px-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+      <p className="px-1 font-mono text-xs uppercase tracking-wider text-muted-foreground">
         Prospectividad · interpretado
       </p>
       <div className="mt-1 space-y-1">
@@ -293,7 +293,7 @@ function PriorityFilter({
             type="button"
             aria-pressed={active.has(p)}
             onClick={() => toggle(p)}
-            className={`flex min-h-8 w-full items-center gap-2 rounded border px-2 text-left text-[11px] transition-opacity ${
+            className={`flex min-h-8 w-full items-center gap-2 rounded border px-2 text-left text-xs transition-opacity ${
               active.has(p) ? "border-hairline" : "border-transparent opacity-40"
             }`}
           >
@@ -303,7 +303,7 @@ function PriorityFilter({
             />
             <span className="font-mono">{p}</span>
             <span>{PRIORITY_LABEL[p]}</span>
-            <span className="ml-auto font-mono text-[10px] text-muted-foreground">
+            <span className="ml-auto font-mono text-xs text-muted-foreground">
               {stats[p].count}
               {stats[p].ha > 0 && ` · ${Math.round(stats[p].ha).toLocaleString("es-CL")} ha`}
             </span>
@@ -313,12 +313,12 @@ function PriorityFilter({
       <button
         type="button"
         onClick={() => onChange(new Set<ExplorationPriority>(["P1"]))}
-        className="mt-1 min-h-8 w-full rounded bg-accent-brand px-2 font-mono text-[10px] uppercase tracking-wider text-primary-foreground"
+        className="mt-1 min-h-8 w-full rounded bg-accent-brand px-2 font-mono text-xs uppercase tracking-wider text-primary-foreground"
       >
         Ver solo P1
       </button>
       {p1 > 0 && (
-        <p className="mt-1 text-[10px] leading-snug text-muted-foreground">
+        <p className="mt-1 text-xs leading-snug text-muted-foreground">
           Malla sugerida 200 × 200 m sobre P1: ~{suggestedSamplePoints(p1)} puntos. Propuesta de
           terreno; no mide ley ni recurso.
         </p>

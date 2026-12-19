@@ -71,23 +71,20 @@ function OperacionMirror() {
   }, [session, ready, isLoading, error, data, clearSession]);
 
   return (
-    <div
-      data-theme="im-light"
-      className="min-h-screen bg-[hsl(var(--im-paper))] text-[hsl(var(--im-ink))]"
-    >
-      <header className="border-b border-[hsl(var(--im-hairline))]">
+    <div data-theme="im-light" className="min-h-screen bg-surface text-content">
+      <header className="border-b border-hairline">
         <div className="mx-auto max-w-5xl px-6 py-5 flex items-center justify-between">
           <a href={publicUrl("/")} className="font-serif text-2xl tracking-tight">
             GEOCAPITALS
           </a>
-          <span className="text-xs uppercase tracking-[0.2em] text-[hsl(var(--im-ink-soft))]">
+          <span className="text-xs uppercase tracking-[0.2em] text-content-muted">
             Panel de contraparte
           </span>
         </div>
       </header>
 
       <main className="mx-auto max-w-5xl px-6 py-10">
-        {!ready && <p className="text-sm text-[hsl(var(--im-ink-soft))]">Verificando acceso…</p>}
+        {!ready && <p className="text-sm text-content-muted">Verificando acceso…</p>}
         {ready && !session && (
           <PortalGate
             token={token}
@@ -102,33 +99,33 @@ function OperacionMirror() {
           />
         )}
         {ready && session && isLoading && (
-          <p className="text-sm text-[hsl(var(--im-ink-soft))]">Cargando operación…</p>
+          <p className="text-sm text-content-muted">Cargando operación…</p>
         )}
         {data && (
           <>
-            <section className="rounded-lg border border-[hsl(var(--im-hairline))] bg-white p-8">
-              <p className="text-xs uppercase tracking-[0.2em] text-[hsl(var(--im-accent-brand))]">
+            <section className="rounded-lg border border-hairline bg-white p-8">
+              <p className="text-xs uppercase tracking-[0.2em] text-accent-brand">
                 Rol asignado: {data.role === "buyer" ? "Comprador" : "Vendedor"}
               </p>
               <h1 className="font-serif text-3xl mt-2">
                 {data.trade.reference ?? "Operación en curso"}
               </h1>
-              <p className="text-sm text-[hsl(var(--im-ink-soft))] mt-1">
+              <p className="text-sm text-content-muted mt-1">
                 Contraparte registrada: {data.counterparty.company ?? data.counterparty.name ?? "—"}
               </p>
-              <p className="text-xs uppercase tracking-[0.2em] text-[hsl(var(--im-accent-brand))] mt-2">
+              <p className="text-xs uppercase tracking-[0.2em] text-accent-brand mt-2">
                 Operado por Geocapitals
               </p>
 
               <dl className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8 text-sm">
                 <div>
-                  <dt className="uppercase text-[10px] tracking-[0.2em] text-[hsl(var(--im-ink-soft))]">
+                  <dt className="uppercase text-[10px] tracking-[0.2em] text-content-muted">
                     Commodity
                   </dt>
                   <dd className="mt-1 font-medium">{data.trade.commodity ?? "—"}</dd>
                 </div>
                 <div>
-                  <dt className="uppercase text-[10px] tracking-[0.2em] text-[hsl(var(--im-ink-soft))]">
+                  <dt className="uppercase text-[10px] tracking-[0.2em] text-content-muted">
                     Cantidad
                   </dt>
                   <dd className="mt-1 font-medium">
@@ -138,37 +135,37 @@ function OperacionMirror() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="uppercase text-[10px] tracking-[0.2em] text-[hsl(var(--im-ink-soft))]">
+                  <dt className="uppercase text-[10px] tracking-[0.2em] text-content-muted">
                     Incoterm
                   </dt>
                   <dd className="mt-1 font-medium">{data.trade.incoterm ?? "—"}</dd>
                 </div>
                 <div>
-                  <dt className="uppercase text-[10px] tracking-[0.2em] text-[hsl(var(--im-ink-soft))]">
+                  <dt className="uppercase text-[10px] tracking-[0.2em] text-content-muted">
                     Valor total
                   </dt>
                   <dd className="mt-1 font-medium">{fmtMoney(data.trade.total_value_usd)}</dd>
                 </div>
                 <div>
-                  <dt className="uppercase text-[10px] tracking-[0.2em] text-[hsl(var(--im-ink-soft))]">
+                  <dt className="uppercase text-[10px] tracking-[0.2em] text-content-muted">
                     Etapa
                   </dt>
                   <dd className="mt-1 font-medium uppercase">{data.trade.stage}</dd>
                 </div>
                 <div>
-                  <dt className="uppercase text-[10px] tracking-[0.2em] text-[hsl(var(--im-ink-soft))]">
+                  <dt className="uppercase text-[10px] tracking-[0.2em] text-content-muted">
                     Estado
                   </dt>
                   <dd className="mt-1 font-medium uppercase">{data.trade.status}</dd>
                 </div>
                 <div>
-                  <dt className="uppercase text-[10px] tracking-[0.2em] text-[hsl(var(--im-ink-soft))]">
+                  <dt className="uppercase text-[10px] tracking-[0.2em] text-content-muted">
                     Documentos
                   </dt>
                   <dd className="mt-1 font-medium">{data.docsCount}</dd>
                 </div>
                 <div>
-                  <dt className="uppercase text-[10px] tracking-[0.2em] text-[hsl(var(--im-ink-soft))]">
+                  <dt className="uppercase text-[10px] tracking-[0.2em] text-content-muted">
                     Embarques
                   </dt>
                   <dd className="mt-1 font-medium">{data.shipments.length}</dd>
@@ -177,17 +174,15 @@ function OperacionMirror() {
             </section>
 
             <section className="mt-8 grid md:grid-cols-2 gap-6">
-              <div className="rounded-lg border border-[hsl(var(--im-hairline))] bg-white p-6">
+              <div className="rounded-lg border border-hairline bg-white p-6">
                 <h2 className="font-serif text-xl mb-4">Bitácora de la operación</h2>
                 {data.events.length === 0 && (
-                  <p className="text-sm text-[hsl(var(--im-ink-soft))]">
-                    Sin eventos registrados aún.
-                  </p>
+                  <p className="text-sm text-content-muted">Sin eventos registrados aún.</p>
                 )}
                 <ol className="space-y-3 text-sm">
                   {data.events.map((e, i) => (
-                    <li key={i} className="border-l-2 border-[hsl(var(--im-accent-brand))] pl-3">
-                      <p className="uppercase text-[10px] tracking-[0.2em] text-[hsl(var(--im-ink-soft))]">
+                    <li key={i} className="border-l-2 border-accent-brand pl-3">
+                      <p className="uppercase text-[10px] tracking-[0.2em] text-content-muted">
                         {new Date(e.created_at).toLocaleString("es-CL")} · {e.kind}
                       </p>
                       <p className="mt-0.5">{e.detail ?? "—"}</p>
@@ -196,21 +191,16 @@ function OperacionMirror() {
                 </ol>
               </div>
 
-              <div className="rounded-lg border border-[hsl(var(--im-hairline))] bg-white p-6">
+              <div className="rounded-lg border border-hairline bg-white p-6">
                 <h2 className="font-serif text-xl mb-4">Embarques</h2>
                 {data.shipments.length === 0 && (
-                  <p className="text-sm text-[hsl(var(--im-ink-soft))]">
-                    Aún no se ha registrado embarque.
-                  </p>
+                  <p className="text-sm text-content-muted">Aún no se ha registrado embarque.</p>
                 )}
                 <ul className="space-y-4 text-sm">
                   {data.shipments.map((s, i) => (
-                    <li
-                      key={i}
-                      className="border-b border-[hsl(var(--im-hairline))] pb-3 last:border-0"
-                    >
+                    <li key={i} className="border-b border-hairline pb-3 last:border-0">
                       <p className="font-medium">{s.reference ?? s.vessel_name ?? "Embarque"}</p>
-                      <p className="text-[hsl(var(--im-ink-soft))]">
+                      <p className="text-content-muted">
                         {s.port_loading ?? "—"} → {s.port_discharge ?? "—"} · ETA {s.eta ?? "—"}
                       </p>
                       <p className="uppercase text-[10px] tracking-[0.2em] mt-1">{s.status}</p>
@@ -234,7 +224,7 @@ function OperacionMirror() {
 
             <DocsUpload token={token} session={session as string} documents={data.documents} />
 
-            <p className="mt-10 text-xs text-[hsl(var(--im-ink-soft))]">
+            <p className="mt-10 text-xs text-content-muted">
               Este panel es un enlace privado. No lo comparta con terceros. Para dudas escriba a
               info@geocapitals.com.
             </p>
@@ -336,25 +326,25 @@ function DocsUpload({
   const provided = documents.filter((d) => isProvided(d.status));
 
   return (
-    <section className="mt-8 rounded-lg border border-[hsl(var(--im-hairline))] bg-white p-6">
+    <section className="mt-8 rounded-lg border border-hairline bg-white p-6">
       <h2 className="font-serif text-xl mb-1">Documentos de la operación</h2>
-      <p className="text-sm text-[hsl(var(--im-ink-soft))] mb-4">
+      <p className="text-sm text-content-muted mb-4">
         Sube aquí los documentos solicitados por tu contraparte en Geocapitals.
       </p>
 
       {requested.length > 0 && (
         <div className="mb-4">
-          <p className="uppercase text-[10px] tracking-[0.2em] text-[hsl(var(--im-ink-soft))] mb-2">
+          <p className="uppercase text-[10px] tracking-[0.2em] text-content-muted mb-2">
             Solicitados
           </p>
           <ul className="space-y-2">
             {requested.map((d) => (
               <li
                 key={d.doc_type}
-                className="flex items-center justify-between gap-3 border-b border-[hsl(var(--im-hairline))] pb-2 last:border-0"
+                className="flex items-center justify-between gap-3 border-b border-hairline pb-2 last:border-0"
               >
                 <span className="text-sm">{label(d.doc_type)}</span>
-                <label className="text-xs px-3 py-1.5 rounded border border-[hsl(var(--im-hairline))] cursor-pointer hover:border-[hsl(var(--im-accent-brand))]">
+                <label className="text-xs px-3 py-1.5 rounded border border-hairline cursor-pointer hover:border-accent-brand">
                   {busy === d.doc_type ? "Subiendo…" : "Subir archivo"}
                   <input
                     type="file"
@@ -375,17 +365,15 @@ function DocsUpload({
 
       {provided.length > 0 && (
         <div className="mb-4">
-          <p className="uppercase text-[10px] tracking-[0.2em] text-[hsl(var(--im-ink-soft))] mb-2">
+          <p className="uppercase text-[10px] tracking-[0.2em] text-content-muted mb-2">
             Recibidos
           </p>
           <ul className="space-y-1 text-sm">
             {provided.map((d) => (
               <li key={d.doc_type} className="flex items-center gap-2">
-                <span className="text-[hsl(var(--im-accent-brand))]">✓</span>
+                <span className="text-accent-brand">✓</span>
                 {label(d.doc_type)}
-                {d.file_name ? (
-                  <span className="text-[hsl(var(--im-ink-soft))]">· {d.file_name}</span>
-                ) : null}
+                {d.file_name ? <span className="text-content-muted">· {d.file_name}</span> : null}
               </li>
             ))}
           </ul>
@@ -393,12 +381,12 @@ function DocsUpload({
       )}
 
       {/* Subir un documento adicional (no solicitado explícitamente) */}
-      <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[hsl(var(--im-hairline))]">
-        <span className="text-xs text-[hsl(var(--im-ink-soft))]">Otro documento:</span>
+      <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-hairline">
+        <span className="text-xs text-content-muted">Otro documento:</span>
         <select
           value={docType}
           onChange={(e) => setDocType(e.target.value)}
-          className="text-xs px-2 py-1.5 rounded border border-[hsl(var(--im-hairline))] bg-white"
+          className="text-xs px-2 py-1.5 rounded border border-hairline bg-white"
         >
           <option value="">Tipo…</option>
           {DOC_CATALOG.map((d) => (
@@ -408,8 +396,8 @@ function DocsUpload({
           ))}
         </select>
         <label
-          className={`text-xs px-3 py-1.5 rounded border border-[hsl(var(--im-hairline))] ${
-            docType ? "cursor-pointer hover:border-[hsl(var(--im-accent-brand))]" : "opacity-50"
+          className={`text-xs px-3 py-1.5 rounded border border-hairline ${
+            docType ? "cursor-pointer hover:border-accent-brand" : "opacity-50"
           }`}
         >
           {busy === docType && docType ? "Subiendo…" : "Subir archivo"}
@@ -475,12 +463,12 @@ function AcceptTermsPanel({
 
   if (alreadyAccepted) {
     return (
-      <section className="mt-8 rounded-lg border border-[hsl(var(--im-hairline))] bg-white p-6">
+      <section className="mt-8 rounded-lg border border-hairline bg-white p-6">
         <div className="flex items-center gap-2">
-          <span className="text-[hsl(var(--im-accent-brand))] text-lg">✓</span>
+          <span className="text-accent-brand text-lg">✓</span>
           <h2 className="font-serif text-xl">Términos comerciales aceptados</h2>
         </div>
-        <p className="text-sm text-[hsl(var(--im-ink-soft))] mt-2">
+        <p className="text-sm text-content-muted mt-2">
           La aceptación quedó registrada en la bitácora con fecha, rol y firmante. Continúe cargando
           los documentos POP / Shipping abajo para avanzar la operación.
         </p>
@@ -489,9 +477,9 @@ function AcceptTermsPanel({
   }
 
   return (
-    <section className="mt-8 rounded-lg border border-[hsl(var(--im-hairline))] bg-white p-6">
+    <section className="mt-8 rounded-lg border border-hairline bg-white p-6">
       <h2 className="font-serif text-xl mb-1">Aceptación de términos comerciales</h2>
-      <p className="text-sm text-[hsl(var(--im-ink-soft))] mb-3">
+      <p className="text-sm text-content-muted mb-3">
         Como {role === "seller" ? "vendedor" : "comprador"}, confirme que ha leído y acepta las
         condiciones (commodity, volumen 1,500 MT/mes × 12 meses, CIF Florida, pago SWIFT MT103,
         inspección independiente). La aceptación se registra en la bitácora y habilita el envío del
@@ -500,52 +488,50 @@ function AcceptTermsPanel({
       {!openForm ? (
         <button
           onClick={() => setOpenForm(true)}
-          className="px-4 py-2 rounded bg-[hsl(var(--im-accent-brand))] text-white text-sm font-medium hover:opacity-90"
+          className="px-4 py-2 rounded bg-accent-brand text-white text-sm font-medium hover:opacity-90"
         >
           Aceptar términos comerciales
         </button>
       ) : (
         <div className="grid sm:grid-cols-2 gap-3 mt-2">
           <label className="text-xs">
-            <span className="block text-[hsl(var(--im-ink-soft))] mb-1">Nombre completo *</span>
+            <span className="block text-content-muted mb-1">Nombre completo *</span>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 rounded border border-[hsl(var(--im-hairline))] bg-white text-sm"
+              className="w-full px-3 py-2 rounded border border-hairline bg-white text-sm"
             />
           </label>
           <label className="text-xs">
-            <span className="block text-[hsl(var(--im-ink-soft))] mb-1">
-              Cargo / representación
-            </span>
+            <span className="block text-content-muted mb-1">Cargo / representación</span>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Representante legal, Director Comercial…"
-              className="w-full px-3 py-2 rounded border border-[hsl(var(--im-hairline))] bg-white text-sm"
+              className="w-full px-3 py-2 rounded border border-hairline bg-white text-sm"
             />
           </label>
           <label className="text-xs sm:col-span-2">
-            <span className="block text-[hsl(var(--im-ink-soft))] mb-1">Nota (opcional)</span>
+            <span className="block text-content-muted mb-1">Nota (opcional)</span>
             <textarea
               value={note}
               rows={2}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Comentarios, condiciones adicionales o pedidos de ajuste al SPA."
-              className="w-full px-3 py-2 rounded border border-[hsl(var(--im-hairline))] bg-white text-sm"
+              className="w-full px-3 py-2 rounded border border-hairline bg-white text-sm"
             />
           </label>
           <div className="sm:col-span-2 flex items-center gap-2">
             <button
               onClick={() => void submit()}
               disabled={saving}
-              className="px-4 py-2 rounded bg-[hsl(var(--im-accent-brand))] text-white text-sm font-medium hover:opacity-90 disabled:opacity-50"
+              className="px-4 py-2 rounded bg-accent-brand text-white text-sm font-medium hover:opacity-90 disabled:opacity-50"
             >
               {saving ? "Registrando…" : "Confirmar aceptación"}
             </button>
             <button
               onClick={() => setOpenForm(false)}
-              className="px-3 py-2 text-sm text-[hsl(var(--im-ink-soft))]"
+              className="px-3 py-2 text-sm text-content-muted"
             >
               Cancelar
             </button>

@@ -25,6 +25,7 @@ import {
 } from "@/hooks/useGeophysicsAnomalies";
 import type { Station } from "@/hooks/useGeophysicsCRUD";
 import { PromoteAnomalyDialog } from "./PromoteAnomalyDialog";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 
 type StatusFilter = AnomalyStatus | "all" | "open";
 
@@ -41,6 +42,7 @@ export function AnomaliesTab({
 }) {
   const { data, loading, refresh } = useGeophysicsAnomalies(surveyId);
   const { deleteAnomaly, setStatus } = useGeophysicsAnomalyMutations();
+  const { promptDialog } = useConfirmDialog();
   const [editing, setEditing] = useState<GeophysicsAnomaly | null>(null);
   const [creating, setCreating] = useState(false);
   const [promoting, setPromoting] = useState<GeophysicsAnomaly | null>(null);
@@ -75,7 +77,8 @@ export function AnomaliesTab({
   };
 
   const onDismiss = async (a: GeophysicsAnomaly) => {
-    const reason = window.prompt("Motivo del descarte (opcional):") ?? "";
+    const reason =
+      (await promptDialog({ title: "Motivo del descarte (opcional)", optional: true })) ?? "";
     try {
       await setStatus(a.id, "dismissed", reason || undefined);
       toast.success("Anomalía descartada");

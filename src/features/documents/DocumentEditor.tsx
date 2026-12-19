@@ -17,6 +17,7 @@ import {
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useServerFn } from "@tanstack/react-start";
 import type { TemplateDef, GeneratedDoc, DocBlock } from "@/lib/documents/model";
 import { buildReference } from "@/lib/documents/templates";
@@ -74,6 +75,7 @@ export function DocumentEditor({
 }) {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { confirm } = useConfirmDialog();
 
   // Id estable del borrador. Se genera en cliente si no vino por URL,
   // así todos los documentos que crea el usuario desde una misma plantilla
@@ -474,12 +476,13 @@ export function DocumentEditor({
       toast.error("Inicia sesión para reordenar el flujo.");
       return;
     }
-    if (
-      !window.confirm(
-        "Se anularán los links pendientes del flujo actual y se emitirá uno nuevo con el orden correcto (Parte A → #1, Parte B → #2, …). Los ya firmados se conservan como evidencia. ¿Continuar?",
-      )
-    )
-      return;
+    const ok = await confirm({
+      title: "¿Reordenar el flujo de firma?",
+      description:
+        "Se anularán los links pendientes del flujo actual y se emitirá uno nuevo con el orden correcto (Parte A → #1, Parte B → #2, …). Los ya firmados se conservan como evidencia.",
+      confirmLabel: "Continuar",
+    });
+    if (!ok) return;
     setFlowBusy(true);
     try {
       if (flowId) {
