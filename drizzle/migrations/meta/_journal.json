@@ -92,6 +92,13 @@
       "when": 1797082761376,
       "tag": "0012_finalize_signup_onboarding_with_regression_tests",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797681449056,
+      "tag": "0013_bom_map_candidates",
+      "breakpoints": true
     }
   ]
 }

@@ -819,6 +819,46 @@ export type Database = {
           },
         ]
       }
+      bom_map_candidates: {
+        Row: {
+          area_ha: number
+          cve: string
+          datum: string
+          east_m: number
+          edition: string
+          height_m: number
+          north_m: number
+          published: string
+          width_m: number
+          zone: number
+        }
+        ComputedFields: never
+        Insert: {
+          area_ha: number
+          cve: string
+          datum: string
+          east_m: number
+          edition: string
+          height_m: number
+          north_m: number
+          published: string
+          width_m: number
+          zone: number
+        }
+        Update: {
+          area_ha?: number
+          cve?: string
+          datum?: string
+          east_m?: number
+          edition?: string
+          height_m?: number
+          north_m?: number
+          published?: string
+          width_m?: number
+          zone?: number
+        }
+        Relationships: []
+      }
       bulletin_alerts: {
         Row: {
           bulletin_id: string
