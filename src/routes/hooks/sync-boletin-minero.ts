@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
+import { candidateFeature, candidateSchema, officialPdf } from "@/lib/cadastre/bulletinLayer";
 import { fetchOfficialIndex, issueUrl } from "@/lib/cadastre/officialBulletin";
 
 export const Route = createFileRoute("/hooks/sync-boletin-minero")({
@@ -52,6 +53,36 @@ export const Route = createFileRoute("/hooks/sync-boletin-minero")({
         }
 
         const params = new URL(request.url).searchParams;
+        if (params.get("mode") === "map") {
+          if (!scheduled) return new Response("Forbidden", { status: 403 });
+          const input = await request.json().catch(() => null);
+          const parsed = candidateSchema.array().min(1).max(100).safeParse(input);
+          if (!parsed.success) return new Response("Invalid candidates", { status: 400 });
+          const rows = parsed.data;
+          const { data, error } = await adminClient
+            .from("mining_bulletins")
+            .select("source_url")
+            .eq("source", "bom-cl")
+            .eq("publication_type", "pedimento")
+            .in(
+              "publication_number",
+              rows.map((p) => p.cve),
+            );
+          if (error) return new Response("Index unavailable", { status: 503 });
+          const urls = new Set(data.map((row) => row.source_url));
+          if (rows.some((p) => !urls.has(officialPdf(p))))
+            return new Response("Unknown source", { status: 400 });
+          try {
+            rows.forEach(candidateFeature);
+          } catch {
+            return new Response("Invalid geometry", { status: 400 });
+          }
+          const saved = await adminClient
+            .from("bom_map_candidates")
+            .upsert(rows, { onConflict: "cve" });
+          if (saved.error) return new Response("Map write failed", { status: 503 });
+          return Response.json({ success: true, count: rows.length });
+        }
         let issue: { date: string; edition: string } | undefined;
         if (params.has("date") || params.has("edition")) {
           const date = params.get("date") ?? "";
@@ -140,6 +171,9 @@ export const Route = createFileRoute("/hooks/sync-boletin-minero")({
           if (log.error) throw log.error;
           return Response.json({
             success: true,
+            pdfs: scheduled
+              ? rows.filter((r) => r.publication_type === "pedimento").map((r) => r.source_url)
+              : undefined,
             scraped: run.scraped_count,
             inserted: run.inserted_count,
             skipped: run.skipped_count,

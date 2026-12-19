@@ -32,7 +32,7 @@ def review(text: str, cve: str) -> dict:
     def coordinate(axis):
         return value(
             rf"\b{axis}\s*[:=]\s*" + num + r"\s*METROS\b",
-            num + rf"\s*METROS\s+{axis}\b",
+            num + rf"\s*METROS\s+{axis}\b(?!\s*[:=–—-]|\s+A\s+(?:SUR|OESTE)\b)",
         )
 
     n, e = coordinate("NORTE"), coordinate("ESTE")

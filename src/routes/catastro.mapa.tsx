@@ -20,6 +20,7 @@ import {
   Printer,
   ExternalLink,
 } from "lucide-react";
+import { BulletinLayer } from "@/features/catastro-public/BulletinLayer";
 import { CatastroWorkbench } from "@/features/catastro-workbench/CatastroWorkbench";
 import { PublicCatastroShell } from "@/features/catastro-public/PublicCatastroShell";
 import { CatastroProjectPage } from "@/features/catastro-project/CatastroProjectPage";
@@ -304,6 +305,7 @@ function NationalCatastroMap() {
     return () => window.removeEventListener("catastro:basemap", on);
   }, []);
   const [showEliminadas, setShowEliminadas] = useState<boolean>(!!search.elim);
+  const [showBulletin, setShowBulletin] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [showLabels, setShowLabels] = useState(true);
   const [panelOpen, setPanelOpen] = useState(true);
@@ -566,11 +568,16 @@ function NationalCatastroMap() {
         map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
         mapObjRef.current = map;
 
+        const hitsBulletin = (point: import("maplibre-gl").Point) =>
+          map!.getLayer("bom-fill") &&
+          map!.queryRenderedFeatures(point, { layers: ["bom-fill"] }).length > 0;
         map.on("click", "concesiones-fill", (e) => {
+          if (hitsBulletin(e.point)) return;
           const f = e.features?.[0];
           if (f?.properties) setSelected({ ...f.properties, __bbox: geomBbox(f.geometry) });
         });
         map.on("click", "eliminadas-fill", (e) => {
+          if (hitsBulletin(e.point)) return;
           if (map!.queryRenderedFeatures(e.point, { layers: ["concesiones-fill"] }).length) return;
           const f = e.features?.[0];
           if (f?.properties)
@@ -780,6 +787,17 @@ function NationalCatastroMap() {
                 <SlidersHorizontal className="w-4 h-4" />
               </button>
             </div>
+
+            {pais === "CL" && (
+              <BulletinLayer
+                map={mapReady ? mapObjRef.current : null}
+                active={showBulletin}
+                toggle={() => {
+                  setSelected(null);
+                  setShowBulletin((v) => !v);
+                }}
+              />
+            )}
 
             {/* Filtros */}
             {showFilters && pais === "CL" && (
@@ -1146,6 +1164,7 @@ function NationalCatastroMap() {
                 dashed
               />
               <LegendRow color={MAP_COLORS.eliminada} label="Caducada / eliminada" dashed />
+              {showBulletin && <LegendRow color="#fb923c" label="Boletín · en revisión" dashed />}
               {featureCount != null && !needsZoom && (
                 <div className="pt-1 border-t border-border/60 text-foreground">
                   {featureCount.toLocaleString("es-CL")} concesiones en vista
