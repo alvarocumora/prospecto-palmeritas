@@ -12,7 +12,7 @@ const outline = "bom-outline";
 const limit = 500;
 
 async function loadCandidates(filter: string) {
-  const query = await (supabase as SupabaseClient)
+  const query = (supabase as SupabaseClient)
     .from("bom_map_candidates")
     .select("cve,edition,published,datum,zone,east_m,north_m,width_m,height_m,area_ha")
     .order("published", { ascending: false })
@@ -226,8 +226,7 @@ export function BulletinLayer({ map, active, toggle, onPick, onLocate }: Props) 
                 </a>
               </div>
               <p className="text-muted-foreground">
-                {filter ? "CVE consultado" : `${data.length} recientes`} · En revisión · Cobertura
-                parcial
+                {filter ? "Por CVE" : data.length} · En revisión · Cobertura parcial
               </p>
             </>
           )}

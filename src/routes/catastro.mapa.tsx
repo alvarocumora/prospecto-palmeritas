@@ -727,7 +727,9 @@ function NationalCatastroMap() {
           onClick={() => setCompact((v) => !v)}
         >
           {compact ? <Search className="size-4" /> : <ChevronDown className="size-4 rotate-180" />}
-          <span className="max-[360px]:sr-only">{compact ? "Buscar y filtrar" : "Ocultar panel"}</span>
+          <span className="max-[360px]:sr-only">
+            {compact ? "Buscar y filtrar" : "Ocultar panel"}
+          </span>
         </button>
         <div
           id="catastro-search"
