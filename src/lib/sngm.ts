@@ -55,6 +55,7 @@ export type SngmQueryOptions = {
   outFields?: string;
   limit?: number;
   offset?: number;
+  orderByRol?: boolean;
   returnGeometry?: boolean;
 };
 
@@ -70,6 +71,7 @@ export async function sngmQueryGeoJSON(
     f: "geojson",
     resultRecordCount: String(Math.min(opts.limit ?? 1000, 2000)),
   });
+  if (opts.orderByRol) params.set("orderByFields", "NUMERO_ROL ASC,DV_ROL ASC");
   if (opts.offset) params.set("resultOffset", String(opts.offset));
   if (opts.returnGeometry === false) params.set("returnGeometry", "false");
   if (opts.bbox) {

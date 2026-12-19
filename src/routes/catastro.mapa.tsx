@@ -3,7 +3,7 @@ import { bulletinId, statusClass, completeFeatures } from "@/lib/cadastre/search
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useInfiniteQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import {
   Wrench,
@@ -366,6 +366,7 @@ function NationalCatastroMap() {
   syncUrlRef.current = syncUrl;
 
   const search$ = useServerFn(searchConcessions);
+  const [liveOnly, setLiveOnly] = useState(false);
   const criteria = {
     q: term,
     limit: 20,
@@ -377,14 +378,22 @@ function NationalCatastroMap() {
         ? undefined
         : (SITUACION_SQL[situacion] as "CONSTITUIDA" | "EN TRAMITE" | "ELIMINADA"),
   };
-  const searchResult = useQuery({
-    queryKey: ["cl-concessions", criteria],
+  type Page = { offset: number; source?: "cadastre_national" | "sernageomin" };
+  const searchResult = useInfiniteQuery({
+    queryKey: ["cl-concessions", criteria, liveOnly],
     enabled: pais === "CL" && !!term,
-    queryFn: () => search$({ data: criteria }),
+    initialPageParam: { offset: 0, source: liveOnly ? "sernageomin" : undefined } as Page,
+    queryFn: ({ pageParam }) => search$({ data: { ...criteria, ...pageParam } }),
+    getNextPageParam: (last): Page | undefined =>
+      last.nextOffset == null ? undefined : { offset: last.nextOffset, source: last.source },
+    refetchOnWindowFocus: false,
     retry: 1,
     staleTime: 60000,
   });
-  const hasResults = (searchResult.data?.results.length ?? 0) > 0;
+  const rows = searchResult.data?.pages.flatMap((page) => page.results) ?? [];
+  const uniqueRows = [...new Map(rows.map((r) => [r.code, r] as const)).values()];
+  const hasResults = uniqueRows.length > 0;
+  const firstFailed = searchResult.isError && !searchResult.isFetchNextPageError;
   const global$ = useServerFn(searchGlobalCadastre);
   const globalMutation = useMutation({
     mutationFn: (term: string) => global$({ data: { country: pais, q: term } }),
@@ -822,6 +831,7 @@ function NationalCatastroMap() {
                   onClick={() => {
                     if (k !== pais) {
                       setQ("");
+                      setLiveOnly(false);
                       setShowBulletin(false);
                       submit("");
                       setCve("");
@@ -885,6 +895,7 @@ function NationalCatastroMap() {
                   required
                   onChange={(e) => {
                     setQ(e.target.value);
+                    setLiveOnly(false);
                     if (cve) {
                       setShowBulletin(false);
                       setCve("");
@@ -905,6 +916,7 @@ function NationalCatastroMap() {
                     type="button"
                     onClick={() => {
                       setQ("");
+                      setLiveOnly(false);
                       setShowBulletin(false);
                       submit("");
                       setCve("");
@@ -1098,7 +1110,7 @@ function NationalCatastroMap() {
               >
                 <span className="flex items-center gap-1.5">
                   <Layers className="w-3 h-3" /> Resultados
-                  {hasResults && ` · ${searchResult.data!.results.length}`}
+                  {hasResults && ` · ${uniqueRows.length}`}
                 </span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform ${panelOpen ? "" : "-rotate-90"}`}
@@ -1106,34 +1118,40 @@ function NationalCatastroMap() {
               </button>
               {panelOpen && (
                 <div className="overflow-y-auto p-2 max-h-[38vh] sm:max-h-[50vh]">
+                  <label className="flex items-center gap-2 px-2 py-2 text-xs cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={liveOnly}
+                      onChange={(e) => setLiveOnly(e.target.checked)}
+                    />
+                    Consultar directamente en SERNAGEOMIN
+                  </label>
                   {searchResult.isPending && (
                     <div className="text-xs font-mono text-muted-foreground p-2">Buscando…</div>
                   )}
-                  {searchResult.isError ? (
+                  {firstFailed ? (
                     <p role="alert" className="p-2 text-xs">
                       No se pudo verificar la búsqueda.{" "}
                       <button onClick={() => void searchResult.refetch()} className="underline">
                         Reintentar
                       </button>
                     </p>
-                  ) : searchResult.data && !hasResults ? (
+                  ) : searchResult.data && !hasResults && !searchResult.hasNextPage ? (
                     <p role="status" className="p-2 text-xs">
                       Sin coincidencias con estos filtros. Esto no indica terreno libre.
                     </p>
                   ) : null}
-                  {searchResult.data && !searchResult.isError && (
+                  {searchResult.data && !firstFailed && (
                     <p className="text-xs text-muted-foreground px-2">
-                      {searchResult.data.source === "sernageomin"
+                      {searchResult.data.pages[0].source === "sernageomin"
                         ? "SERNAGEOMIN"
                         : "Catastro Geocapitals"}
-                      {searchResult.data.results.length === 20
-                        ? " · Primeras 20. Afina los filtros."
-                        : ""}
+                      {searchResult.hasNextPage ? " · Hay más coincidencias" : ""}
                     </p>
                   )}
                   <ul className="divide-y">
-                    {!searchResult.isError &&
-                      searchResult.data?.results.map((r) => (
+                    {!firstFailed &&
+                      uniqueRows.map((r) => (
                         <li key={r.code} className="p-2 text-xs space-y-1.5">
                           <div className="flex justify-between gap-2 items-start">
                             <strong className="break-words min-w-0">{r.name || r.code}</strong>
@@ -1175,6 +1193,28 @@ function NationalCatastroMap() {
                         </li>
                       ))}
                   </ul>
+                  {searchResult.hasNextPage && !firstFailed && (
+                    <div className="p-2 text-xs">
+                      {searchResult.isFetchNextPageError && (
+                        <p role="alert">
+                          No se pudo cargar el siguiente grupo. Conservamos los resultados
+                          anteriores.
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        className="w-full min-h-11 border rounded-lg font-medium hover:bg-muted disabled:opacity-60"
+                        disabled={searchResult.isFetching}
+                        onClick={() => void searchResult.fetchNextPage()}
+                      >
+                        {searchResult.isFetchingNextPage
+                          ? "Cargando…"
+                          : searchResult.isFetchNextPageError
+                            ? "Reintentar carga"
+                            : "Mostrar más resultados"}
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

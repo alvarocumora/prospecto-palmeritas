@@ -172,6 +172,8 @@ export const searchConcessions = createServerFn({ method: "POST" })
     z
       .object({
         q: z.string().trim().min(1).max(120),
+        offset: z.number().int().min(0).max(1000000).optional(),
+        source: z.enum(["cadastre_national", "sernageomin"]).optional(),
         limit: z.number().int().min(1).max(50).optional(),
         region: z.string().trim().max(80).optional(),
         commune: z.string().trim().max(80).optional(),
@@ -189,56 +191,79 @@ export const searchConcessions = createServerFn({ method: "POST" })
       (data.commune && !cleanTerm(data.commune))
     )
       throw new Error("Consulta inválida");
-    let query = supabaseAdmin
-      .from("cadastre_national")
-      .select(
-        "external_id, rol, name, tipo, status, holder_name, holder_rut, area_ha, region, commune",
-      )
-      .is("archived_at", null)
-      .or(
-        [
-          `holder_name.ilike.%${term}%`,
-          `name.ilike.%${term}%`,
-          `rol.ilike.%${term}%`,
-          `external_id.ilike.%${term}%`,
-          `holder_rut.ilike.%${term}%`,
-          `commune.ilike.%${term}%`,
-        ].join(","),
-      )
-      .limit(limit);
-    if (data.region) query = query.ilike("region", `%${cleanTerm(data.region)}%`);
-    if (data.commune) query = query.ilike("commune", `%${cleanTerm(data.commune)}%`);
-    if (data.situation) query = query.ilike("status", data.situation);
-    if (data.type) query = query.ilike("tipo", `%${data.type}%`);
+    const offset = data.offset ?? 0;
+    if (data.source !== "sernageomin") {
+      let query = supabaseAdmin
+        .from("cadastre_national")
+        .select(
+          "external_id, rol, name, tipo, status, holder_name, holder_rut, area_ha, region, commune",
+        )
+        .is("archived_at", null)
+        .or(
+          [
+            `holder_name.ilike.%${term}%`,
+            `name.ilike.%${term}%`,
+            `rol.ilike.%${term}%`,
+            `external_id.ilike.%${term}%`,
+            `holder_rut.ilike.%${term}%`,
+            `commune.ilike.%${term}%`,
+          ].join(","),
+        )
+        .order("name")
+        .order("id")
+        .range(offset, offset + limit);
+      if (data.region) query = query.ilike("region", `%${cleanTerm(data.region)}%`);
+      if (data.commune) query = query.ilike("commune", `%${cleanTerm(data.commune)}%`);
+      if (data.situation) query = query.ilike("status", data.situation);
+      if (data.type) query = query.ilike("tipo", `%${data.type}%`);
 
-    const { data: rows, error } = await query;
-    if (error) throw new Error(error.message);
-    if ((rows ?? []).length > 0) {
-      const results = rows!.map((r) => ({
-        code: r.rol ?? r.external_id,
-        concession_type: r.tipo ?? "",
-        name: r.name,
-        holder: r.holder_name,
-        rut: r.holder_rut,
-        area_ha: r.area_ha == null ? null : Number(r.area_ha),
-        status: r.status,
-        region: r.region,
-        commune: r.commune,
-      }));
-      return { results, total: results.length, source: "cadastre_national" as const };
+      const { data: rows, error } = await query;
+      if (error) throw new Error(error.message);
+      if (rows?.length || data.source === "cadastre_national" || offset > 0) {
+        const results = (rows ?? []).slice(0, limit).map((r) => ({
+          code: r.rol ?? r.external_id,
+          concession_type: r.tipo ?? "",
+          name: r.name,
+          holder: r.holder_name,
+          rut: r.holder_rut,
+          area_ha: r.area_ha == null ? null : Number(r.area_ha),
+          status: r.status,
+          region: r.region,
+          commune: r.commune,
+        }));
+        return {
+          results,
+          nextOffset: (rows?.length ?? 0) > limit ? offset + limit : null,
+          total: results.length,
+          source: "cadastre_national" as const,
+        };
+      }
     }
-
-    const live = await searchConcessionsLive(term, limit, data);
-    return { results: live, total: live.length, source: "sernageomin" as const };
+    const live = await searchConcessionsLive(term, limit + 1, data, offset);
+    const results = live.matches;
+    return {
+      results,
+      total: results.length,
+      nextOffset: live.more ? offset + limit : null,
+      source: "sernageomin" as const,
+    };
   });
 
 /** Búsqueda en vivo contra SERNAGEOMIN v2 (nombre, titular o rol). */
 async function searchConcessionsLive(
   rawTerm: string,
   limit: number,
-  filters: { region?: string; commune?: string; type?: string; situation?: string },
-): Promise<
-  Array<{
+  filters: {
+    region?: string;
+    commune?: string;
+    type?: string;
+    situation?: string;
+    source?: string;
+  },
+  offset: number,
+): Promise<{
+  more: boolean;
+  matches: Array<{
     code: string;
     concession_type: string;
     name: string | null;
@@ -248,8 +273,8 @@ async function searchConcessionsLive(
     status: string | null;
     region: string | null;
     commune: string | null;
-  }>
-> {
+  }>;
+}> {
   const { SNGM_CONCESIONES_URL, sngmQueryGeoJSON, sngmSanitizeTerm } = await import("@/lib/sngm");
   const safe = sngmSanitizeTerm(rawTerm);
   if (!safe) throw new Error("Consulta no compatible con SERNAGEOMIN");
@@ -278,10 +303,12 @@ async function searchConcessionsLive(
   const fc = await sngmQueryGeoJSON(SNGM_CONCESIONES_URL, {
     where: conditions.join(" AND "),
     limit,
+    offset,
+    orderByRol: true,
     returnGeometry: false,
   });
   if (!Array.isArray(fc?.features)) throw new Error("Consulta incompleta");
-  const rows = fc.features.map((f) => {
+  const rows = fc.features.slice(0, limit - 1).map((f) => {
     const p = (f.properties ?? {}) as Record<string, unknown>;
     const rolNum = p.NUMERO_ROL;
     const rolDv = p.DV_ROL;
@@ -310,8 +337,8 @@ async function searchConcessionsLive(
         ),
       )
     : rows;
-  await writeThroughCadastre(matches);
-  return matches;
+  if (offset === 0 && filters.source !== "sernageomin") await writeThroughCadastre(matches);
+  return { matches, more: fc.features.length >= limit };
 }
 
 // ============================================================
