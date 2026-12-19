@@ -42,8 +42,7 @@ export function boletinAvisosQuerySchema(now = new Date()) {
         return;
       }
       const days = Math.round(
-        (Date.parse(`${value.hasta}T00:00:00.000Z`) -
-          Date.parse(`${value.desde}T00:00:00.000Z`)) /
+        (Date.parse(`${value.hasta}T00:00:00.000Z`) - Date.parse(`${value.desde}T00:00:00.000Z`)) /
           DAY_MS,
       );
       if (days >= MAX_DAYS) {
@@ -93,10 +92,7 @@ export interface BulletinCandidateRow {
   area_ha: number;
 }
 
-export function mapBoletinAviso(
-  row: BulletinAvisoRow,
-  candidate?: BulletinCandidateRow,
-) {
+export function mapBoletinAviso(row: BulletinAvisoRow, candidate?: BulletinCandidateRow) {
   return {
     cve: row.publication_number,
     fecha: row.publication_date,

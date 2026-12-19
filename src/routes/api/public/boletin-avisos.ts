@@ -35,10 +35,7 @@ export const Route = createFileRoute("/api/public/boletin-avisos")({
           Object.fromEntries(new URL(request.url).searchParams),
         );
         if (!parsed.success) {
-          return json(
-            { error: parsed.error.issues[0]?.message ?? "Parámetros inválidos." },
-            400,
-          );
+          return json({ error: parsed.error.issues[0]?.message ?? "Parámetros inválidos." }, 400);
         }
 
         const { desde, hasta, region, tipo, limite } = parsed.data;
@@ -65,11 +62,7 @@ export const Route = createFileRoute("/api/public/boletin-avisos")({
             const { data, error } = await query;
             if (error) throw error;
             if (data.length === 0) break;
-            rows.push(
-              ...(region
-                ? data.filter((row) => regionMatches(row.region, region))
-                : data),
-            );
+            rows.push(...(region ? data.filter((row) => regionMatches(row.region, region)) : data));
             offset += data.length;
           }
 
