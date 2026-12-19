@@ -11,7 +11,7 @@ const ring = z
   .refine((r) => r[0][0] === r.at(-1)?.[0] && r[0][1] === r.at(-1)?.[1]);
 const rings = z.array(ring).min(1);
 const code = z.union([z.string().trim().min(1), z.number()]);
-const response = z.object({
+export const response = z.object({
   type: z.literal("FeatureCollection"),
   exceededTransferLimit: z.literal(false).optional(),
   properties: z.object({ exceededTransferLimit: z.literal(false).optional() }).nullish(),
@@ -90,10 +90,20 @@ export async function fetchCoverage(p: Candidate, signal: AbortSignal) {
   const path = candidateFeature(p).geometry.coordinates[0];
   const xs = path.map(([x]) => x);
   const ys = path.map(([, y]) => y);
+  return measureCoverage(
+    p,
+    await requestNeighbors(
+      [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
+      signal,
+    ),
+  );
+}
+
+export async function requestNeighbors(bounds: number[], signal: AbortSignal) {
   const query = new URLSearchParams({
     where: "SITUACION_CONCESION IN ('CONSTITUIDA','EN TRAMITE')",
     geometryType: "esriGeometryEnvelope",
-    geometry: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].join(","),
+    geometry: bounds.join(","),
     spatialRel: "esriSpatialRelIntersects",
     outFields: "NUMERO_ROL,DV_ROL,NOMBRE,SITUACION_CONCESION",
     inSR: "4326",
@@ -104,5 +114,5 @@ export async function fetchCoverage(p: Candidate, signal: AbortSignal) {
   });
   const res = await fetch(`${SNGM_CONCESIONES_URL}/query?${query}`, { signal });
   if (!res.ok) throw new Error("Consulta incompleta");
-  return measureCoverage(p, await res.json());
+  return res.json() as Promise<unknown>;
 }

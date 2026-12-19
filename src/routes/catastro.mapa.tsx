@@ -1,14 +1,15 @@
+import { MapConcession } from "@/features/catastro-public/MapConcession";
+import { bulletinId, statusClass, completeFeatures } from "@/lib/cadastre/searchFlow";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import {
   Wrench,
   Route as RouteIcon,
   Search,
   Layers,
-  Building2,
   SlidersHorizontal,
   Satellite,
   Map as MapIcon,
@@ -297,10 +298,20 @@ function NationalCatastroMap() {
   });
   const fetchSeq = useRef(0);
 
+  const [region, setRegion] = useState("");
+  const [commune, setCommune] = useState("");
+  const [term, submit] = useState("");
+  const [cve, setCve] = useState("");
+  const [revision, bump] = useState(0);
+  const [card, openCard] = useState<{ code: string; mode: "locate" | "detail" | "analyze" } | null>(
+    null,
+  );
+  const trigger = useRef<HTMLButtonElement | null>(null);
   const [q, setQ] = useState("");
   const [needsZoom, setNeedsZoom] = useState(false);
   const [layerLoading, setLayerLoading] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
+  const [loadedFilters, markLoaded] = useState("");
   const [featureCount, setFeatureCount] = useState<number | null>(null);
   const [mapReady, setMapReady] = useState(false);
 
@@ -355,10 +366,25 @@ function NationalCatastroMap() {
   syncUrlRef.current = syncUrl;
 
   const search$ = useServerFn(searchConcessions);
-  const mutation = useMutation({
-    mutationFn: (term: string) => search$({ data: { q: term, limit: 20 } }),
+  const criteria = {
+    q: term,
+    limit: 20,
+    region: region.trim() || undefined,
+    commune: commune.trim() || undefined,
+    type: tipo === "all" ? undefined : tipo,
+    situation:
+      situacion === "all"
+        ? undefined
+        : (SITUACION_SQL[situacion] as "CONSTITUIDA" | "EN TRAMITE" | "ELIMINADA"),
+  };
+  const searchResult = useQuery({
+    queryKey: ["cl-concessions", criteria],
+    enabled: pais === "CL" && !!term,
+    queryFn: () => search$({ data: criteria }),
+    retry: 1,
+    staleTime: 60000,
   });
-  const hasResults = (mutation.data?.results.length ?? 0) > 0;
+  const hasResults = (searchResult.data?.results.length ?? 0) > 0;
   const global$ = useServerFn(searchGlobalCadastre);
   const globalMutation = useMutation({
     mutationFn: (term: string) => global$({ data: { country: pais, q: term } }),
@@ -388,7 +414,7 @@ function NationalCatastroMap() {
       error?: { message?: string };
     };
     if (json.error) throw new Error(json.error.message ?? "error ArcGIS");
-    return json.features ?? [];
+    return completeFeatures(json);
   };
 
   const refreshFeatures = async () => {
@@ -403,6 +429,7 @@ function NationalCatastroMap() {
         features: features as never,
       });
     const seq = ++fetchSeq.current;
+    setMapError(null);
     if (tooFar || st.pais !== "CL") {
       setLayerLoading(false);
       featuresRef.current = { vigentes: [], eliminadas: [] };
@@ -415,20 +442,24 @@ function NationalCatastroMap() {
     try {
       const [vigentes, eliminadas] = await Promise.all([
         queryExtent(SNGM_CONCESIONES_URL, buildWhere(st.tipo, st.situacion)),
-        st.showEliminadas
-          ? queryExtent(SNGM_ELIMINADAS_POLY_URL, "SITUACION_CONCESION = 'ELIMINADA'")
+        st.showEliminadas && st.situacion === "all"
+          ? queryExtent(SNGM_ELIMINADAS_POLY_URL, buildWhere(st.tipo, "eliminada"))
           : Promise.resolve([]),
       ]);
       if (seq !== fetchSeq.current) return;
       featuresRef.current = { vigentes, eliminadas };
       setData("concesiones", vigentes);
       setData("eliminadas", eliminadas);
-      setFeatureCount(vigentes.length);
+      markLoaded(JSON.stringify([st.tipo, st.situacion, st.showEliminadas]));
+      setFeatureCount(vigentes.length + eliminadas.length);
       setMapError(null);
-    } catch (e) {
+    } catch {
       if (seq !== fetchSeq.current) return;
-      const msg = e instanceof Error ? e.message : "error de red";
-      setMapError(`SERNAGEOMIN no respondió: ${msg}. Reintenta al mover el mapa.`);
+      featuresRef.current = { vigentes: [], eliminadas: [] };
+      setData("concesiones", []);
+      setData("eliminadas", []);
+      setFeatureCount(null);
+      setMapError(`Vista incompleta. Acércate o reintenta antes de exportar.`);
     } finally {
       if (seq === fetchSeq.current) setLayerLoading(false);
     }
@@ -583,13 +614,21 @@ function NationalCatastroMap() {
         map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
         mapObjRef.current = map;
 
+        const selectedBounds = (props: SelectedProps) => {
+          const rol = rolOf(props);
+          if (!rol) return null;
+          const full = [...featuresRef.current.vigentes, ...featuresRef.current.eliminadas].find(
+            (x) => rolOf(x.properties) === rol,
+          );
+          return full?.geometry ? geomBbox(full.geometry as GeoJSON.Geometry) : null;
+        };
         const hitsBulletin = (point: import("maplibre-gl").Point) =>
           map!.getLayer("bom-fill") &&
           map!.queryRenderedFeatures(point, { layers: ["bom-fill"] }).length > 0;
         map.on("click", "concesiones-fill", (e) => {
           if (hitsBulletin(e.point)) return;
           const f = e.features?.[0];
-          if (f?.properties) setSelected({ ...f.properties, __bbox: geomBbox(f.geometry) });
+          if (f?.properties) setSelected({ ...f.properties, __bbox: selectedBounds(f.properties) });
         });
         map.on("click", "eliminadas-fill", (e) => {
           if (hitsBulletin(e.point)) return;
@@ -599,13 +638,18 @@ function NationalCatastroMap() {
             setSelected({
               ...f.properties,
               SITUACION_CONCESION: "ELIMINADA",
-              __bbox: geomBbox(f.geometry),
+              __bbox: selectedBounds(f.properties),
             });
         });
         for (const id of ["concesiones-fill", "eliminadas-fill"]) {
           map.on("mouseenter", id, () => (map!.getCanvas().style.cursor = "pointer"));
           map.on("mouseleave", id, () => (map!.getCanvas().style.cursor = ""));
         }
+        map.on("movestart", () => {
+          ++fetchSeq.current;
+          setLayerLoading(true);
+          setFeatureCount(null);
+        });
         map.on("moveend", () => {
           syncUrlRef.current();
           void refreshRef.current();
@@ -620,7 +664,7 @@ function NationalCatastroMap() {
         });
       } catch (e) {
         console.error("[catastro.mapa] init failed", e);
-        setMapError(e instanceof Error ? e.message : "No se pudo inicializar el mapa.");
+        setMapError("Mapa no disponible. Usa la lista de resultados o habilita WebGL y recarga.");
       }
     })();
     return () => {
@@ -666,7 +710,6 @@ function NationalCatastroMap() {
     if (!firstPais.current)
       map.flyTo({ center: [cfg.center[1], cfg.center[0]], zoom: cfg.zoom, duration: 1200 });
     firstPais.current = false;
-    mutation.reset();
     globalMutation.reset();
     setSelected(null);
     void refreshRef.current();
@@ -699,7 +742,16 @@ function NationalCatastroMap() {
     );
   };
 
+  const canExport =
+    loadedFilters === JSON.stringify([tipo, situacion, showEliminadas]) &&
+    mapReady &&
+    !layerLoading &&
+    !needsZoom &&
+    !mapError &&
+    !!featureCount &&
+    pais === "CL";
   const exportData = (fmt: "geojson" | "csv") => {
+    if (!canExport || mapObjRef.current?.isMoving()) return;
     const feats = [
       ...featuresRef.current.vigentes,
       ...(showEliminadas ? featuresRef.current.eliminadas : []),
@@ -717,7 +769,7 @@ function NationalCatastroMap() {
     URL.revokeObjectURL(url);
   };
 
-  const filtersActive = tipo !== "all" || situacion !== "all";
+  const filtersActive = region || commune || tipo !== "all" || situacion !== "all";
 
   return (
     <PublicCatastroShell>
@@ -733,10 +785,13 @@ function NationalCatastroMap() {
           aria-expanded={!compact}
           aria-controls="catastro-search"
           className="absolute left-2 top-2 z-[501] flex h-10 items-center gap-2 rounded-lg border bg-background/95 px-3 text-xs font-medium shadow print:hidden"
-          onClick={() => setCompact((v) => !v)}
+          onClick={() => {
+            openCard(null);
+            setCompact((v) => !v);
+          }}
         >
           {compact ? <Search className="size-4" /> : <ChevronDown className="size-4 rotate-180" />}
-          <span className="max-[360px]:sr-only">
+          <span className="max-[420px]:sr-only">
             {compact ? "Buscar y filtrar" : "Ocultar panel"}
           </span>
         </button>
@@ -748,13 +803,32 @@ function NationalCatastroMap() {
             <div className="px-2.5 pt-2.5">
               <CatastroModeTabs active="explorar" />
             </div>
+            {mapError && (
+              <div role="alert" className="p-3 text-xs bg-amber-100 text-amber-950">
+                {mapError}{" "}
+                {mapReady && (
+                  <button className="underline" onClick={() => void refreshRef.current()}>
+                    Reintentar
+                  </button>
+                )}
+              </div>
+            )}
             {/* Jurisdicción */}
             <div className="px-2.5 pt-2.5 flex flex-wrap gap-1">
               {(Object.keys(PAISES) as Pais[]).map((k) => (
                 <button
                   key={k}
                   type="button"
-                  onClick={() => setPais(k)}
+                  onClick={() => {
+                    if (k !== pais) {
+                      setQ("");
+                      setShowBulletin(false);
+                      submit("");
+                      setCve("");
+                      globalMutation.reset();
+                      setPais(k);
+                    }
+                  }}
                   title={PAISES[k].inst}
                   className={`px-2 py-1 rounded text-[10px] font-mono border transition-colors ${
                     pais === k
@@ -766,6 +840,11 @@ function NationalCatastroMap() {
                 </button>
               ))}
             </div>
+            {pais === "CL" && (
+              <p className="px-3 pt-2 text-[11px] text-muted-foreground">
+                Nombre, rol, titular, RUT, comuna o CVE 2867032
+              </p>
+            )}
             {/* Búsqueda */}
             <div className="p-2.5 flex items-center gap-2">
               <form
@@ -773,20 +852,50 @@ function NationalCatastroMap() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (q.trim().length >= 2) {
-                    if (pais === "CL") mutation.mutate(q.trim());
-                    else globalMutation.mutate(q.trim());
+                    if (pais === "CL") {
+                      const id = bulletinId(q);
+                      if (id) {
+                        submit("");
+                        setCve(id);
+                        bump((n) => n + 1);
+                        setShowBulletin(true);
+                        setShowFilters(false);
+                      } else {
+                        setShowBulletin(false);
+                        setCve("");
+                        if (term === q.trim()) void searchResult.refetch();
+                        else submit(q.trim());
+                      }
+                    } else globalMutation.mutate(q.trim());
                     setPanelOpen(true);
                   }
                 }}
               >
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <button
+                  aria-label="Buscar"
+                  className="absolute left-0 inset-y-0 px-3"
+                  type="submit"
+                >
+                  <Search className="size-4" />
+                </button>
                 <input
                   value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  aria-label="Buscar concesiones por titular, RUT o código"
+                  maxLength={120}
+                  minLength={2}
+                  required
+                  onChange={(e) => {
+                    setQ(e.target.value);
+                    if (cve) {
+                      setShowBulletin(false);
+                      setCve("");
+                    }
+                    submit("");
+                    globalMutation.reset();
+                  }}
+                  aria-label="Buscar por nombre, rol, titular, RUT, comuna o CVE"
                   placeholder={
                     pais === "CL"
-                      ? "Titular, RUT, código…"
+                      ? "Nombre, rol, comuna, CVE…"
                       : `Titular o código · ${PAISES[pais].inst}`
                   }
                   className="w-full pl-10 pr-8 py-2 rounded border border-border bg-background font-mono text-xs focus:outline-none focus:border-primary"
@@ -796,7 +905,9 @@ function NationalCatastroMap() {
                     type="button"
                     onClick={() => {
                       setQ("");
-                      mutation.reset();
+                      setShowBulletin(false);
+                      submit("");
+                      setCve("");
                       globalMutation.reset();
                     }}
                     aria-label="Limpiar búsqueda de concesiones"
@@ -822,6 +933,8 @@ function NationalCatastroMap() {
 
             {pais === "CL" && (
               <BulletinLayer
+                key={cve + ":" + revision}
+                initialCve={cve}
                 map={mapReady ? mapObjRef.current : null}
                 active={showBulletin}
                 onPick={revealBulletin}
@@ -839,6 +952,26 @@ function NationalCatastroMap() {
             {/* Filtros */}
             {showFilters && pais === "CL" && (
               <div className="px-2.5 pb-2.5 space-y-2 border-t border-border pt-2.5">
+                <p className="text-xs">Filtrar resultados de búsqueda</p>
+                <div className="flex gap-2">
+                  <input
+                    className="w-1/2 border rounded p-2 text-xs"
+                    maxLength={80}
+                    placeholder="Región"
+                    aria-label="Región"
+                    value={region}
+                    onChange={(e) => setRegion(e.target.value)}
+                  />
+                  <input
+                    className="w-1/2 border rounded p-2 text-xs"
+                    maxLength={80}
+                    placeholder="Comuna"
+                    aria-label="Comuna"
+                    value={commune}
+                    onChange={(e) => setCommune(e.target.value)}
+                  />
+                </div>
+                <p className="text-xs">Mapa y resultados</p>
                 <FilterRow label="Tipo">
                   {(
                     [
@@ -882,9 +1015,10 @@ function NationalCatastroMap() {
                     <Ghost className="w-3 h-3" /> {showEliminadas ? "Ocultar" : "Mostrar"}
                   </button>
                 </div>
-                <div className="flex items-center gap-1.5 pt-1">
+                <div className="flex items-center gap-1.5 pt-1 [&_button:disabled]:opacity-40">
                   <button
                     type="button"
+                    disabled={!canExport}
                     onClick={() => exportData("geojson")}
                     className="flex-1 inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded text-[10px] font-mono border border-border text-muted-foreground hover:text-foreground hover:border-primary/50"
                   >
@@ -892,6 +1026,7 @@ function NationalCatastroMap() {
                   </button>
                   <button
                     type="button"
+                    disabled={!canExport}
                     onClick={() => exportData("csv")}
                     className="flex-1 inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded text-[10px] font-mono border border-border text-muted-foreground hover:text-foreground hover:border-primary/50"
                   >
@@ -899,6 +1034,7 @@ function NationalCatastroMap() {
                   </button>
                   <button
                     type="button"
+                    disabled={!canExport}
                     onClick={() => window.print()}
                     title="Imprimir / PDF"
                     className="px-2 py-1.5 rounded text-[10px] font-mono border border-border text-muted-foreground hover:text-foreground hover:border-primary/50"
@@ -953,7 +1089,7 @@ function NationalCatastroMap() {
           )}
 
           {/* Resultados */}
-          {pais === "CL" && (mutation.isPending || mutation.data) && (
+          {pais === "CL" && term && (
             <div className="rounded-lg border border-border bg-background/95 backdrop-blur shadow-lg overflow-hidden flex flex-col min-h-0">
               <button
                 type="button"
@@ -962,7 +1098,7 @@ function NationalCatastroMap() {
               >
                 <span className="flex items-center gap-1.5">
                   <Layers className="w-3 h-3" /> Resultados
-                  {hasResults && ` · ${mutation.data!.results.length}`}
+                  {hasResults && ` · ${searchResult.data!.results.length}`}
                 </span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform ${panelOpen ? "" : "-rotate-90"}`}
@@ -970,41 +1106,74 @@ function NationalCatastroMap() {
               </button>
               {panelOpen && (
                 <div className="overflow-y-auto p-2 max-h-[38vh] sm:max-h-[50vh]">
-                  {mutation.isPending && (
+                  {searchResult.isPending && (
                     <div className="text-xs font-mono text-muted-foreground p-2">Buscando…</div>
                   )}
-                  {mutation.data && !hasResults && (
-                    <div className="text-xs font-mono text-muted-foreground p-2 leading-relaxed">
-                      Sin coincidencias en cache. El mapa muestra los datos SERNAGEOMIN en vivo —
-                      acércate a tu zona de interés y filtra por tipo o situación.
-                    </div>
+                  {searchResult.isError ? (
+                    <p role="alert" className="p-2 text-xs">
+                      No se pudo verificar la búsqueda.{" "}
+                      <button onClick={() => void searchResult.refetch()} className="underline">
+                        Reintentar
+                      </button>
+                    </p>
+                  ) : searchResult.data && !hasResults ? (
+                    <p role="status" className="p-2 text-xs">
+                      Sin coincidencias con estos filtros. Esto no indica terreno libre.
+                    </p>
+                  ) : null}
+                  {searchResult.data && !searchResult.isError && (
+                    <p className="text-xs text-muted-foreground px-2">
+                      {searchResult.data.source === "sernageomin"
+                        ? "SERNAGEOMIN"
+                        : "Catastro Geocapitals"}
+                      {searchResult.data.results.length === 20
+                        ? " · Primeras 20. Afina los filtros."
+                        : ""}
+                    </p>
                   )}
-                  <ul className="space-y-1">
-                    {mutation.data?.results.map((r) => (
-                      <li key={r.code}>
-                        <Link
-                          to="/catastro/c/$code"
-                          params={{ code: r.code }}
-                          className="block p-2.5 rounded border border-border hover:border-primary hover:bg-accent/50 transition-colors"
-                        >
-                          <div className="flex items-start gap-2">
-                            <Building2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
-                            <div className="min-w-0 flex-1">
-                              <div className="text-xs font-mono font-semibold truncate">
-                                {r.name ?? r.code}
-                              </div>
-                              <div className="text-[10px] font-mono text-muted-foreground truncate">
-                                {r.holder ?? "—"}
-                              </div>
-                              <div className="text-[10px] font-mono text-muted-foreground">
-                                {r.commune ?? r.region ?? ""} ·{" "}
-                                {r.area_ha ? `${r.area_ha.toLocaleString("es-CL")} ha` : "—"}
-                              </div>
-                            </div>
+                  <ul className="divide-y">
+                    {!searchResult.isError &&
+                      searchResult.data?.results.map((r) => (
+                        <li key={r.code} className="p-2 text-xs space-y-1.5">
+                          <div className="flex justify-between gap-2 items-start">
+                            <strong className="break-words min-w-0">{r.name || r.code}</strong>
+                            <span
+                              className={`shrink-0 text-[10px] rounded px-1.5 py-1 ${statusClass(r.status)}`}
+                            >
+                              {r.status || "Sin estado"}
+                            </span>
                           </div>
-                        </Link>
-                      </li>
-                    ))}
+                          <p>
+                            Rol {r.code} ·{" "}
+                            {r.area_ha == null ? "—" : r.area_ha.toLocaleString("es-CL") + " ha"}
+                          </p>
+                          <p className="text-muted-foreground">
+                            {r.holder || "—"} · {r.commune || r.region}
+                          </p>
+                          <div className="grid grid-cols-3 gap-1">
+                            {(["locate", "detail", "analyze"] as const).map((mode) => (
+                              <button
+                                key={mode}
+                                className="border rounded min-h-10 hover:bg-muted disabled:opacity-40"
+                                disabled={mode === "locate" && !mapReady}
+                                onClick={(e) => {
+                                  trigger.current = e.currentTarget;
+                                  setSelected(null);
+                                  setCompact(true);
+                                  setToolsOpen(false);
+                                  openCard({ code: r.code, mode });
+                                }}
+                              >
+                                {
+                                  { locate: "Ubicar", detail: "Ver ficha", analyze: "Analizar" }[
+                                    mode
+                                  ]
+                                }
+                              </button>
+                            ))}
+                          </div>
+                        </li>
+                      ))}
                   </ul>
                 </div>
               )}
@@ -1012,6 +1181,18 @@ function NationalCatastroMap() {
           )}
         </div>
 
+        {card && (
+          <MapConcession
+            key={card.code}
+            {...card}
+            map={mapReady ? mapObjRef.current : null}
+            close={() => {
+              openCard(null);
+              setCompact(false);
+              requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+            }}
+          />
+        )}
         {toolsOpen && (
           <div className="absolute top-2 right-14 bottom-24 sm:bottom-3 left-2 sm:left-auto sm:w-[380px] z-[600] print:hidden">
             <CatastroWorkbench
@@ -1025,7 +1206,10 @@ function NationalCatastroMap() {
         <div className="absolute top-2 right-2 z-[500] flex flex-row sm:flex-col gap-0.5 sm:gap-2 print:hidden">
           <button
             type="button"
-            onClick={() => setToolsOpen((v) => !v)}
+            onClick={() => {
+              openCard(null);
+              setToolsOpen((v) => !v);
+            }}
             title="Herramientas: pedimento, prelación, boletín"
             aria-label="Herramientas catastrales"
             className={`p-2 rounded-lg border border-border backdrop-blur shadow-lg self-end ${toolsOpen ? "bg-primary text-primary-foreground" : "bg-background/95 text-muted-foreground hover:text-foreground"}`}
@@ -1070,7 +1254,7 @@ function NationalCatastroMap() {
         </div>
 
         {/* Ficha rápida del polígono seleccionado */}
-        {selected && (
+        {selected && !card && (
           <div className="absolute bottom-3 right-3 z-[500] w-[280px] max-h-[65dvh] overflow-y-auto max-w-[calc(100%-1.5rem)] rounded-lg border border-border bg-background/95 backdrop-blur shadow-lg p-3 print:hidden">
             <div className="flex items-start justify-between gap-2 mb-2">
               <div className="min-w-0">
@@ -1132,13 +1316,16 @@ function NationalCatastroMap() {
               </button>
             )}
             {rolOf(selected) && (
-              <Link
-                to="/catastro/c/$code"
-                params={{ code: rolOf(selected) }}
+              <button
+                onClick={() => {
+                  openCard({ code: rolOf(selected), mode: "detail" });
+                  setSelected(null);
+                  setCompact(true);
+                }}
                 className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-mono text-primary hover:underline"
               >
-                Ver ficha completa <ExternalLink className="w-3 h-3" />
-              </Link>
+                Ver ficha y analizar
+              </button>
             )}
           </div>
         )}
@@ -1180,7 +1367,7 @@ function NationalCatastroMap() {
         )}
 
         {/* Error del servicio */}
-        {mapError && (
+        {mapError && compact && (
           <div className="absolute top-16 sm:top-3 left-1/2 -translate-x-1/2 z-[400] max-w-md px-3 py-2 rounded bg-background/95 border border-danger/50 text-[11px] font-mono text-danger backdrop-blur shadow text-center print:hidden">
             {mapError}
           </div>

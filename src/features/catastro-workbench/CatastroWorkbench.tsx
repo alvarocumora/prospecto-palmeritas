@@ -198,7 +198,12 @@ export function CatastroWorkbench({ map, onClose }: { map: MLMap | null; onClose
   const setD = (k: keyof EscritoDatos) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setDatos((p) => ({ ...p, [k]: e.target.value }));
   const propose = useServerFn(proposePedimentoOnAoi);
-  const { data: bulletins, loading: bLoading } = useMiningBulletins(500, bounds);
+  const {
+    data: bulletins,
+    loading: bLoading,
+    failed,
+    refresh,
+  } = useMiningBulletins(500, bounds, !!bounds && !!map);
 
   useEffect(() => {
     if (!map) return;
@@ -216,9 +221,12 @@ export function CatastroWorkbench({ map, onClose }: { map: MLMap | null; onClose
     if (map.isStyleLoaded()) init();
     else map.once("idle", init);
     map.on("moveend", upd);
-    map.on("styledata", () => ensureLayers(map));
+    const onStyle = () => ensureLayers(map);
+    map.on("styledata", onStyle);
     return () => {
       map.off("moveend", upd);
+      map.off("idle", init);
+      map.off("styledata", onStyle);
     };
   }, [map]);
 
@@ -648,6 +656,11 @@ export function CatastroWorkbench({ map, onClose }: { map: MLMap | null; onClose
             )}
           </div>
         )}
+        {tab === "prelacion" && !center && (
+          <p className="p-3 text-sm">
+            Se necesita una ubicación en el mapa para consultar la prelación.
+          </p>
+        )}
         {tab === "prelacion" && center && (
           <PriorityCheckPanel
             key={`${center.lat.toFixed(4)},${center.lng.toFixed(4)}`}
@@ -662,11 +675,28 @@ export function CatastroWorkbench({ map, onClose }: { map: MLMap | null; onClose
               Publicaciones del Boletín Oficial de Minería con ubicación dentro de la vista (puntos
               ámbar en el mapa). Publicar no fija prioridad: manda el ingreso judicial.
             </p>
-            {bLoading && <div className="text-xs text-muted-foreground">Cargando…</div>}
-            {!bLoading && inView.length === 0 && (
-              <div className="text-xs text-muted-foreground">
-                Sin publicaciones georreferenciadas en esta vista.
-              </div>
+            {!map || !bounds ? (
+              <p role="status" className="text-xs">
+                No se pudo delimitar la zona. Busca por CVE desde el panel de búsqueda.
+              </p>
+            ) : bLoading ? (
+              <p role="status" className="text-xs">
+                Cargando…
+              </p>
+            ) : failed ? (
+              <p role="alert" className="text-xs">
+                Consulta incompleta.{" "}
+                <button className="underline" onClick={() => void refresh()}>
+                  Reintentar
+                </button>
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                {inView.length
+                  ? `Mostrando ${Math.min(60, inView.length)} de ${inView.length} resultados visibles.`
+                  : "Sin publicaciones visibles para esta consulta."}{" "}
+                Cobertura parcial según acceso y georreferenciación. No acredita terreno libre.
+              </p>
             )}
             <ul className="space-y-1.5">
               {inView.slice(0, 60).map((b) => (

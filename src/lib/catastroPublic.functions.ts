@@ -1,3 +1,4 @@
+import { cleanTerm, rolParts } from "./cadastre/searchFlow";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -120,12 +121,13 @@ function pickNum(props: Record<string, unknown>, ...keys: string[]): number | nu
   return Number.isFinite(n) ? n : null;
 }
 
-async function fetchArcgisByCode(code: string): Promise<PublicConcession | null> {
+async function fetchArcgisByCode(code: string, persist = true): Promise<PublicConcession | null> {
   const safe = sngmSanitizeTerm(code);
   if (!safe) return null;
   // El "código" legacy corresponde en v2 al rol (numérico) o al nombre.
   const clauses = [`UPPER(NOMBRE) LIKE UPPER('%${safe}%')`];
-  if (/^\d+$/.test(safe)) clauses.unshift(`NUMERO_ROL = ${safe}`);
+  const rol = rolParts(code);
+  if (rol || /^\d+$/.test(safe)) clauses.splice(0, 1, `NUMERO_ROL = ${rol?.[1] ?? safe}`);
 
   const fc = await sngmQueryGeoJSON(SNGM_CONCESIONES_URL, {
     where: clauses.join(" OR "),
@@ -134,6 +136,7 @@ async function fetchArcgisByCode(code: string): Promise<PublicConcession | null>
   const f = fc?.features?.[0];
   if (!f) return null;
   const p = (f.properties ?? {}) as Record<string, unknown>;
+  if (rol && String(p.DV_ROL).toUpperCase() !== rol[2].toUpperCase()) return null;
   const tipo =
     String(p.TIPO_CONCESION ?? "").toUpperCase() === "EXPLOTACION" ? "explotacion" : "exploracion";
   const rutNum = pick(p, "TITULAR_RUT");
@@ -157,7 +160,7 @@ async function fetchArcgisByCode(code: string): Promise<PublicConcession | null>
     source: "sernageomin",
     last_synced_at: null,
   };
-  await writeThroughCadastre([{ ...live, raw: p }]);
+  if (persist) await writeThroughCadastre([{ ...live, raw: p }]);
   return live;
 }
 
@@ -171,13 +174,21 @@ export const searchConcessions = createServerFn({ method: "POST" })
         q: z.string().trim().min(1).max(120),
         limit: z.number().int().min(1).max(50).optional(),
         region: z.string().trim().max(80).optional(),
+        commune: z.string().trim().max(80).optional(),
+        situation: z.enum(["CONSTITUIDA", "EN TRAMITE", "ELIMINADA"]).optional(),
         type: z.enum(["explotacion", "exploracion", "mensura", "manifestacion"]).optional(),
       })
       .parse(input),
   )
   .handler(async ({ data }) => {
     const limit = data.limit ?? 25;
-    const term = data.q.replace(/[%,]/g, " ");
+    const term = cleanTerm(data.q.replace(/(?<=\d)\.(?=\d)/g, ""));
+    if (
+      !term ||
+      (data.region && !cleanTerm(data.region)) ||
+      (data.commune && !cleanTerm(data.commune))
+    )
+      throw new Error("Consulta inválida");
     let query = supabaseAdmin
       .from("cadastre_national")
       .select(
@@ -195,7 +206,9 @@ export const searchConcessions = createServerFn({ method: "POST" })
         ].join(","),
       )
       .limit(limit);
-    if (data.region) query = query.ilike("region", `%${data.region}%`);
+    if (data.region) query = query.ilike("region", `%${cleanTerm(data.region)}%`);
+    if (data.commune) query = query.ilike("commune", `%${cleanTerm(data.commune)}%`);
+    if (data.situation) query = query.ilike("status", data.situation);
     if (data.type) query = query.ilike("tipo", `%${data.type}%`);
 
     const { data: rows, error } = await query;
@@ -215,7 +228,7 @@ export const searchConcessions = createServerFn({ method: "POST" })
       return { results, total: results.length, source: "cadastre_national" as const };
     }
 
-    const live = await searchConcessionsLive(data.q, limit);
+    const live = await searchConcessionsLive(term, limit, data);
     return { results: live, total: live.length, source: "sernageomin" as const };
   });
 
@@ -223,6 +236,7 @@ export const searchConcessions = createServerFn({ method: "POST" })
 async function searchConcessionsLive(
   rawTerm: string,
   limit: number,
+  filters: { region?: string; commune?: string; type?: string; situation?: string },
 ): Promise<
   Array<{
     code: string;
@@ -238,18 +252,36 @@ async function searchConcessionsLive(
 > {
   const { SNGM_CONCESIONES_URL, sngmQueryGeoJSON, sngmSanitizeTerm } = await import("@/lib/sngm");
   const safe = sngmSanitizeTerm(rawTerm);
-  if (!safe) return [];
+  if (!safe) throw new Error("Consulta no compatible con SERNAGEOMIN");
   const clauses = [
     `UPPER(NOMBRE) LIKE UPPER('%${safe}%')`,
     `UPPER(TITULAR_NOMBRE) LIKE UPPER('%${safe}%')`,
   ];
-  if (/^\d+$/.test(safe)) clauses.push(`NUMERO_ROL = ${safe}`);
+  clauses.push(`UPPER(COMUNA) LIKE UPPER('%${safe}%')`);
+  const id = rolParts(safe);
+  if (id || /^\d{1,12}$/.test(safe)) {
+    const num = id?.[1] ?? safe;
+    clauses.push(`NUMERO_ROL = ${num}`, `TITULAR_RUT = ${num}`);
+  }
+  const conditions = [`(${clauses.join(" OR ")})`];
+  for (const [field, value] of [
+    ["REGION", filters.region],
+    ["COMUNA", filters.commune],
+  ]) {
+    if (!value) continue;
+    const text = sngmSanitizeTerm(cleanTerm(value));
+    if (!text) throw new Error("Filtro inválido");
+    conditions.push(`UPPER(${field}) LIKE UPPER('%${text}%')`);
+  }
+  if (filters.type) conditions.push(`TIPO_CONCESION = '${filters.type.toUpperCase()}'`);
+  if (filters.situation) conditions.push(`SITUACION_CONCESION = '${filters.situation}'`);
   const fc = await sngmQueryGeoJSON(SNGM_CONCESIONES_URL, {
-    where: clauses.join(" OR "),
+    where: conditions.join(" AND "),
     limit,
     returnGeometry: false,
   });
-  const rows = (fc?.features ?? []).map((f) => {
+  if (!Array.isArray(fc?.features)) throw new Error("Consulta incompleta");
+  const rows = fc.features.map((f) => {
     const p = (f.properties ?? {}) as Record<string, unknown>;
     const rolNum = p.NUMERO_ROL;
     const rolDv = p.DV_ROL;
@@ -271,8 +303,15 @@ async function searchConcessionsLive(
       commune: (p.COMUNA as string) ?? null,
     };
   });
-  await writeThroughCadastre(rows);
-  return rows;
+  const matches = id
+    ? rows.filter((r) =>
+        [r.code, r.rut].some(
+          (v) => v?.toUpperCase().replace(/^0+/, "") === safe.toUpperCase().replace(/^0+/, ""),
+        ),
+      )
+    : rows;
+  await writeThroughCadastre(matches);
+  return matches;
 }
 
 // ============================================================
@@ -280,7 +319,9 @@ async function searchConcessionsLive(
 // ============================================================
 export const getConcessionByCode = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) =>
-    z.object({ code: z.string().trim().min(1).max(60) }).parse(input),
+    z
+      .object({ code: z.string().trim().min(1).max(60), withGeometry: z.boolean().optional() })
+      .parse(input),
   )
   .handler(async ({ data }): Promise<PublicConcession | null> => {
     const { data: row, error } = await supabaseAdmin
@@ -294,6 +335,10 @@ export const getConcessionByCode = createServerFn({ method: "GET" })
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (row) {
+      if (data.withGeometry && !row.geometry_geojson && row.rol && rolParts(row.rol)) {
+        const live = await fetchArcgisByCode(row.rol, false).catch(() => null);
+        if (live?.geometry) return live;
+      }
       return {
         code: row.rol ?? row.external_id,
         concession_type: row.tipo ?? "",
