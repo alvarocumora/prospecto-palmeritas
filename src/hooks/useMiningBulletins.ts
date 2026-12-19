@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useRef, useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 export type MiningBulletin = {
@@ -43,35 +43,52 @@ export type WatchHolder = {
   created_at: string;
 };
 
-export function useMiningBulletins(limit = 100, bbox?: [number, number, number, number] | null) {
+export function useMiningBulletins(
+  limit = 100,
+  bbox?: [number, number, number, number] | null,
+  enabled = true,
+) {
   const bboxKey = bbox ? bbox.map((v) => v.toFixed(3)).join(",") : "";
   const [data, setData] = useState<MiningBulletin[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [failed, setFailed] = useState(false);
+  const seq = useRef(0);
   const refresh = useCallback(async () => {
-    setLoading(true);
-    let q = supabase.from("mining_bulletins").select("*");
-    if (bboxKey) {
-      const [w, so, e, n] = bboxKey.split(",").map(Number);
-      q = q
-        .gte("centroid_lng", w)
-        .lte("centroid_lng", e)
-        .gte("centroid_lat", so)
-        .lte("centroid_lat", n);
+    const id = ++seq.current;
+    setData([]);
+    setFailed(false);
+    setLoading(enabled);
+    if (!enabled) return;
+    try {
+      let q = supabase.from("mining_bulletins").select("*");
+      if (bboxKey) {
+        const [w, so, e, n] = bboxKey.split(",").map(Number);
+        q = q
+          .gte("centroid_lng", w)
+          .lte("centroid_lng", e)
+          .gte("centroid_lat", so)
+          .lte("centroid_lat", n);
+      }
+      const { data: rows, error } = await q
+        .order("publication_date", { ascending: false, nullsFirst: false })
+        .order("scraped_at", { ascending: false })
+        .limit(limit);
+      if (error || !rows) throw new Error("Consulta incompleta");
+      if (id === seq.current) setData(rows as MiningBulletin[]);
+    } catch {
+      if (id === seq.current) setFailed(true);
+    } finally {
+      if (id === seq.current) setLoading(false);
     }
-    const { data: rows } = await q
-      .order("publication_date", { ascending: false, nullsFirst: false })
-      .order("scraped_at", { ascending: false })
-      .limit(limit);
-    setData((rows ?? []) as MiningBulletin[]);
-    setLoading(false);
-  }, [limit, bboxKey]);
-
+  }, [enabled, bboxKey, limit]);
   useEffect(() => {
-    refresh();
+    void refresh();
+    return () => {
+      seq.current++;
+    };
   }, [refresh]);
-
-  return { data, loading, refresh };
+  return { data, loading, refresh, failed };
 }
 
 export function useBulletinAlerts(projectId: string | null) {
