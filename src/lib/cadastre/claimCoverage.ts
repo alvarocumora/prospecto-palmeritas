@@ -76,9 +76,7 @@ export function measureCoverage(p: Candidate, raw: unknown) {
     ];
   });
   const merged =
-    matches.length > 1
-      ? union(featureCollection(matches.map((m) => m.clip)))
-      : matches[0]?.clip;
+    matches.length > 1 ? union(featureCollection(matches.map((m) => m.clip))) : matches[0]?.clip;
   if (matches.length && !merged) throw new Error("Unión inválida");
   const covered = merged ? hectares(merged.geometry) : 0;
   if (!(covered >= 0 && covered <= p.area_ha + 0.01)) throw new Error("Área inválida");
