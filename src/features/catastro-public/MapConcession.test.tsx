@@ -142,3 +142,49 @@ it("encuadra la geometría, permite deslizar la ficha y retira el contorno", asy
   expect(map.removeSource).toHaveBeenCalledWith("active-claim");
   client.clear();
 });
+
+it("conserva la fuente y las coincidencias si falla la página siguiente", async () => {
+  const Page = Route.options.component as ComponentType;
+  const client = new QueryClient();
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const first = { code: "1-0", name: "LEONOR 1" };
+  search
+    .mockReset()
+    .mockResolvedValueOnce({ source: "sernageomin", results: [first], nextOffset: 20 })
+    .mockRejectedValueOnce(new Error("red"))
+    .mockRejectedValueOnce(new Error("red"))
+    .mockResolvedValue({
+      source: "sernageomin",
+      results: [first, { code: "2-0", name: "LEONOR 2" }],
+      nextOffset: null,
+    });
+  try {
+    render(
+      <QueryClientProvider client={client}>
+        <Page />
+      </QueryClientProvider>,
+    );
+    await screen.findByText(/Mapa no disponible/);
+    const input = screen.getByRole("textbox", { name: /Buscar por nombre/ });
+    fireEvent.change(input, { target: { value: "LEONOR" } });
+    fireEvent.click(screen.getByRole("button", { name: "Buscar" }));
+    fireEvent.click(await screen.findByText("Mostrar más resultados"));
+    const retry = await screen.findByText("Reintentar carga", {}, { timeout: 3500 });
+    expect(screen.getByText("LEONOR 1")).toBeTruthy();
+    fireEvent.click(retry);
+    await screen.findByText("LEONOR 2");
+    expect(search.mock.calls[1][0].data).toMatchObject({
+      offset: 20,
+      source: "sernageomin",
+      q: "LEONOR",
+    });
+    expect(screen.getAllByText("LEONOR 1")).toHaveLength(1);
+    expect(screen.queryByText("Mostrar más resultados")).toBeNull();
+    fireEvent.click(screen.getByLabelText("Consultar directamente en SERNAGEOMIN"));
+    await screen.findByText("LEONOR 2");
+    expect(search.mock.calls.at(-1)?.[0].data).toMatchObject({ source: "sernageomin", offset: 0 });
+  } finally {
+    log.mockRestore();
+    client.clear();
+  }
+});
