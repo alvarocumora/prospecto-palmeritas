@@ -25,10 +25,14 @@ export function officialPdf(p: Candidate) {
   return `https://www.diariooficial.interior.gob.cl/publicaciones/${date}/${p.edition}/07/${p.cve}.pdf`;
 }
 
-export function candidateFeature(p: Candidate): Feature<Polygon, Candidate> {
+export function candidateProjection(p: Candidate) {
   const ellipsoid = p.datum === "PSAD56" ? "+ellps=intl +towgs84=-288,175,-376" : "+datum=WGS84";
   const crs = `+proj=utm +zone=${p.zone} +south ${ellipsoid} +units=m +no_defs`;
-  const transform = proj4(crs, "EPSG:4326");
+  return proj4(crs, "EPSG:4326");
+}
+
+export function candidateFeature(p: Candidate): Feature<Polygon, Candidate> {
+  const transform = candidateProjection(p);
   const ring = [
     [-1, -1],
     [1, -1],

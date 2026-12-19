@@ -270,8 +270,16 @@ function colorForSituacion(situacion: unknown, tipo?: unknown): string {
 }
 
 type SelectedProps = Record<string, unknown>;
+function expiryLabel(value: unknown) {
+  if (typeof value !== "string" && typeof value !== "number") return "Sin información";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Sin información";
+  return date.toLocaleDateString("es-CL", { timeZone: "UTC" });
+}
+
 function rolOf(p: SelectedProps): string {
-  return `${p.NUMERO_ROL ?? ""}${p.DV_ROL ? `-${p.DV_ROL}` : ""}`;
+  const dv = String(p.DV_ROL ?? "").trim();
+  return p.NUMERO_ROL == null ? "" : `${p.NUMERO_ROL}${dv ? `-${dv}` : ""}`;
 }
 
 // Nacional (todo Chile). Distinto de src/components/ops/CatastroMap.tsx, que es
@@ -394,14 +402,15 @@ function NationalCatastroMap() {
         type: "FeatureCollection",
         features: features as never,
       });
+    const seq = ++fetchSeq.current;
     if (tooFar || st.pais !== "CL") {
+      setLayerLoading(false);
       featuresRef.current = { vigentes: [], eliminadas: [] };
       setData("concesiones", []);
       setData("eliminadas", []);
       setFeatureCount(null);
       return;
     }
-    const seq = ++fetchSeq.current;
     setLayerLoading(true);
     try {
       const [vigentes, eliminadas] = await Promise.all([
@@ -1085,6 +1094,7 @@ function NationalCatastroMap() {
               <SelRow k="Titular" v={selected.TITULAR_NOMBRE} />
               <SelRow k="Comuna" v={selected.COMUNA} />
               <SelRow k="Hectáreas" v={selected.HECTAREAS} />
+              <SelRow k="Vencimiento" v={expiryLabel(selected.FECHA_VENCIMIENTO)} />
               <SelRow k="Tipo" v={selected.TIPO_CONCESION} />
               <SelRow
                 k="Situación"
