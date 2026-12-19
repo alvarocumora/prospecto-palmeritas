@@ -52,12 +52,7 @@ export type HotspotRow = {
 };
 
 export type SatelliteLayerKey =
-  | "aoi"
-  | "hyper_emit"
-  | "hyper_aster"
-  | "insar"
-  | "demdiff"
-  | "hotspots_high";
+  "aoi" | "hyper_emit" | "hyper_aster" | "insar" | "demdiff" | "hotspots_high";
 
 export type SatelliteContextLayer = {
   id: SatelliteLayerKey;

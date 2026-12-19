@@ -442,8 +442,7 @@ export function GeoSceneCanvas({
   clipRef.current = clipOn;
   const dominantStrikeAzimuth = useMemo(() => {
     const structures = resolvedProjectLayers.find((l) => l.id === "geology.structures")?.data as
-      | FeatureCollection
-      | undefined;
+      FeatureCollection | undefined;
     const azimuths = (structures?.features ?? [])
       .map((f) => planeFromProperties(f.properties as Record<string, unknown>)?.strikeDeg)
       .filter((v): v is number => typeof v === "number");
@@ -502,8 +501,7 @@ export function GeoSceneCanvas({
     if (sectionPts.length < 2) return null;
     const [a, b] = sectionPts;
     const structures = resolvedProjectLayers.find((l) => l.id === "geology.structures")?.data as
-      | FeatureCollection
-      | undefined;
+      FeatureCollection | undefined;
     return {
       length: sectionLength(a, b),
       azimuth: sectionAzimuth(a, b),
@@ -517,11 +515,9 @@ export function GeoSceneCanvas({
         a,
         b,
         resolvedProjectLayers.find((l) => l.id === "geology.official_map_units")?.data as
-          | FeatureCollection
-          | undefined,
+          FeatureCollection | undefined,
         resolvedProjectLayers.find((l) => l.id === "geology.official_faults")?.data as
-          | FeatureCollection
-          | undefined,
+          FeatureCollection | undefined,
       ),
     };
   }, [sectionPts, drape, cadTerrain, resolvedProjectLayers, corridor]);
@@ -905,8 +901,7 @@ export function GeoSceneCanvas({
           object?: { properties?: Record<string, unknown> } | null;
         }) => {
           const projectLayer = info.layer?.props?.geoProjectLayer as
-            | ResolvedProjectLayer
-            | undefined;
+            ResolvedProjectLayer | undefined;
           if (!projectLayer || !info.object) return null;
           return featureLabel(info.object.properties) + " · clic para ficha";
         },
@@ -916,8 +911,7 @@ export function GeoSceneCanvas({
         }) => {
           if (sectionRef.current || measureRef.current || clipRef.current) return false;
           const projectLayer = info.layer?.props?.geoProjectLayer as
-            | ResolvedProjectLayer
-            | undefined;
+            ResolvedProjectLayer | undefined;
           if (!projectLayer || !info.object) return false;
           setSelected({ layer: projectLayer, properties: info.object.properties ?? {} });
           return true;

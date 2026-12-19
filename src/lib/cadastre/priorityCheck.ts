@@ -5,11 +5,7 @@
 // Resultado indicativo: no reemplaza estudio de títulos ni certificado del juzgado.
 
 export type CertaintyLevel =
-  | "incompleto"
-  | "ocupado"
-  | "riesgo_ojv"
-  | "condicionado"
-  | "libre_indicativo";
+  "incompleto" | "ocupado" | "riesgo_ojv" | "condicionado" | "libre_indicativo";
 
 export type PriorClaim = {
   source: "sernageomin" | "boletin" | "ojv";

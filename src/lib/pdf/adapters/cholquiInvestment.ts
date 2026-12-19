@@ -102,24 +102,22 @@ export function buildCholquiInvestmentDoc(teaser = false): ProjectDoc {
             ];
           }),
         },
-        ...plans.map(
-          (plan): Extract<DocSection["blocks"][number], { kind: "appendixTable" }> => ({
-            kind: "appendixTable",
-            title: "Flujo mensual de escenario · " + num(plan.params.plateau) + " t/mes",
-            head: ["Mes", "t/mes", "Ingresos CLP", "Costos CLP", "Margen CLP", "Caja CLP"],
-            widths: [0.08, 0.12, 0.2, 0.2, 0.2, 0.2],
-            provenance: "SCENARIO",
-            source: "projectCashflow · 24 meses / 1,5 % Cu soluble",
-            rows: plan.months.map((month) => [
-              String(month.month),
-              num(month.rate),
-              fmtClpM(month.revenueClp),
-              fmtClpM(month.costClp),
-              fmtClpM(month.marginClp),
-              fmtClpM(month.cumulativeCashflowClp),
-            ]),
-          }),
-        ),
+        ...plans.map((plan): Extract<DocSection["blocks"][number], { kind: "appendixTable" }> => ({
+          kind: "appendixTable",
+          title: "Flujo mensual de escenario · " + num(plan.params.plateau) + " t/mes",
+          head: ["Mes", "t/mes", "Ingresos CLP", "Costos CLP", "Margen CLP", "Caja CLP"],
+          widths: [0.08, 0.12, 0.2, 0.2, 0.2, 0.2],
+          provenance: "SCENARIO",
+          source: "projectCashflow · 24 meses / 1,5 % Cu soluble",
+          rows: plan.months.map((month) => [
+            String(month.month),
+            num(month.rate),
+            fmtClpM(month.revenueClp),
+            fmtClpM(month.costClp),
+            fmtClpM(month.marginClp),
+            fmtClpM(month.cumulativeCashflowClp),
+          ]),
+        })),
         {
           kind: "appendixTable",
           title: "Sensibilidad del modelo escalable",
