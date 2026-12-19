@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ClaimCoverage } from "./ClaimCoverage";
 import { Search, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import type { Map, MapLayerMouseEvent } from "maplibre-gl";
@@ -225,6 +226,7 @@ export function BulletinLayer({ map, active, toggle, onPick, onLocate }: Props) 
                   PDF oficial
                 </a>
               </div>
+              <ClaimCoverage key={p.cve} candidate={p} />
               <p className="text-muted-foreground">
                 {filter ? "Por CVE" : data.length} · En revisión · Cobertura parcial
               </p>
