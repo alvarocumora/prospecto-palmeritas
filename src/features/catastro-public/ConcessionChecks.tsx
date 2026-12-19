@@ -14,7 +14,7 @@ const PATENT_STYLES: Record<string, string> = {
 /** Estado legal: situación SERNAGEOMIN interpretada como patente/TGR + boletín. */
 export function LegalPanel({ code }: { code: string }) {
   const fn = useServerFn(getConcessionLegalStatus);
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["concession-legal", code],
     queryFn: () => fn({ data: { code } }),
     staleTime: 5 * 60_000,
@@ -27,7 +27,14 @@ export function LegalPanel({ code }: { code: string }) {
         <h2 className="text-sm font-mono uppercase tracking-wider">Estado legal y patentes</h2>
       </div>
 
-      {isLoading ? (
+      {isError ? (
+        <p role="alert" className="text-xs">
+          No se pudo consultar el estado legal.{" "}
+          <button className="underline" onClick={() => void refetch()}>
+            Reintentar
+          </button>
+        </p>
+      ) : isLoading ? (
         <div className="h-16 rounded bg-muted/20 animate-pulse" />
       ) : (
         <>

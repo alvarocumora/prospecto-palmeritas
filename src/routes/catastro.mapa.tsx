@@ -825,7 +825,7 @@ function NationalCatastroMap() {
                       setShowBulletin(false);
                       submit("");
                       setCve("");
-                      setShowBulletin(false);
+                      globalMutation.reset();
                       setPais(k);
                     }
                   }}
