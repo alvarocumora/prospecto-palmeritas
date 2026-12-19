@@ -86,36 +86,36 @@ export function SwathPlotPanel({ modelId, unit }: { modelId: string; unit: strin
               }))}
               margin={{ top: 8, right: 16, left: 0, bottom: 8 }}
             >
-              <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="2 4" />
+              <CartesianGrid stroke="var(--border)" strokeDasharray="2 4" />
               <XAxis
                 dataKey="center"
                 fontSize={10}
-                stroke="hsl(var(--muted-foreground))"
+                stroke="var(--muted-foreground)"
                 tickLine={false}
                 label={{
                   value: `${axis.toUpperCase()} (m)`,
                   position: "insideBottom",
                   offset: -2,
                   fontSize: 9,
-                  fill: "hsl(var(--muted-foreground))",
+                  fill: "var(--muted-foreground)",
                 }}
               />
               <YAxis
                 fontSize={10}
-                stroke="hsl(var(--muted-foreground))"
+                stroke="var(--muted-foreground)"
                 tickLine={false}
                 label={{
                   value: `Ley (${unit})`,
                   angle: -90,
                   position: "insideLeft",
                   fontSize: 9,
-                  fill: "hsl(var(--muted-foreground))",
+                  fill: "var(--muted-foreground)",
                 }}
               />
               <Tooltip
                 contentStyle={{
-                  background: "hsl(var(--card))",
-                  border: "1px solid hsl(var(--border))",
+                  background: "var(--card)",
+                  border: "1px solid var(--border)",
                   fontSize: 11,
                   fontFamily: "ui-monospace, monospace",
                 }}
@@ -126,7 +126,7 @@ export function SwathPlotPanel({ modelId, unit }: { modelId: string; unit: strin
                 }}
               />
               <Legend wrapperStyle={{ fontSize: 10 }} />
-              <Bar dataKey="nC" name="# compósitos" fill="hsl(var(--muted))" yAxisId={0} hide />
+              <Bar dataKey="nC" name="# compósitos" fill="var(--muted)" yAxisId={0} hide />
               <Line
                 type="monotone"
                 dataKey="comp"

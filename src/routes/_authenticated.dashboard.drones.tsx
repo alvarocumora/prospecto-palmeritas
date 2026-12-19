@@ -735,7 +735,7 @@ function Field({
         {required && <span className="text-destructive ml-0.5">*</span>}
       </span>
       {children}
-      <style>{`.input{width:100%;padding:6px 8px;border:1px solid hsl(var(--border));background:hsl(var(--background));border-radius:4px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:hsl(var(--foreground))}`}</style>
+      <style>{`.input{width:100%;padding:6px 8px;border:1px solid var(--border);background:var(--background);border-radius:4px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--foreground)}`}</style>
     </label>
   );
 }

@@ -109,7 +109,9 @@ export function ConfirmDialogProvider({ children }: { children: React.ReactNode 
                 />
               )}
               <AlertDialogFooter>
-                <AlertDialogCancel onClick={() => settle(pending.kind === "confirm" ? false : null)}>
+                <AlertDialogCancel
+                  onClick={() => settle(pending.kind === "confirm" ? false : null)}
+                >
                   {pending.options.cancelLabel ?? "Cancelar"}
                 </AlertDialogCancel>
                 <AlertDialogAction

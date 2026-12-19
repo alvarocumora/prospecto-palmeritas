@@ -21,7 +21,12 @@ export const RS_COLOR = {
 export const RS_TYPE = { note: 7.5, body: 8.5, deckBody: 9 } as const;
 
 export type Provenance =
-  "MEDIDO" | "OFICIAL" | "DECLARADO" | "MODELADO" | "REFERENCIAL" | "PENDIENTE";
+  | "MEDIDO"
+  | "OFICIAL"
+  | "DECLARADO"
+  | "MODELADO"
+  | "REFERENCIAL"
+  | "PENDIENTE";
 
 export type ResearchSource = {
   id: string;

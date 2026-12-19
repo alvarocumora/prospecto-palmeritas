@@ -491,7 +491,7 @@
   .leaflet-control-minimap {
     margin-right: 64px !important;
     margin-bottom: 8px !important;
-    border: 1px solid hsl(var(--border)) !important;
+    border: 1px solid var(--border) !important;
     border-radius: 4px !important;
   }
   /* Compact zoom buttons */

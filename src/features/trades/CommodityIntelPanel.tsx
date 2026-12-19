@@ -33,7 +33,7 @@ function Sparkline({ points }: { points: number[] }) {
       <path
         d={d}
         fill="none"
-        stroke={up ? "hsl(var(--accent-brand))" : "hsl(var(--destructive))"}
+        stroke={up ? "var(--accent-brand)" : "var(--destructive)"}
         strokeWidth={1.5}
       />
     </svg>

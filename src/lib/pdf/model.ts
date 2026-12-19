@@ -31,7 +31,12 @@ export type InvestorVisualSlide = {
 };
 
 export type EvidenceStatus =
-  "VERIFIED" | "OBSERVED" | "DECLARED" | "DERIVED" | "CONCEPTUAL" | "PENDING_DD";
+  | "VERIFIED"
+  | "OBSERVED"
+  | "DECLARED"
+  | "DERIVED"
+  | "CONCEPTUAL"
+  | "PENDING_DD";
 
 export type DocConfidence = "high" | "medium" | "low";
 

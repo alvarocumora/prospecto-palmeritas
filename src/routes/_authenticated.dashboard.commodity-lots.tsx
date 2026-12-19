@@ -441,13 +441,13 @@ function MyCommodityLotsPage() {
         .inp {
           width: 100%;
           border-radius: 4px;
-          border: 1px solid hsl(var(--border));
+          border: 1px solid var(--border);
           background: transparent;
           padding: 8px 10px;
           font-size: 13px;
           color: inherit;
         }
-        .inp:focus { outline: 1px solid hsl(var(--ring, 45 70% 55%)); }
+        .inp:focus { outline: 1px solid var(--ring); }
       `}</style>
     </div>
   );

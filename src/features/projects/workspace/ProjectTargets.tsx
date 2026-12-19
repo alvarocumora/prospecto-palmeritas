@@ -755,7 +755,7 @@ function TargetDialog({
           </div>
         </form>
       </div>
-      <style>{`.input { width: 100%; background: hsl(var(--background)); border: 1px solid hsl(var(--border)); border-radius: 4px; padding: 6px 8px; font-family: ui-monospace, monospace; font-size: 12px; }`}</style>
+      <style>{`.input { width: 100%; background: var(--background); border: 1px solid var(--border); border-radius: 4px; padding: 6px 8px; font-family: ui-monospace, monospace; font-size: 12px; }`}</style>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { computeIntercepts, formatIntercept } from "@/lib/drilling/intercepts";
 
 /** Heat color for Au g/t value (null/0 → muted). */
 function auColor(au: number | null | undefined): string {
-  if (au == null || au <= 0) return "hsl(var(--muted-foreground) / 0.15)";
+  if (au == null || au <= 0) return "color-mix(in oklab, var(--muted-foreground) 15%, transparent)";
   if (au < 0.3) return "#1e3a8a";
   if (au < 0.5) return "#0891b2";
   if (au < 1) return "#84cc16";
@@ -91,7 +91,7 @@ function hashHsl(s: string): string {
 }
 
 function lithoColor(code: string | null | undefined): string {
-  if (!code || !code.trim()) return "hsl(var(--muted-foreground) / 0.15)";
+  if (!code || !code.trim()) return "color-mix(in oklab, var(--muted-foreground) 15%, transparent)";
   const lc = code.toLowerCase();
   for (const key of Object.keys(LITHOLOGY_COLORS)) {
     if (lc.includes(key)) return LITHOLOGY_COLORS[key];
@@ -100,7 +100,7 @@ function lithoColor(code: string | null | undefined): string {
 }
 
 function altColor(code: string | null | undefined): string {
-  if (!code || !code.trim()) return "hsl(var(--muted-foreground) / 0.15)";
+  if (!code || !code.trim()) return "color-mix(in oklab, var(--muted-foreground) 15%, transparent)";
   const lc = code.toLowerCase();
   // longer keys first to prefer "advanced argillic" over "argillic"
   const keys = Object.keys(ALTERATION_COLORS).sort((a, b) => b.length - a.length);

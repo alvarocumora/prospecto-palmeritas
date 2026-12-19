@@ -230,22 +230,8 @@ function PcaBiplot({ analysis }: { analysis: GeochemAnalysis }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto">
       {/* axes */}
-      <line
-        x1={M}
-        y1={H / 2}
-        x2={W - M}
-        y2={H / 2}
-        stroke="hsl(var(--border))"
-        strokeDasharray="2 2"
-      />
-      <line
-        x1={W / 2}
-        y1={M}
-        x2={W / 2}
-        y2={H - M}
-        stroke="hsl(var(--border))"
-        strokeDasharray="2 2"
-      />
+      <line x1={M} y1={H / 2} x2={W - M} y2={H / 2} stroke="var(--border)" strokeDasharray="2 2" />
+      <line x1={W / 2} y1={M} x2={W / 2} y2={H - M} stroke="var(--border)" strokeDasharray="2 2" />
       {/* sample dots */}
       {pts.map((p) => (
         <circle
@@ -263,21 +249,14 @@ function PcaBiplot({ analysis }: { analysis: GeochemAnalysis }) {
         const y2 = H / 2 - (v.pc2 / loadMax) * loadScale;
         return (
           <g key={elem}>
-            <line
-              x1={W / 2}
-              y1={H / 2}
-              x2={x2}
-              y2={y2}
-              stroke="hsl(var(--primary))"
-              strokeWidth={1.2}
-            />
+            <line x1={W / 2} y1={H / 2} x2={x2} y2={y2} stroke="var(--primary)" strokeWidth={1.2} />
             <text
               x={x2}
               y={y2}
               dx={4}
               dy={-2}
               fontSize="9"
-              fill="hsl(var(--primary))"
+              fill="var(--primary)"
               fontFamily="monospace"
             >
               {elem.replace("_gpt", "").replace("_pct", "%").replace("_ppm", "").toUpperCase()}
