@@ -241,7 +241,10 @@ function InscripcionWizard() {
       } catch {
         // ignore
       }
-      navigate({ to: "/inscripcion/gracias", search: { folio: res.folio } as never });
+      navigate({
+        to: "/inscripcion/gracias",
+        search: { folio: res.folio, email: form.email } as never,
+      });
     } catch (err) {
       setError((err as Error).message);
       setSubmitting(false);

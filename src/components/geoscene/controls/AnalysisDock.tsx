@@ -1,7 +1,17 @@
+import { ChevronDown } from "lucide-react";
 import type { SpectralTop } from "../analysisTools";
 import { pathLength, polygonArea, schmidtPole } from "../analysisTools";
 import type { StructurePlane } from "../structuralPlanes";
 import { MINING_VIEW_LABEL, type MiningViewPreset } from "../cameraPolicy";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 type LngLat = [number, number];
 
@@ -175,26 +185,39 @@ export function AnalysisDock({
         >
           Medir
         </button>
-        {onGeologyMap && (
-          <button
-            type="button"
-            disabled={geologyMapBusy}
-            onClick={onGeologyMap}
-            className={`${btn(false)} disabled:opacity-40`}
-          >
-            {geologyMapBusy ? "Generando…" : "Mapa PDF"}
-          </button>
+        {(onGeologyMap || planes.length > 0 || onViewPreset) && (
+          <DropdownMenu>
+            <DropdownMenuTrigger className={`${btn(stereoOpen)} inline-flex items-center gap-1`}>
+              Herramientas <ChevronDown className="h-3 w-3" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="center" data-theme="im-light">
+              {onGeologyMap && (
+                <DropdownMenuItem disabled={geologyMapBusy} onClick={onGeologyMap}>
+                  {geologyMapBusy ? "Generando mapa PDF…" : "Mapa PDF"}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuCheckboxItem
+                checked={stereoOpen}
+                disabled={!planes.length}
+                onCheckedChange={() => onStereo(!stereoOpen)}
+              >
+                Red estereográfica
+                {!planes.length && " (sin vetas medidas)"}
+              </DropdownMenuCheckboxItem>
+              {onViewPreset && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel>Vista de cámara</DropdownMenuLabel>
+                  {(Object.keys(MINING_VIEW_LABEL) as MiningViewPreset[]).map((p) => (
+                    <DropdownMenuItem key={p} onClick={() => onViewPreset(p)}>
+                      {MINING_VIEW_LABEL[p]}
+                    </DropdownMenuItem>
+                  ))}
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
-        <button
-          type="button"
-          aria-pressed={stereoOpen}
-          disabled={!planes.length}
-          title={planes.length ? undefined : "Sin vetas con rumbo y manteo medidos"}
-          onClick={() => onStereo(!stereoOpen)}
-          className={`${btn(stereoOpen)} disabled:opacity-40`}
-        >
-          Estereo
-        </button>
         {hasSpectral && (
           <>
             <select
@@ -216,26 +239,6 @@ export function AnalysisDock({
               Óxidos
             </label>
           </>
-        )}
-        {onViewPreset && (
-          <select
-            aria-label="Vista de cámara"
-            defaultValue=""
-            onChange={(e) => {
-              if (e.target.value) onViewPreset(e.target.value as MiningViewPreset);
-              e.target.value = "";
-            }}
-            className="min-h-9 rounded border border-hairline bg-surface px-2 font-mono text-xs text-content"
-          >
-            <option value="" disabled>
-              Vista…
-            </option>
-            {(Object.keys(MINING_VIEW_LABEL) as MiningViewPreset[]).map((p) => (
-              <option key={p} value={p}>
-                {MINING_VIEW_LABEL[p]}
-              </option>
-            ))}
-          </select>
         )}
         {hasTerrain && (
           <label className="flex min-h-9 items-center gap-1.5 px-1 font-mono text-xs text-content">

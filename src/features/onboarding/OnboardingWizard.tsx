@@ -40,7 +40,7 @@ const OPTIONS: Array<{
     icon: Mountain,
     title: "Titular / Holder",
     desc: "Monitoreo de concesiones, patentes, alertas catastrales y boletín minero.",
-    next: { to: "/catastro/mapa", label: "Importar mis concesiones" },
+    next: { to: "/catastro/mapa", label: "Buscar y seguir mis concesiones" },
   },
   {
     value: "geocapitals_team",

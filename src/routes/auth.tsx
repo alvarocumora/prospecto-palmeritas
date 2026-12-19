@@ -17,6 +17,7 @@ const authSearch = z.object({
   intent: z.enum(["investor", "owner", "team"]).optional(),
   mode: z.enum(["login", "signup"]).optional(),
   next: z.string().optional(),
+  email: z.string().email().optional(),
 });
 
 export const Route = createFileRoute("/auth")({
@@ -38,7 +39,10 @@ type Mode = "login" | "signup";
 function AuthPage() {
   const search = Route.useSearch();
   return (
-    <AuthForm key={JSON.stringify([search.mode, search.intent, search.next])} search={search} />
+    <AuthForm
+      key={JSON.stringify([search.mode, search.intent, search.next, search.email])}
+      search={search}
+    />
   );
 }
 
@@ -47,7 +51,7 @@ function AuthForm({ search }: { search: z.infer<typeof authSearch> }) {
   const { user, loading: authLoading } = useAuth();
   const [hydrated, setHydrated] = useState(false);
   const [mode, setMode] = useState<Mode>(search.mode ?? "login");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(search.email ?? "");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [loading, setLoading] = useState(false);

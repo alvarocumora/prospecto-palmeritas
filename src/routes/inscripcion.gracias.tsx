@@ -4,7 +4,7 @@ import { z } from "zod";
 
 export const Route = createFileRoute("/inscripcion/gracias")({
   validateSearch: (raw: Record<string, unknown>) =>
-    z.object({ folio: z.string().optional() }).parse(raw),
+    z.object({ folio: z.string().optional(), email: z.string().email().optional() }).parse(raw),
   head: () => ({
     meta: [
       { title: "Inscripción recibida — Geocapitals" },
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/inscripcion/gracias")({
 });
 
 function Gracias() {
-  const { folio } = Route.useSearch();
+  const { folio, email } = Route.useSearch();
   return (
     <div data-theme="im-light" className="min-h-screen bg-surface text-content">
       <main className="mx-auto max-w-2xl px-4 py-16 text-center">
@@ -32,12 +32,26 @@ function Gracias() {
           </p>
         )}
         <p className="mx-auto mt-6 max-w-lg text-sm">
-          Guarda este folio. Para subir el certificado de análisis, el título o mandato y las fotos
-          de la faena, crea tu cuenta con el mismo correo que usaste en la inscripción y entra a tu
-          panel de proveedor.
+          {email ? (
+            <>
+              Guarda este folio. Para subir el certificado de análisis, el título o mandato y las
+              fotos de la faena, crea tu cuenta con el mismo correo que usaste en la inscripción (
+              <span className="font-mono">{email}</span>) y entra a tu panel de proveedor.
+            </>
+          ) : (
+            <>
+              Guarda este folio. Para subir el certificado de análisis, el título o mandato y las
+              fotos de la faena, crea tu cuenta con el mismo correo que usaste en la inscripción y
+              entra a tu panel de proveedor.
+            </>
+          )}
         </p>
         <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-          <Link to="/auth" className="rounded bg-accent-brand px-4 py-2 text-sm text-white">
+          <Link
+            to="/auth"
+            search={email ? { mode: "signup", email } : { mode: "signup" }}
+            className="rounded bg-accent-brand px-4 py-2 text-sm text-white"
+          >
             Crear cuenta / iniciar sesión
           </Link>
           <Link to="/" className="text-sm underline">

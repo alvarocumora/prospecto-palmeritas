@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Plus, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
-import { OnboardingWizard } from "@/components/OnboardingWizard";
+import { NewProjectWizard } from "@/components/NewProjectWizard";
 import { ContentState, PageHeader, PlatformPage } from "@/components/ui-system";
 
 export const Route = createFileRoute("/_authenticated/dashboard/projects")({
@@ -93,7 +93,7 @@ function ProjectsPage() {
       {loading ? (
         <ContentState kind="loading" title="Cargando proyectos…" />
       ) : projects.length === 0 ? (
-        <OnboardingWizard />
+        <NewProjectWizard />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {projects.map((p) => (
