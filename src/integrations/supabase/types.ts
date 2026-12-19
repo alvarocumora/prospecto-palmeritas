@@ -19985,19 +19985,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      delete_email: {
-        Args: { message_id: number; queue_name: string }
-        Returns: boolean
-      }
       dispatch_process_jobs: { Args: { _batch_size?: number }; Returns: number }
-      email_queue_dispatch: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      enqueue_email: {
-        Args: { payload: Json; queue_name: string }
-        Returns: number
-      }
       enqueue_job: {
         Args: {
           _delay_seconds?: number
@@ -20356,15 +20344,6 @@ export type Database = {
         Args: { _holder_id: string }
         Returns: number
       }
-      move_to_dlq: {
-        Args: {
-          dlq_name: string
-          message_id: number
-          payload: Json
-          source_queue: string
-        }
-        Returns: number
-      }
       normalize_rut: { Args: { _rut: string }; Returns: string }
       op_generate_code: { Args: { _commodity: string }; Returns: string }
       operation_documents_checklist: {
@@ -20421,14 +20400,6 @@ export type Database = {
       purge_privacy_retention: {
         Args: Record<PropertyKey, never>
         Returns: undefined
-      }
-      read_email_batch: {
-        Args: { batch_size: number; queue_name: string; vt: number }
-        Returns: {
-          message: Json
-          msg_id: number
-          read_ct: number
-        }[]
       }
       record_ai_trace: {
         Args: {
