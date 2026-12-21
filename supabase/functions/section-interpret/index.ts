@@ -3,10 +3,56 @@
 // Devuelve: interpretación geológica (continuidad de mineralización, controles estructurales,
 // recomendaciones de drilling), en markdown.
 
+import { requireUser } from "../_shared/auth.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+
+// Límites del payload: la función llama a un gateway de IA de pago, así que
+// rechazamos cuerpos grandes antes de construir el prompt.
+const MAX_BODY_BYTES = 256 * 1024;
+const MAX_HOLES = 200;
+const MAX_INTERCEPTS_PER_HOLE = 500;
+const MAX_TEXT = 1000;
+// Texto libre que entra al prompt se recorta para acotar tokens.
+const clip = (v: string | null | undefined, n = 120) => (v ? v.slice(0, n) : v);
+
+function jsonResponse(status: number, body: unknown) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const optNum = (v: unknown) => v === null || v === undefined || isNum(v);
+const optStr = (v: unknown) =>
+  v === null || v === undefined || (typeof v === "string" && v.length <= MAX_TEXT);
+
+function validatePayload(b: unknown): b is SectionPayload {
+  if (!b || typeof b !== "object") return false;
+  const p = b as Record<string, unknown>;
+  const line = p.line as Record<string, unknown> | undefined;
+  if (!line || !isNum(line.lengthM) || !isNum(line.bearingDeg)) return false;
+  if (!isNum(p.maxOffsetM)) return false;
+  if (!optStr(p.projectName)) return false;
+  if (!Array.isArray(p.holes) || p.holes.length > MAX_HOLES) return false;
+  for (const h of p.holes as Array<Record<string, unknown>>) {
+    if (!h || typeof h !== "object") return false;
+    if (typeof h.hole_id !== "string" || h.hole_id.length > MAX_TEXT) return false;
+    if (!isNum(h.alongM) || !isNum(h.signedOffsetM)) return false;
+    if (!optNum(h.azimuth) || !optNum(h.dip) || !optNum(h.depth)) return false;
+    if (!Array.isArray(h.intercepts) || h.intercepts.length > MAX_INTERCEPTS_PER_HOLE) return false;
+    for (const i of h.intercepts as Array<Record<string, unknown>>) {
+      if (!i || typeof i !== "object") return false;
+      if (!optNum(i.from) || !optNum(i.to) || !optNum(i.au) || !optNum(i.cu)) return false;
+      if (!optStr(i.lithology) || !optStr(i.alteration)) return false;
+    }
+  }
+  return true;
+}
 
 interface SectionPayload {
   line: { lengthM: number; bearingDeg: number; start: [number, number]; end: [number, number] };
@@ -32,9 +78,29 @@ interface SectionPayload {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method !== "POST") return jsonResponse(405, { error: "Method not allowed" });
+
+  // Solo usuarios autenticados pueden gastar créditos del gateway de IA.
+  const authRes = await requireUser(req);
+  if ("error" in authRes) return authRes.error;
+
+  const declared = Number(req.headers.get("content-length") ?? "0");
+  if (declared > MAX_BODY_BYTES) return jsonResponse(413, { error: "Payload demasiado grande" });
 
   try {
-    const body = (await req.json()) as SectionPayload;
+    const raw = await req.text();
+    if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) {
+      return jsonResponse(413, { error: "Payload demasiado grande" });
+    }
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return jsonResponse(400, { error: "JSON inválido" });
+    }
+    if (!validatePayload(parsed))
+      return jsonResponse(400, { error: "Payload de sección inválido" });
+    const body = parsed;
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!apiKey) throw new Error("LOVABLE_API_KEY not configured");
 
@@ -43,7 +109,9 @@ Deno.serve(async (req) => {
     const auInts = allInts.filter((i) => (i.au ?? 0) >= 0.3);
     const maxAu = allInts.reduce((m, i) => Math.max(m, i.au ?? 0), 0);
     const totalMeters = body.holes.reduce((s, h) => s + (h.depth ?? 0), 0);
-    const lithos = Array.from(new Set(allInts.map((i) => i.lithology).filter(Boolean)));
+    const lithos = Array.from(
+      new Set(allInts.map((i) => clip(i.lithology, 60)).filter(Boolean)),
+    ).slice(0, 40);
 
     const summary = body.holes
       .map((h) => {
@@ -52,14 +120,14 @@ Deno.serve(async (req) => {
           .slice(0, 8)
           .map(
             (i) =>
-              `  · ${i.from}-${i.to}m: ${i.lithology ?? "—"}${i.au != null ? ` Au ${i.au}g/t` : ""}${i.alteration ? ` [${i.alteration}]` : ""}`,
+              `  · ${i.from}-${i.to}m: ${clip(i.lithology) ?? "—"}${i.au != null ? ` Au ${i.au}g/t` : ""}${i.alteration ? ` [${clip(i.alteration)}]` : ""}`,
           )
           .join("\n");
-        return `${h.hole_id} @ ${h.alongM.toFixed(0)}m a lo largo (offset ${h.signedOffsetM.toFixed(0)}m, az ${h.azimuth ?? "—"}° dip ${h.dip ?? "—"}°, prof ${h.depth ?? "—"}m)\n${ints || "  (sin intercepts cargados)"}`;
+        return `${clip(h.hole_id, 60)} @ ${h.alongM.toFixed(0)}m a lo largo (offset ${h.signedOffsetM.toFixed(0)}m, az ${h.azimuth ?? "—"}° dip ${h.dip ?? "—"}°, prof ${h.depth ?? "—"}m)\n${ints || "  (sin intercepts cargados)"}`;
       })
       .join("\n\n");
 
-    const prompt = `Eres un geólogo senior interpretando una sección vertical 2D de un proyecto de exploración${body.projectName ? ` (${body.projectName})` : ""}.
+    const prompt = `Eres un geólogo senior interpretando una sección vertical 2D de un proyecto de exploración${body.projectName ? ` (${clip(body.projectName, 120)})` : ""}.
 
 GEOMETRÍA DE LA SECCIÓN:
 - Línea A-A': ${body.line.lengthM.toFixed(0)} m de longitud, azimut ${body.line.bearingDeg.toFixed(0)}°
@@ -121,7 +189,8 @@ Sé específico con números (metros, leyes, ángulos). Si la sección no tiene 
         });
       }
       const txt = await aiRes.text();
-      throw new Error(`AI gateway ${aiRes.status}: ${txt}`);
+      console.error(`section-interpret AI gateway ${aiRes.status}:`, txt.slice(0, 500));
+      return jsonResponse(502, { error: "Error del servicio de IA" });
     }
 
     const data = await aiRes.json();
@@ -143,9 +212,6 @@ Sé específico con números (metros, leyes, ángulos). Si la sección no tiene 
     );
   } catch (e) {
     console.error("section-interpret error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "unknown" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse(500, { error: "Error interno generando la interpretación" });
   }
 });
