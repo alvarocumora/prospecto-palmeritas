@@ -20,6 +20,7 @@ import {
   acceptPartnerInvitation,
   type PartnerInvitationRole,
 } from "@/lib/partnerInvitations.functions";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/onboarding/$token")({
   head: () => ({
@@ -52,10 +53,16 @@ function OnboardingPage() {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  // Sesión vigente: un usuario existente acepta con su sesión, sin contraseña.
+  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
+  // La cuenta ya existe: debe iniciar sesión (o usar la cuenta del correo invitado).
+  const [loginNotice, setLoginNotice] = useState<"account_exists" | "wrong_account" | null>(null);
 
   useEffect(() => {
     (async () => {
       try {
+        const { data: sess } = await supabase.auth.getSession();
+        setSignedInEmail(sess.session?.user?.email ?? null);
         const res = await getFn({ data: { token } });
         setData(res);
         setFullName(res.invitation.full_name ?? "");
@@ -78,22 +85,30 @@ function OnboardingPage() {
       toast.error("Firma tu nombre completo para aceptar el NCNDA");
       return;
     }
-    if (password.length < 8) {
+    if (!signedInEmail && password.length < 8) {
       toast.error("La contraseña debe tener al menos 8 caracteres");
       return;
     }
     setSubmitting(true);
     try {
-      await acceptFn({
+      const res = await acceptFn({
         data: {
           token,
           chosenRole,
           fullName: fullName.trim(),
           company: company.trim() || undefined,
           signatureName: signature.trim(),
-          password,
+          password: signedInEmail ? undefined : password,
         },
       });
+      if (!res.ok) {
+        if (res.reason === "password_required") {
+          toast.error("La contraseña debe tener al menos 8 caracteres");
+        } else {
+          setLoginNotice(res.reason);
+        }
+        return;
+      }
       setDone(true);
       toast.success("Acceso activado. Ya puedes ingresar.");
     } catch (e) {
@@ -299,13 +314,39 @@ function OnboardingPage() {
                 onChange={setSignature}
                 placeholder="Ej: Joaquín Belmar"
               />
-              <Field
-                label="Crea una contraseña (mín. 8 caracteres)"
-                value={password}
-                onChange={setPassword}
-                type="password"
-                placeholder="••••••••"
-              />
+              {loginNotice ? (
+                <div className="border border-hairline bg-surface-page p-4 text-sm text-content-secondary space-y-2">
+                  <p>
+                    {loginNotice === "account_exists"
+                      ? `Ya existe una cuenta con ${inv.email}. Inicia sesión y vuelve a este enlace para aceptar la invitación.`
+                      : `Iniciaste sesión con otra cuenta. Ingresa con ${inv.email} para aceptar esta invitación.`}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      // Cierra cualquier otra sesión para que /auth no redirija de vuelta.
+                      if (signedInEmail) await supabase.auth.signOut();
+                      window.location.href = `/auth?mode=login&email=${encodeURIComponent(inv.email)}&next=${encodeURIComponent(`/onboarding/${token}`)}`;
+                    }}
+                    className="inline-flex items-center gap-2 text-accent-brand font-medium"
+                  >
+                    {loginNotice === "wrong_account" ? "Cambiar de cuenta" : "Iniciar sesión"}{" "}
+                    <ExternalLink className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : signedInEmail ? (
+                <p className="text-sm text-content-secondary">
+                  Aceptarás con tu sesión actual ({signedInEmail}).
+                </p>
+              ) : (
+                <Field
+                  label="Crea una contraseña (mín. 8 caracteres)"
+                  value={password}
+                  onChange={setPassword}
+                  type="password"
+                  placeholder="••••••••"
+                />
+              )}
 
               <div className="flex justify-between">
                 <button

@@ -153,6 +153,39 @@ export const getInvitationByToken = createServerFn({ method: "GET" })
   });
 
 // --- Aceptar invitación (público con token) ---------------------------------
+// Busca un usuario de Auth por email recorriendo todas las páginas (listUsers
+// devuelve solo la primera página por defecto).
+async function findAuthUserIdByEmail(admin: SupabaseClient, email: string) {
+  const target = email.toLowerCase().trim();
+  // Atajo: profiles guarda el email del usuario (lectura con service role).
+  const escaped = target.replace(/[\\%_]/g, (c) => `\\${c}`);
+  const { data: prof } = await admin
+    .from("profiles")
+    .select("user_id, email")
+    .ilike("email", escaped)
+    .limit(5);
+  const profHit = (prof ?? []).find(
+    (p: { user_id: string | null; email: string | null }) =>
+      p.user_id && p.email?.toLowerCase().trim() === target,
+  );
+  if (profHit?.user_id) return profHit.user_id as string;
+
+  const perPage = 1000;
+  for (let page = 1; page <= 100; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage });
+    if (error) throw new Error(error.message);
+    const users = data?.users ?? [];
+    const hit = users.find((u) => u.email?.toLowerCase().trim() === target);
+    if (hit) return hit.id;
+    if (users.length < perPage) break;
+  }
+  return null;
+}
+
+export type AcceptPartnerInvitationResult =
+  | { ok: true; userId: string }
+  | { ok: false; reason: "account_exists" | "wrong_account" | "password_required" };
+
 export const acceptPartnerInvitation = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
     z
@@ -162,48 +195,66 @@ export const acceptPartnerInvitation = createServerFn({ method: "POST" })
         fullName: z.string().min(2),
         company: z.string().optional(),
         signatureName: z.string().min(2),
-        password: z.string().min(8),
+        // Solo se usa para crear una cuenta nueva. Nunca cambia la contraseña de
+        // una cuenta existente: esos usuarios inician sesión y luego aceptan.
+        password: z.string().min(8).optional(),
       })
       .parse(d),
   )
-  .handler(async ({ data }) => {
-    const { createClient } = await import("@supabase/supabase-js");
-    const url = import.meta.env.VITE_SUPABASE_URL as string;
-    const anon = process.env.SUPABASE_PUBLISHABLE_KEY as string;
-    const service = process.env.SUPABASE_SERVICE_ROLE_KEY as string;
-    if (!url || !anon || !service) throw new Error("Server misconfigured");
-    const admin = createClient(url, service);
-    const publicSb = createClient(url, anon);
+  .handler(async ({ data }): Promise<AcceptPartnerInvitationResult> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const admin = supabaseAdmin as unknown as SupabaseClient;
 
-    // 1) valida invitación
-    const { data: inv } = await publicSb
+    // 1) valida invitación con el cliente server-only (no hay policy pública).
+    const { data: inv, error: invErr } = await admin
       .from("partner_invitations")
       .select("id, email, status, expires_at, ncnda_ref")
       .eq("token", data.token)
       .maybeSingle();
+    if (invErr) throw new Error(invErr.message);
     if (!inv) throw new Error("Invitación no encontrada");
     if (inv.status === "void") throw new Error("Invitación anulada");
     if (inv.status === "accepted") throw new Error("Esta invitación ya fue aceptada");
     if (new Date(inv.expires_at) < new Date()) throw new Error("Invitación expirada");
+    const invEmail = String(inv.email).toLowerCase().trim();
 
-    // 2) crea o recupera el usuario
+    // 2) identifica al usuario: sesión vigente del invitado, o cuenta nueva.
     let userId: string | null = null;
-    const created = await admin.auth.admin.createUser({
-      email: inv.email,
-      password: data.password,
-      email_confirm: true,
-      user_metadata: { full_name: data.fullName, company: data.company },
-    });
-    if (created.error) {
-      // Si ya existe, buscar por email
-      const list = await admin.auth.admin.listUsers();
-      const found = list.data.users.find((u) => u.email?.toLowerCase() === inv.email.toLowerCase());
-      if (!found) throw new Error(created.error.message);
-      userId = found.id;
-      // Actualiza password
-      await admin.auth.admin.updateUserById(found.id, { password: data.password });
-    } else {
-      userId = created.data.user!.id;
+    const { getRequestHeader } = await import("@tanstack/react-start/server");
+    const authHeader = getRequestHeader("authorization") ?? "";
+    const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+    if (bearer) {
+      const { data: sessionUser } = await admin.auth.getUser(bearer);
+      const u = sessionUser?.user;
+      if (u?.id) {
+        if (u.email?.toLowerCase().trim() !== invEmail) {
+          return { ok: false, reason: "wrong_account" };
+        }
+        userId = u.id;
+      }
+    }
+
+    if (!userId) {
+      const existingId = await findAuthUserIdByEmail(admin, invEmail);
+      if (existingId) {
+        // Cuenta existente: debe iniciar sesión normalmente y volver a aceptar.
+        return { ok: false, reason: "account_exists" };
+      }
+      if (!data.password) return { ok: false, reason: "password_required" };
+      const created = await admin.auth.admin.createUser({
+        email: invEmail,
+        password: data.password,
+        email_confirm: true,
+        user_metadata: { full_name: data.fullName, company: data.company },
+      });
+      if (created.error || !created.data.user) {
+        // Carrera: alguien creó la cuenta entre la búsqueda y el alta.
+        if (await findAuthUserIdByEmail(admin, invEmail)) {
+          return { ok: false, reason: "account_exists" };
+        }
+        throw new Error(created.error?.message ?? "No se pudo crear la cuenta");
+      }
+      userId = created.data.user.id;
     }
 
     // 3) upsert profile
