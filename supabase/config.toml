@@ -7,7 +7,7 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.section-interpret]
-verify_jwt = false
+verify_jwt = true
 
 [functions.geo-brief]
 verify_jwt = false

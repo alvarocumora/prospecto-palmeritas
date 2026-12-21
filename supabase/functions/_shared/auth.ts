@@ -74,3 +74,41 @@ export async function requireProjectMember(
   if (data !== true) return { error: json(403, { error: "Forbidden: not a project member" }) };
   return { ok: true };
 }
+
+// Constant-time string comparison: both values are hashed first so the loop
+// always runs over 32 bytes regardless of the inputs' lengths.
+async function timingSafeEqual(a: string, b: string): Promise<boolean> {
+  const enc = new TextEncoder();
+  const [ha, hb] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(a)),
+    crypto.subtle.digest("SHA-256", enc.encode(b)),
+  ]);
+  const va = new Uint8Array(ha);
+  const vb = new Uint8Array(hb);
+  let diff = 0;
+  for (let i = 0; i < va.length; i++) diff |= va[i] ^ vb[i];
+  return diff === 0;
+}
+
+// For scheduler-only functions (pg_cron / GitHub Actions). Accepts either:
+// - header `x-cron-secret` equal to the CRON_SECRET env var (same header the
+//   app's /api/public cron routes use), or
+// - `Authorization: Bearer <SUPABASE_SERVICE_ROLE_KEY>` (internal callers).
+// Fails closed: with no CRON_SECRET configured only the service-role key works,
+// and anything else gets 401.
+export async function requireCronOrServiceRole(
+  req: Request,
+): Promise<{ ok: true } | { error: Response }> {
+  const cronSecret = Deno.env.get("CRON_SECRET");
+  const provided = req.headers.get("x-cron-secret");
+  if (cronSecret && provided && (await timingSafeEqual(provided, cronSecret))) {
+    return { ok: true };
+  }
+  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const auth = req.headers.get("Authorization") ?? req.headers.get("authorization") ?? "";
+  if (service && auth.toLowerCase().startsWith("bearer ")) {
+    const token = auth.slice(7).trim();
+    if (token && (await timingSafeEqual(token, service))) return { ok: true };
+  }
+  return { error: json(401, { error: "Unauthorized" }) };
+}
