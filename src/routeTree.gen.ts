@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactoRouteImport } from './routes/contacto'
 import { Route as EmpresasRouteImport } from './routes/empresas'
 import { Route as EnRouteImport } from './routes/en'
+import { Route as FaenaRouteImport } from './routes/faena'
 import { Route as InscripcionRouteImport } from './routes/inscripcion'
 import { Route as InversionColateralRouteImport } from './routes/inversion-colateral'
 import { Route as InversionistasRouteImport } from './routes/inversionistas'
@@ -29,6 +30,7 @@ import { Route as SatelitalRouteImport } from './routes/satelital'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TerminalRouteImport } from './routes/terminal'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
+import { Route as VetaRouteImport } from './routes/veta'
 import { Route as Visor3dRouteImport } from './routes/visor-3d'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
@@ -224,6 +226,11 @@ const EnRoute = EnRouteImport.update({
   path: '/en',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FaenaRoute = FaenaRouteImport.update({
+  id: '/faena',
+  path: '/faena',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InscripcionRoute = InscripcionRouteImport.update({
   id: '/inscripcion',
   path: '/inscripcion',
@@ -292,6 +299,11 @@ const TerminalRoute = TerminalRouteImport.update({
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
   id: '/unsubscribe',
   path: '/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VetaRoute = VetaRouteImport.update({
+  id: '/veta',
+  path: '/veta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Visor3dRoute = Visor3dRouteImport.update({
@@ -1228,6 +1240,7 @@ export interface FileRoutesByFullPath {
   '/contacto': typeof ContactoRoute
   '/empresas': typeof EmpresasRoute
   '/en': typeof EnRoute
+  '/faena': typeof FaenaRoute
   '/inscripcion': typeof InscripcionRouteWithChildren
   '/inversion-colateral': typeof InversionColateralRoute
   '/inversionistas': typeof InversionistasRoute
@@ -1242,6 +1255,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terminal': typeof TerminalRouteWithChildren
   '/unsubscribe': typeof UnsubscribeRoute
+  '/veta': typeof VetaRoute
   '/visor-3d': typeof Visor3dRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -1414,6 +1428,7 @@ export interface FileRoutesByTo {
   '/contacto': typeof ContactoRoute
   '/empresas': typeof EmpresasRoute
   '/en': typeof EnRoute
+  '/faena': typeof FaenaRoute
   '/inscripcion': typeof InscripcionRouteWithChildren
   '/inversion-colateral': typeof InversionColateralRoute
   '/inversionistas': typeof InversionistasRoute
@@ -1428,6 +1443,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terminal': typeof TerminalRouteWithChildren
   '/unsubscribe': typeof UnsubscribeRoute
+  '/veta': typeof VetaRoute
   '/visor-3d': typeof Visor3dRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -1602,6 +1618,7 @@ export interface FileRoutesById {
   '/contacto': typeof ContactoRoute
   '/empresas': typeof EmpresasRoute
   '/en': typeof EnRoute
+  '/faena': typeof FaenaRoute
   '/inscripcion': typeof InscripcionRouteWithChildren
   '/inversion-colateral': typeof InversionColateralRoute
   '/inversionistas': typeof InversionistasRoute
@@ -1616,6 +1633,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terminal': typeof TerminalRouteWithChildren
   '/unsubscribe': typeof UnsubscribeRoute
+  '/veta': typeof VetaRoute
   '/visor-3d': typeof Visor3dRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -1790,6 +1808,7 @@ export interface FileRouteTypes {
     | '/contacto'
     | '/empresas'
     | '/en'
+    | '/faena'
     | '/inscripcion'
     | '/inversion-colateral'
     | '/inversionistas'
@@ -1804,6 +1823,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terminal'
     | '/unsubscribe'
+    | '/veta'
     | '/visor-3d'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -1976,6 +1996,7 @@ export interface FileRouteTypes {
     | '/contacto'
     | '/empresas'
     | '/en'
+    | '/faena'
     | '/inscripcion'
     | '/inversion-colateral'
     | '/inversionistas'
@@ -1990,6 +2011,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terminal'
     | '/unsubscribe'
+    | '/veta'
     | '/visor-3d'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -2163,6 +2185,7 @@ export interface FileRouteTypes {
     | '/contacto'
     | '/empresas'
     | '/en'
+    | '/faena'
     | '/inscripcion'
     | '/inversion-colateral'
     | '/inversionistas'
@@ -2177,6 +2200,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terminal'
     | '/unsubscribe'
+    | '/veta'
     | '/visor-3d'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -2351,6 +2375,7 @@ export interface RootRouteChildren {
   ContactoRoute: typeof ContactoRoute
   EmpresasRoute: typeof EmpresasRoute
   EnRoute: typeof EnRoute
+  FaenaRoute: typeof FaenaRoute
   InscripcionRoute: typeof InscripcionRouteWithChildren
   InversionColateralRoute: typeof InversionColateralRoute
   InversionistasRoute: typeof InversionistasRoute
@@ -2365,6 +2390,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TerminalRoute: typeof TerminalRouteWithChildren
   UnsubscribeRoute: typeof UnsubscribeRoute
+  VetaRoute: typeof VetaRoute
   Visor3dRoute: typeof Visor3dRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -2480,6 +2506,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/faena': {
+      id: '/faena'
+      path: '/faena'
+      fullPath: '/faena'
+      preLoaderRoute: typeof FaenaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/inscripcion': {
       id: '/inscripcion'
       path: '/inscripcion'
@@ -2576,6 +2609,13 @@ declare module '@tanstack/react-router' {
       path: '/unsubscribe'
       fullPath: '/unsubscribe'
       preLoaderRoute: typeof UnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/veta': {
+      id: '/veta'
+      path: '/veta'
+      fullPath: '/veta'
+      preLoaderRoute: typeof VetaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/visor-3d': {
@@ -4090,6 +4130,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactoRoute: ContactoRoute,
   EmpresasRoute: EmpresasRoute,
   EnRoute: EnRoute,
+  FaenaRoute: FaenaRoute,
   InscripcionRoute: InscripcionRouteWithChildren,
   InversionColateralRoute: InversionColateralRoute,
   InversionistasRoute: InversionistasRoute,
@@ -4104,6 +4145,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TerminalRoute: TerminalRouteWithChildren,
   UnsubscribeRoute: UnsubscribeRoute,
+  VetaRoute: VetaRoute,
   Visor3dRoute: Visor3dRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:

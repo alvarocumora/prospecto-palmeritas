@@ -72,6 +72,17 @@ const PILLARS: { label: string; items: NavItem[] }[] = [
     ],
   },
   {
+    label: "Productos",
+    items: [
+      { to: "/veta", label: "Veta", desc: "Geología y catastro en terreno" },
+      {
+        to: "/faena",
+        label: "Veta Faena · En preparación",
+        desc: "Interés en el piloto de operación diaria",
+      },
+    ],
+  },
+  {
     label: "Institucional",
     items: [
       { to: "/empresas", label: "Para empresas", desc: "Titulares mineros y geólogos" },
@@ -149,7 +160,6 @@ export function LangToggle({ tone = "light" }: { tone?: "light" | "dark" }) {
 /* -------------------- Marketing variant -------------------- */
 
 export function MarketingHeader() {
-  const { t } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-hairline">
@@ -160,7 +170,7 @@ export function MarketingHeader() {
             <div key={p.label} className="relative group">
               <button
                 type="button"
-                className="px-3 py-2 hover:text-accent-brand transition-colors whitespace-nowrap"
+                className="px-2 2xl:px-3 py-2 hover:text-accent-brand transition-colors whitespace-nowrap"
               >
                 {p.label}
               </button>
