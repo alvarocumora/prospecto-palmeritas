@@ -20,6 +20,8 @@ const STATIC_ENTRIES: SitemapEntry[] = [
   { path: "/oportunidades", changefreq: "daily", priority: "0.85" },
   { path: "/empresas", changefreq: "weekly", priority: "0.8" },
   { path: "/recursos", changefreq: "monthly", priority: "0.6" },
+  { path: "/veta", changefreq: "monthly", priority: "0.7" },
+  { path: "/faena", changefreq: "monthly", priority: "0.7" },
   { path: "/contacto", changefreq: "monthly", priority: "0.6" },
   { path: "/catastro", changefreq: "weekly", priority: "0.7" },
   { path: "/catastro/mapa", changefreq: "weekly", priority: "0.7" },
