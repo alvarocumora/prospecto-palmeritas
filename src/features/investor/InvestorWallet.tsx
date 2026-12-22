@@ -1,3 +1,4 @@
+import { PortfolioAllocation } from "./PortfolioOverview";
 import { useEffect, useState, useCallback } from "react";
 import { Link } from "@tanstack/react-router";
 import { BrandButton } from "@/components/brand";
@@ -181,6 +182,11 @@ export function InvestorWallet() {
       </div>
 
       <div className="p-5">
+        {confirmed && !loading && (
+          <div className="mb-5">
+            <PortfolioAllocation positions={confirmed.positions} />
+          </div>
+        )}
         <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-content-muted mb-3">
           Mis posiciones confirmadas
         </h3>
@@ -215,16 +221,38 @@ export function InvestorWallet() {
                         ? seriesForCode("LV")
                         : "Serie SPV · por verificar"}
                   </span>
-                  <span className="text-[11px] text-content-muted">Explotación</span>
+                  <span className="text-[11px] text-content-muted">Confirmada</span>
                 </div>
-                <div className="mt-2 font-serif text-lg">{p.project}</div>
+                <h4 className="mt-2 break-words font-serif text-lg">{p.project}</h4>
                 <div className="mt-2 font-serif text-2xl">
                   {p.shares.toLocaleString("es-CL")} acciones
                 </div>
                 <div className="text-xs text-content-muted">
                   Capital aportado: {money(p.amount_paid, p.currency)}
-                  {p.pctOfSpv != null ? ` · ${p.pctOfSpv.toFixed(3)} % de la SPV` : ""}
                 </div>
+                <details className="mt-3 border-t border-hairline text-sm">
+                  <summary className="cursor-pointer py-3 font-medium text-accent-brand focus-visible:outline-2">
+                    Detalle de la posición<span className="sr-only"> en {p.project}</span>
+                  </summary>
+                  <dl className="space-y-2">
+                    <div className="flex flex-wrap justify-between gap-2">
+                      <dt>Fecha de suscripción</dt>
+                      <dd>
+                        {p.subscribed_on?.slice(0, 10).split("-").reverse().join("/") ||
+                          "Sin fecha"}
+                      </dd>
+                    </div>
+                    <div className="flex flex-wrap justify-between gap-2">
+                      <dt>Participación en la sociedad (SPV)</dt>
+                      <dd>
+                        {p.pctOfSpv != null
+                          ? p.pctOfSpv.toLocaleString("es-CL", { maximumSignificantDigits: 5 }) +
+                            " %"
+                          : "Por verificar"}
+                      </dd>
+                    </div>
+                  </dl>
+                </details>
                 {p.document_url && (
                   <a
                     href={p.document_url}
