@@ -21,6 +21,10 @@ export type PublicRound = {
   sharePrice: number;
   minTicket: number;
   open: boolean;
+  /** Distinguish sourced terms from legacy defaults in public comparisons. */
+  statusKnown?: boolean;
+  hasMinimum?: boolean;
+  hasSharePrice?: boolean;
   committed: number;
   settled: number;
   /** Colocación comprometida por la emisora (declarada, fuera de la plataforma). */
@@ -56,6 +60,9 @@ export const getPublicRounds = createServerFn({ method: "GET" }).handler(
         sharePrice: Number(spv?.share_price ?? 100),
         minTicket: Number(spv?.min_ticket ?? 15_000),
         open: !!spv?.tickets_open,
+        statusKnown: typeof spv?.tickets_open === "boolean",
+        hasMinimum: spv?.min_ticket != null,
+        hasSharePrice: spv?.share_price != null,
         committed: Number(s?.committed ?? 0) + anchor,
         settled: Number(s?.settled ?? 0),
         anchor,
