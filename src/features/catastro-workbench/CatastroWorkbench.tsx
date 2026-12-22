@@ -9,7 +9,6 @@ import {
   FileText,
   Copy,
   Download,
-  Loader2,
   Ruler,
   Scale,
   Newspaper,
@@ -110,7 +109,7 @@ function ensureLayers(map: MLMap) {
   }
 }
 
-export function ojvVertexText(p: PedimentoResult) {
+function ojvVertexText(p: PedimentoResult) {
   const r = (n: number) => Math.round(n).toLocaleString("es-CL");
   const order = ["NW", "NE", "SE", "SW"] as const;
   const lines = order.map(
@@ -125,7 +124,18 @@ export function ojvVertexText(p: PedimentoResult) {
   ].join("\n");
 }
 
-export function CatastroWorkbench({ map, onClose }: { map: MLMap | null; onClose: () => void }) {
+export type DesignSeed = { bbox: [number, number, number, number]; label: string };
+export function CatastroWorkbench({
+  map,
+  onClose,
+  editing,
+  seed,
+}: {
+  map: MLMap | null;
+  onClose: () => void;
+  editing: { current: boolean };
+  seed: DesignSeed | null;
+}) {
   const { promptDialog } = useConfirmDialog();
   const [tab, setTab] = useState<Tab>("pedimento");
   const [busy, setBusy] = useState(false);
@@ -134,10 +144,6 @@ export function CatastroWorkbench({ map, onClose }: { map: MLMap | null; onClose
   const [center, setCenter] = useState<{ lat: number; lng: number } | null>(null);
   const [bounds, setBounds] = useState<[number, number, number, number] | null>(null);
   const [datos, setDatos] = useState<EscritoDatos>({});
-  const [seed, setSeed] = useState<{
-    bbox: [number, number, number, number];
-    label: string;
-  } | null>(null);
   const [meta, setMeta] = useState<DesignerHandle>({ kind: "pedimento", pertenencias: [] });
   const [datum, setDatum] = useState<Datum>("WGS84");
   const [own, setOwn] = useState<OwnCase[]>([]);
@@ -193,15 +199,8 @@ export function CatastroWorkbench({ map, onClose }: { map: MLMap | null; onClose
     return `https://earth.google.com/web/@${((c[0][1] + c[2][1]) / 2).toFixed(5)},${((c[0][0] + c[2][0]) / 2).toFixed(5)},800a,3000d,35y,0h,0t,0r`;
   };
   useEffect(() => {
-    const onSeed = (e: Event) => {
-      const d = (e as CustomEvent<{ bbox: [number, number, number, number]; label: string }>)
-        .detail;
-      setTab("pedimento");
-      setSeed(d);
-    };
-    window.addEventListener("catastro:design-from", onSeed);
-    return () => window.removeEventListener("catastro:design-from", onSeed);
-  }, []);
+    if (seed) setTab("pedimento");
+  }, [seed]);
   const setD = (k: keyof EscritoDatos) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setDatos((p) => ({ ...p, [k]: e.target.value }));
   const propose = useServerFn(proposePedimentoOnAoi);
@@ -349,8 +348,9 @@ export function CatastroWorkbench({ map, onClose }: { map: MLMap | null; onClose
   const tabBtn = (t: Tab, label: string, Icon: typeof Ruler) => (
     <button
       type="button"
+      aria-pressed={tab === t}
       onClick={() => setTab(t)}
-      className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-medium border-b-2 ${tab === t ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+      className={`min-w-0 min-h-11 flex-1 flex flex-col items-center justify-center gap-1 py-1 text-xs font-medium border-b-2 ${tab === t ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
     >
       <Icon className="w-3.5 h-3.5" />
       {label}
@@ -367,7 +367,7 @@ export function CatastroWorkbench({ map, onClose }: { map: MLMap | null; onClose
           type="button"
           onClick={onClose}
           aria-label="Cerrar herramientas"
-          className="text-muted-foreground hover:text-foreground"
+          className="grid size-11 place-items-center text-content-muted hover:text-foreground"
         >
           <X className="w-4 h-4" />
         </button>
@@ -388,6 +388,7 @@ export function CatastroWorkbench({ map, onClose }: { map: MLMap | null; onClose
               runAuto={runPedimento}
               busy={busy}
               seedBbox={seed}
+              editing={editing}
               onMeta={setMeta}
             />
             {err && <div className="text-xs text-destructive">{err}</div>}

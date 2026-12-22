@@ -73,7 +73,7 @@ export function MapConcession({ code, mode, map, close }: Props) {
         left: 24,
         right: wide ? 442 : 40,
         top: 72,
-        bottom: wide ? 48 : Math.floor(h * 0.42),
+        bottom: wide ? 48 : Math.min(Math.floor(h * 0.38) + 44, h - 100),
       },
       maxZoom: 16,
     });
@@ -89,7 +89,7 @@ export function MapConcession({ code, mode, map, close }: Props) {
       onKeyDown={(e) => {
         if (e.key === "Escape") close();
       }}
-      className={`absolute z-[610] inset-x-2 bottom-2 min-[900px]:left-auto min-[900px]:right-14 min-[900px]:w-[370px] min-[900px]:max-h-[92%] rounded-xl border bg-background shadow-xl overflow-y-auto overscroll-contain text-xs print:hidden ${expanded ? "max-h-[78%]" : "max-h-[38%]"}`}
+      className={`absolute z-[610] inset-x-2 bottom-9 min-[900px]:left-auto min-[900px]:right-14 min-[900px]:w-[370px] min-[900px]:max-h-[calc(100%-7rem)] rounded-xl border bg-background shadow-xl overflow-y-auto overscroll-contain text-xs print:hidden ${expanded ? "max-h-[min(78%,calc(100%-7rem))]" : "max-h-[min(38%,calc(100%-7rem))]"}`}
     >
       <div
         className="sticky top-0 bg-background border-b flex items-center justify-between px-3 z-10"
