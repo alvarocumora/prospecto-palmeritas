@@ -1,0 +1,129 @@
+"""Pruebas sin red de la proyección pública del respaldo Git."""
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+import boletin_utm as utm
+
+HOY, AYER = "2025-05-14", "2025-05-13"
+BASE = "https://www.diariooficial.interior.gob.cl/publicaciones/"
+
+
+def texto(url):
+    return (f"CVE {Path(url).stem} PEDIMENTO Punto medio UTM Norte: 6446000 metros Este: 339500 metros "
+            "Rectángulo Norte a Sur de 1000 metros Este a Oeste de 3000 metros 300 hectáreas "
+            "PSAD56 Huso 19 Sur. Titular omitido")
+
+
+class PruebaUTM(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.raiz = Path(tmp.name).resolve()
+        self.indice = self.raiz / "recientes.json"
+        self.salida = self.raiz / "pedimentos-utm.json"
+        self.ediciones, self.avisos = [], []
+        for numero, fecha, tipos in [("44000", HOY, ["pedimento", "manifestacion", "pedimento"]),
+                                     ("43999", AYER, ["pedimento"])]:
+            self.ediciones.append(dict(numero=numero, fecha=fecha, cantidad=len(tipos)))
+            for tipo in tipos:
+                cve = str(1234567 + len(self.avisos))
+                pdf = f"{BASE}{fecha.replace('-', '/')}/{numero}/07/{cve}.pdf"
+                self.avisos.append(dict(cve=cve, tipo=tipo, fecha=fecha, pdf=pdf,
+                                        nombre="Prueba", region="Coquimbo", provincia="Choapa"))
+        self.escribir()
+
+    def escribir(self):
+        self.indice.write_text(json.dumps(dict(version=1, fuente="bom-cl", actualizado=HOY,
+                                              ediciones=self.ediciones, avisos=self.avisos)))
+
+    def generar(self, *args, leer=texto, **kwargs):
+        return utm.generar(self.raiz, *args, leer_pdf=leer, pausa=lambda _: None, **kwargs)
+
+    def test_solo_pedimentos_y_sin_reprocesar(self):
+        indice = self.indice.read_bytes()
+        self.assertEqual(self.generar(limite=1)["nuevos"], 1)
+        archivo = json.loads(self.salida.read_text())
+        aviso = self.avisos[0]
+        self.assertEqual(archivo, dict(version=1, fuente="bom-cl-pdf", actualizado=HOY, candidatos=[
+            dict(cve=aviso["cve"], fecha=HOY, pdf=aviso["pdf"],
+                 candidato=dict(datum="PSAD56", huso=19, este=339500, norte=6446000,
+                                ancho=3000, alto=1000, ha=300))]))
+        self.assertEqual(self.generar()["intentos"], 1)
+        self.assertEqual(self.generar(AYER, "43999")["candidatos"], 3)
+        previo = self.salida.read_bytes()
+        self.assertEqual(self.generar()["intentos"], 0)
+        self.assertEqual(self.salida.read_bytes(), previo)
+        self.assertEqual(self.indice.read_bytes(), indice)
+        self.ediciones.pop()
+        self.avisos.pop()
+        self.escribir()
+        self.assertEqual(self.generar()["candidatos"], 2)
+
+    def test_fallos_y_pendientes(self):
+        def falla(url):
+            raise TimeoutError()
+
+        def parcial(url):
+            return texto(url) if url == self.avisos[0]["pdf"] else falla(url)
+
+        self.assertEqual(self.generar(leer=parcial), dict(intentos=2, errores=1, nuevos=1, candidatos=1))
+        copia = self.salida.read_bytes()
+        with self.assertRaises(RuntimeError):
+            self.generar(leer=falla)
+        self.assertEqual(self.salida.read_bytes(), copia)
+        for leer in [lambda _: "", lambda _: texto(self.avisos[0]["pdf"]),
+                     lambda url: texto(url).replace("PSAD56", "")]:
+            self.assertEqual(self.generar(leer=leer)["nuevos"], 0)
+            self.assertEqual(self.salida.read_bytes(), copia)
+        self.assertEqual(self.generar()["nuevos"], 1)
+
+    def test_invalidos_no_descargan_ni_publican(self):
+        self.generar()
+        previo = self.salida.read_bytes()
+        solicitudes = []
+        for args in [(HOY,), (AYER, "44000"), ("2025-02-30", "44000")]:
+            with self.assertRaises(ValueError):
+                self.generar(*args, leer=solicitudes.append)
+        self.assertEqual(self.generar("2025-01-01", "43900"), {"fuera_de_ventana": 1})
+        original = self.avisos[0]
+        for cambio in [dict(pdf=original["pdf"].replace("www.", "otro.")), dict(tipo="mensura"),
+                       dict(fecha=AYER), dict(cve="1234999"), self.avisos[2]]:
+            self.avisos[0] = {**original, **cambio}
+            self.escribir()
+            with self.assertRaises(ValueError):
+                self.generar(leer=solicitudes.append)
+            self.assertEqual(self.salida.read_bytes(), previo)
+        self.assertEqual(solicitudes, [])
+
+    def test_rechaza_copia_alterada_y_enlaces(self):
+        self.generar()
+        raw = json.loads(self.salida.read_text())
+        fila = raw["candidatos"][0]
+        for f in [fila, {**fila, "cve": "1234999"}, {**fila, "extra": 1},
+                  {**fila, "candidato": {**fila["candidato"], "ha": 200}}]:
+            corrupto = json.dumps({**raw, "candidatos": [f, fila] if f is fila else [f]})
+            self.salida.write_text(corrupto)
+            with self.assertRaises(ValueError):
+                self.generar()
+            self.assertEqual(self.salida.read_text(), corrupto)
+        self.salida.unlink()
+        self.salida.symlink_to(self.indice)
+        with self.assertRaises(ValueError):
+            self.generar()
+
+    @patch("boletin_utm.time.sleep")
+    @patch("boletin_utm.read_pdf")
+    def test_reintento_acotado(self, leer, dormir):
+        url = self.avisos[0]["pdf"]
+        leer.side_effect = [TimeoutError(), "ok", HTTPError(url, 404, "No disponible", {}, None)]
+        self.assertEqual(utm.descargar(url), "ok")
+        with self.assertRaises(HTTPError):
+            utm.descargar(url)
+        dormir.assert_called_once_with(2)
+        self.assertEqual(leer.call_count, 3)

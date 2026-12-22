@@ -11,6 +11,19 @@ FULL = SAMPLE + " Datum PSAD56 Huso 19 Sur"
 
 
 class ReviewTests(unittest.TestCase):
+    def test_sides_before_cardinal_directions(self):
+        text = ("CVE 2920948 PEDIMENTO. U.T.M. Datum Sudamericano La Canoa de 1956, zona 19. "
+                "Punto medio Norte: 6.669.200,00 metros Este: 373.600,00 metros. 300 hectáreas. "
+                "Rectángulo de 3.000 metros en el sentido Norte-Sur UTM, "
+                "por 1.000 metros en el sentido Este-Oeste UTM.")
+        row = review(text, "2920948")
+        self.assertEqual((row["width_m"], row["height_m"], row["datum"]), (1000, 3000, "PSAD56"))
+        for extra in (" Huso 19/18", " Norte a Sur de 3.000 metros", " Datum desconocido",
+                      " Huso 19° Norte", " Hemisferio Norte", " Punto de interés"):
+            self.assertIsNone(review(text + extra, "2920948")["ring_utm_m"])
+        with self.assertRaises(ValueError):
+            review(text + " CVE 2920948-2", "2920948")
+
     def test_missing_crs(self):
         row = review(SAMPLE, "2918261")
         self.assertEqual(row["north_m"], 7017500)
