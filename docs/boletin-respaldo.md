@@ -23,10 +23,10 @@ Comparar los recuentos por subsección y los enlaces con la edición oficial. Re
 
 ## Activación y recuperación
 
-1. En Actions ejecutar **Respaldo del Boletín Minero** desde `main` con ambas entradas vacías para publicar la edición vigente. Este paso escribe en la rama pública. El único permiso adicional es escritura de contenidos para el trabajo de publicación. Las pruebas de pull requests tienen solo lectura.
+1. El flujo captura la edición vigente dos veces al día, a las 13:43 y 21:43 UTC. También la captura cuando se actualiza el archivo del propio flujo en `main`. Solo la publicación tiene permiso de escritura. En los PR del repositorio se prueba la fuente oficial en una carpeta temporal y se muestran únicamente totales. Un commit de datos no inicia otra captura.
 2. Comparar el archivo de la rama con la copia local y comprobar la [ruta que consume Veta](https://raw.githubusercontent.com/alvarocumora/prospecto-palmeritas/refs/heads/data/boletin-cl/recientes.json). La caché de GitHub puede tardar en actualizarse.
 3. Para recuperar una fecha faltante, usar **Ediciones anteriores** en el Boletín y ejecutar el mismo flujo con la fecha en formato `AAAA-MM-DD` y el número exacto de edición. Recuperar una edición a la vez. El sistema exige que coincidan fecha, número, CVE y URL del documento. Las fechas anteriores a la ventana móvil se guardan solo en el histórico.
-4. Para que la captura se repita a las 13:43 y 21:43 UTC, configurar la variable del repositorio `BOM_GIT_ENABLED=true`. Desactivarla para pausar el horario. La ejecución manual desde `main` sigue disponible. Este flujo no modifica `BOM_ENABLED`, la ingesta de la base ni las alertas de GeoCapitals.
+4. El horario y la captura al cambiar el flujo están habilitados si la variable de repositorio `BOM_GIT_ENABLED` está ausente, vacía o vale `true`. Para pausarlos, fijarla en `false`. Aun con la pausa se puede ejecutar **Respaldo del Boletín Minero** desde `main` con ambas entradas vacías para leer la edición vigente. Este flujo no modifica `BOM_ENABLED`, la ingesta de la base ni las alertas de GeoCapitals.
 
 ## Fallos y recuperación de una versión anterior
 

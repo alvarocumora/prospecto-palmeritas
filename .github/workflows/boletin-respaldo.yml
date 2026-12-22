@@ -1,6 +1,10 @@
 name: Respaldo del Boletín Minero
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/boletin-respaldo.yml"
   pull_request:
     paths:
       - ".github/workflows/boletin-respaldo.yml"
@@ -26,7 +30,10 @@ permissions:
 
 jobs:
   probar:
-    if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.BOM_GIT_ENABLED == 'true'))
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.ref == 'refs/heads/main' &&
+       (github.event_name == 'workflow_dispatch' || vars.BOM_GIT_ENABLED == '' || vars.BOM_GIT_ENABLED == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -38,10 +45,40 @@ jobs:
           node-version: "22"
       - run: bash -n scripts/publicar-boletin-git.sh
       - run: node --experimental-strip-types --test tests/boletin/comprobar-respaldo.mjs
+      - name: Comprobar la edición vigente sin publicar
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          node --experimental-strip-types --input-type=module <<'JS'
+          import { readFileSync } from "node:fs";
+          import { join } from "node:path";
+          import { respaldar } from "./scripts/boletin-respaldo.mjs";
+          const destino = join(process.env.RUNNER_TEMP, "prueba-bom");
+          try {
+            const resumen = await respaldar(destino);
+            const { avisos } = JSON.parse(readFileSync(join(destino, "recientes.json"), "utf8"));
+            const totales = {};
+            for (const a of avisos) totales[a.tipo] = (totales[a.tipo] || 0) + 1;
+            const conRegion = avisos.filter(a => a.region).length;
+            const conNombre = avisos.filter(a => !a.nombre.startsWith("CVE ")).length;
+            console.log(JSON.stringify({ ...resumen, totales, conRegion, conNombre }));
+            if (!conRegion || !conNombre) throw new Error("Cobertura insuficiente");
+          } catch (error) {
+            // Report only a known failure category, never HTML, row contents or personal data.
+            const motivo = String(error.cause?.code || error.message);
+            if (/^(?:HTTP \d{3} del Boletín|[A-Z_0-9]{3,60}|Cobertura insuficiente)$/.test(motivo)) console.error(motivo);
+            else if (/CVE|edición|sección/i.test(motivo)) console.error("Revisar edición, secciones y CVE");
+            else console.error("No se pudo validar la fuente oficial");
+            process.exitCode = 1;
+          }
+          JS
 
   publicar:
     needs: probar
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && vars.BOM_GIT_ENABLED == 'true'))
+    if: >-
+      github.repository == 'alvarocumora/prospecto-palmeritas' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       ((github.event_name == 'schedule' || github.event_name == 'push') &&
+        (vars.BOM_GIT_ENABLED == '' || vars.BOM_GIT_ENABLED == 'true')))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
