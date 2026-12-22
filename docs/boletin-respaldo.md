@@ -1,0 +1,45 @@
+# Respaldo de consulta del Boletín Oficial de Minería
+
+El flujo **Respaldo del Boletín Minero** lee la edición vigente en [el Boletín Oficial de Minería](https://www.boletinoficialdemineria.cl/) desde GitHub Actions. Sigue las subsecciones de pedimentos, manifestaciones y solicitudes de mensura. Usa el mismo lector de HTML que la ingesta de GeoCapitals. Una caída de la API o de Supabase no detiene esta copia. Un cambio de formato en el sitio oficial sí puede afectar a ambas lecturas.
+
+## Alcance de la copia
+
+La rama pública `data/boletin-cl` tiene su propio historial. Cada archivo `ediciones/AAAA-MM-DD-NUMERO.json` conserva los avisos de una edición. `recientes.json` reúne las ediciones capturadas de los últimos 90 días del calendario de Santiago. La fecha `actualizado` corresponde a la publicación más reciente. La primera captura respalda una edición y los días no capturados quedan sin confirmar.
+
+El índice contiene fecha, número de edición, sección, CVE, nombre de la concesión cuando se puede separar, región, provincia y enlace al PDF del Diario Oficial. Los nombres dudosos se sustituyen por el CVE. Se excluyen campos de titulares, identificadores personales, HTML original, PDF binarios, geometrías y datos de usuarios de Veta. El índice permite buscar documentos. Para comprobar un aviso hay que consultar el original y su CVE.
+
+## Validar antes de publicar
+
+Desde la raíz, con Node 22 actualizado o 24, sin credenciales de base de datos, se puede generar una copia local e inspeccionar las filas. La primera orden solo utiliza pruebas sintéticas.
+
+```sh
+node --experimental-strip-types --test tests/boletin/comprobar-respaldo.mjs
+directorio=$(mktemp -d)
+node --experimental-strip-types scripts/boletin-respaldo.mjs "$directorio"
+node --experimental-strip-types scripts/boletin-respaldo.mjs "$directorio" 2026-12-17 44626
+```
+
+Comparar los recuentos por subsección y los enlaces con la edición oficial. Revisar que no se filtren datos personales. Repetir la misma edición debe dar archivos idénticos. Probar con la API principal sin conexión y verificar en Veta la fuente, fecha y marca de cobertura parcial.
+
+## Activación y recuperación
+
+1. En Actions ejecutar **Respaldo del Boletín Minero** desde `main` con ambas entradas vacías para publicar la edición vigente. Este paso escribe en la rama pública. El único permiso adicional es escritura de contenidos para el trabajo de publicación. Las pruebas de pull requests tienen solo lectura.
+2. Comparar el archivo de la rama con la copia local y comprobar la [ruta que consume Veta](https://raw.githubusercontent.com/alvarocumora/prospecto-palmeritas/refs/heads/data/boletin-cl/recientes.json). La caché de GitHub puede tardar en actualizarse.
+3. Para recuperar una fecha faltante, usar **Ediciones anteriores** en el Boletín y ejecutar el mismo flujo con la fecha en formato `AAAA-MM-DD` y el número exacto de edición. Recuperar una edición a la vez. El sistema exige que coincidan fecha, número, CVE y URL del documento. Las fechas anteriores a la ventana móvil se guardan solo en el histórico.
+4. Para que la captura se repita a las 13:43 y 21:43 UTC, configurar la variable del repositorio `BOM_GIT_ENABLED=true`. Desactivarla para pausar el horario. La ejecución manual desde `main` sigue disponible. Este flujo no modifica `BOM_ENABLED`, la ingesta de la base ni las alertas de GeoCapitals.
+
+## Fallos y recuperación de una versión anterior
+
+Si la edición pierde avisos, contradice un registro, supera 12.000 filas o 6 MiB en el índice móvil, o aparece un CVE duplicado entre ediciones, el trabajo falla antes de publicar el lote. Ante una falla de red, repetir la edición exacta. Si se ha modificado el formato de origen, comparar los encabezados y corregir el lector antes de reanudar. Ante una corrección oficial, verificar el PDF y documentar la rectificación en un commit revisado. No forzar la rama.
+
+Para recuperar el histórico desde un clon de solo lectura, identificar el último commit revisado y extraer sus archivos a una carpeta aparte. Sustituir el valor de REV por el identificador comprobado.
+
+```sh
+git fetch origin refs/heads/data/boletin-cl
+git log --oneline FETCH_HEAD -- recientes.json
+REV=IDENTIFICADOR_VERIFICADO
+destino=$(mktemp -d)
+git archive "$REV" recientes.json ediciones | tar -x -C "$destino"
+```
+
+Comprobar la copia extraída con los CVE oficiales antes de corregir la rama mediante un nuevo commit. Recuperar el índice no repone las tablas de producción, los PDF ni las capas personales.
