@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Box, MapPin } from "lucide-react";
 import { BrandButton } from "@/components/brand";
@@ -8,6 +8,7 @@ import { InvestNowButton } from "./InvestmentCheckout";
 
 /** One editorial card for catalog listings and investment rounds. */
 export function InvestmentCard({
+  id,
   title,
   region,
   commodity,
@@ -19,6 +20,7 @@ export function InvestmentCard({
   children,
   updatedAt,
 }: {
+  id?: string;
   title: string;
   region: string;
   commodity: string;
@@ -30,12 +32,21 @@ export function InvestmentCard({
   children: ReactNode;
   updatedAt?: string;
 }) {
+  const [failedImage, setFailedImage] = useState<string>();
+  const cover = image && image !== failedImage ? image : null;
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-sm border border-hairline bg-surface text-content transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-accent-brand hover:shadow-[0_16px_38px_-28px_rgba(17,29,53,0.5)] focus-within:border-accent-brand focus-within:shadow-[0_16px_38px_-28px_rgba(17,29,53,0.5)] motion-reduce:transform-none">
+    <article
+      id={id}
+      className="group scroll-mt-20 target:border-im-cobalt-deep flex h-full min-w-0 flex-col overflow-hidden rounded-sm border border-hairline bg-surface text-content transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-accent-brand hover:shadow-[0_16px_38px_-28px_rgba(17,29,53,0.5)] focus-within:border-accent-brand focus-within:shadow-[0_16px_38px_-28px_rgba(17,29,53,0.5)] motion-reduce:transform-none"
+    >
       <figure className="relative aspect-[16/9] shrink-0 overflow-hidden bg-surface-2">
-        {image ? (
+        {cover ? (
           <img
-            src={image}
+            src={cover}
+            ref={(node) => {
+              if (node?.complete && !node.naturalWidth) setFailedImage(cover);
+            }}
+            onError={() => setFailedImage(cover)}
             alt={`Vista del proyecto ${title}`}
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.04]"
@@ -44,7 +55,7 @@ export function InvestmentCard({
           <ProjectCover seed={title} />
         )}
         <figcaption className="absolute bottom-3 left-3 right-3 w-fit max-w-[calc(100%-24px)] border border-white/20 bg-surface/95 px-2.5 py-1.5 font-mono text-[11px] leading-tight text-content shadow-sm">
-          {image
+          {cover
             ? (imageLabel ?? "Imagen referencial · procedencia por verificar")
             : "Ilustración referencial"}
         </figcaption>
@@ -89,7 +100,7 @@ export function InvestmentCard({
                 </BrandButton>
               )}
               <BrandButton asChild variant="outline" size="md" className="flex-1">
-                <Link to="/terminal/$slug" params={{ slug }} search={{ tab: "mapa" }}>
+                <Link to="/terminal/$slug" params={{ slug }} search={{ tab: "mapa", view: "3d" }}>
                   <Box className="size-4" />
                   Visor 3D
                 </Link>

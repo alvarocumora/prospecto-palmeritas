@@ -16,7 +16,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => mocks.auth }));
 vi.mock("@/hooks/useProjects", () => ({ useProjects: () => mocks.projects }));
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children }: { children: React.ReactNode }) => <a href="/auth">{children}</a>,
+  useLocation: () => "/terminal/cholqui?tab=satelital&view=3d",
+  Link: ({ children, search }: { children: React.ReactNode; search: { next: string } }) => (
+    <a href={"/auth?" + new URLSearchParams(search)}>{children}</a>
+  ),
 }));
 vi.mock("@/components/satellite/SentinelProcessingPanel", () => ({
   SentinelProcessingPanel: (props: unknown) => {
@@ -37,7 +40,11 @@ describe("terminal satellite access", () => {
   it("shows login instead of mounting the processor for anonymous users", () => {
     mocks.auth.user = null;
     render(<TerminalSatellitePanel project={project} />);
-    expect(screen.getByRole("link", { name: "Iniciar sesión" })).toBeVisible();
+    const login = screen.getByRole("link", { name: "Iniciar sesión" }) as HTMLAnchorElement;
+    expect(new URL(login.href).searchParams.get("next")).toBe(
+      "/terminal/cholqui?tab=satelital&view=3d",
+    );
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Análisis satelital");
     expect(mocks.panel).not.toHaveBeenCalled();
   });
   it("never uses a different member project as fallback", () => {

@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { SentinelProcessingPanel } from "@/components/satellite/SentinelProcessingPanel";
 import { RealMineralSceneCatalog } from "@/components/satellite/RealMineralSceneCatalog";
 import { useAuth } from "@/hooks/useAuth";
@@ -6,6 +6,7 @@ import { useProjects } from "@/hooks/useProjects";
 import type { TerminalProject } from "./terminalProjects";
 
 export function TerminalSatellitePanel({ project }: { project: TerminalProject }) {
+  const next = useLocation({ select: (location) => location.href });
   const { user, loading: authLoading } = useAuth();
   const { projects, loading, error, refresh } = useProjects();
   // Resolve this terminal's UUID, never the workspace's unrelated active project.
@@ -29,7 +30,7 @@ export function TerminalSatellitePanel({ project }: { project: TerminalProject }
   return (
     <section className="space-y-4 text-content" aria-label="Análisis satelital del proyecto">
       <header className="rounded-xl border border-hairline bg-surface-2 p-5 space-y-2">
-        <h1 className="font-display text-2xl">Análisis satelital · {project.name}</h1>
+        <h2 className="font-serif text-2xl">Análisis satelital · {project.name}</h2>
         <p className="text-sm text-content-subtle">
           Explora escenas científicas reales ASTER, EMIT y Sentinel-2 para el proyecto; revisa su
           cobertura, fecha y productos antes de iniciar análisis.
@@ -46,7 +47,8 @@ export function TerminalSatellitePanel({ project }: { project: TerminalProject }
           <p>Inicia sesión con una cuenta miembro de {project.name} para procesar escenas.</p>
           <Link
             to="/auth"
-            className="inline-block rounded border border-accent-brand px-4 py-2 text-accent-brand"
+            search={{ next }}
+            className="inline-flex min-h-11 items-center rounded-md bg-im-cobalt-deep px-4 text-sm font-medium text-white hover:bg-content"
           >
             Iniciar sesión
           </Link>

@@ -1,7 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Mountain, Activity, Satellite, FileText, Box as BoxIcon } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowDown,
+  Map,
+  Mountain,
+  Activity,
+  Satellite,
+  FileText,
+  Box as BoxIcon,
+} from "lucide-react";
 import { PublicRouteEntry } from "@/components/navigation/PublicRouteEntry";
 import { MarketingPage } from "@/features/marketing/MarketingShell";
 import { BrandButton, Eyebrow } from "@/components/brand";
@@ -154,9 +163,24 @@ function ProyectosPage() {
   return (
     <MarketingPage
       eyebrow="Proyectos"
-      title="Activos reales operando sobre Geocapitals"
-      intro="Una muestra de los proyectos mineros que usan la plataforma para integrar catastro, exploración, monitoreo satelital y documentación técnica."
+      title="Proyectos mineros"
+      intro="Compara los proyectos por ubicación, mineral y etapa. Abre el mapa de cada activo para revisar sus capas y antecedentes técnicos."
     >
+      <nav
+        aria-label="Ir a la ficha de un proyecto"
+        className="mb-10 grid grid-cols-2 gap-2 lg:grid-cols-4"
+      >
+        {SHOWCASE.map((p) => (
+          <a
+            key={p.slug}
+            href={`#${p.slug}`}
+            className="group flex min-h-11 items-center justify-between gap-2 rounded-lg border border-hairline bg-surface px-3 py-3 text-sm font-medium text-content hover:border-im-cobalt-deep focus-visible:outline-2 focus-visible:outline-im-cobalt-deep"
+          >
+            <span>{p.name}</span>
+            <ArrowDown className="size-4 shrink-0 text-im-cobalt-deep" aria-hidden="true" />
+          </a>
+        ))}
+      </nav>
       {[
         {
           key: "explotacion",
@@ -175,7 +199,7 @@ function ProyectosPage() {
           <Eyebrow className="mb-2">{g.eyebrow}</Eyebrow>
           <h2 className="font-serif text-2xl text-content mb-5">{g.title}</h2>
           <div
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
+            className="grid grid-cols-1 md:grid-cols-2 gap-6"
             id={g.key === "explotacion" ? "publicar" : undefined}
           >
             {g.items.map((p) => {
@@ -184,6 +208,7 @@ function ProyectosPage() {
               return (
                 <InvestmentCard
                   key={p.code}
+                  id={p.slug}
                   title={p.name}
                   region={ficha?.region ?? p.region}
                   commodity={ficha?.commodity ?? p.commodity}
@@ -220,19 +245,30 @@ function ProyectosPage() {
                         {rounds.isLoading ? "Consultando ronda…" : "Ronda no disponible"}
                       </p>
                     ))}
-                  <div className="flex flex-wrap gap-2">
-                    {[
-                      { tab: "simulador" as const, label: "Simular inversión" },
-                      { tab: "satelital" as const, label: "Satélite" },
-                      { tab: "dataroom" as const, label: "Data room" },
-                    ].map(({ tab, label }) => (
-                      <BrandButton key={tab} asChild variant="ghost" size="md">
-                        <Link to="/terminal/$slug" params={{ slug: p.slug }} search={{ tab }}>
-                          {label}
-                        </Link>
-                      </BrandButton>
+                  <nav
+                    aria-label={`Explorar ${p.name}`}
+                    className="grid grid-cols-2 gap-2 border-t border-hairline pt-3"
+                  >
+                    {(
+                      [
+                        { tab: "mapa", label: "Mapa 2D", icon: Map },
+                        { tab: "satelital", label: "Satélite", icon: Satellite },
+                        { tab: "dataroom", label: "Data room", icon: FileText },
+                        { tab: "simulador", label: "Simular inversión", icon: Activity },
+                      ] as const
+                    ).map(({ tab, label, icon: Icon }) => (
+                      <Link
+                        key={tab}
+                        to="/terminal/$slug"
+                        params={{ slug: p.slug }}
+                        search={{ tab, view: tab === "mapa" ? "2d" : undefined }}
+                        className="flex min-h-11 items-center gap-2 rounded-md bg-surface-2 px-2 text-xs font-medium text-content hover:bg-accent-brand-subtle/25 focus-visible:outline-2 focus-visible:outline-im-cobalt-deep sm:text-sm"
+                      >
+                        <Icon className="size-4 shrink-0 text-im-cobalt-deep" aria-hidden="true" />
+                        {label}
+                      </Link>
                     ))}
-                  </div>
+                  </nav>
                   <p className="text-[10px] text-content-muted">
                     Términos referenciales. Inversión ilíquida y riesgo de pérdida. Sin recursos
                     certificados NI 43-101/JORC.
