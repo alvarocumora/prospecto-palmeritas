@@ -6,6 +6,80 @@ import unicodedata
 from pathlib import Path
 
 
+# Match the entire token before interpreting Chilean punctuation. Invalid fractions
+# or separators in one of the measurements cannot be dropped to make it fit.
+NUMBER = r"(?<![\w.,+/-])([0-9.,+/-]{1,24})"
+NS = r"\bNORTE(?: A | *- *| )SUR\b"
+EW = r"\bESTE(?: A | *- *| )OESTE\b"
+
+
+def integer(token):
+    if not re.fullmatch(r"(?:[0-9]{1,3}(?:\.[0-9]{3}){1,2}|[0-9]{1,8})(?:,0{1,6})?", token):
+        return None
+    return int(token.split(",")[0].replace(".", ""))
+
+
+def one(s, *patterns):
+    hits = [m for pattern in patterns for m in re.finditer(pattern, s)]
+    if len(hits) != 1:
+        return None
+    m = hits[0]
+    if re.search(r"[\d+\-] $", s[max(0, m.start(1) - 2):m.start(1)]):
+        return None
+    return integer(m[1])
+
+
+def coordinate(s, axis):
+    return one(
+        s,
+        rf"\b{axis}(?: *[:=] *| )" + NUMBER + r" METROS\b",
+        NUMBER + rf" METROS {axis}\b(?! *[:=\-]| A (?:SUR|OESTE)\b| \d)",
+    )
+
+
+def side(s, axis):
+    return one(
+        s,
+        axis + r"(?: UTM)? (?:MEDIRAN|MIDEN|DE) " + NUMBER + r" METROS\b",
+        NUMBER + r" METROS (?:DE LARGO )?(?:EN EL SENTIDO|(?:EN|DE) ORIENTACION(?: UTM)?|LOS LADOS ORIENTADOS DE) " + axis,
+    )
+
+
+def area(s, square):
+    mentions = list(re.finditer(NUMBER + r" HECTAREAS\b", s))
+    if not mentions:
+        return None
+    values = {integer(m[1]) for m in mentions}
+    if len(values) != 1:
+        return None
+    for m in mentions:
+        prefix = s[max(0, m.start() - 35):m.start()]
+        if re.search(r"[\d+\-] $", prefix):
+            return None
+        if len(mentions) > 1 and not re.search(r"\b(?:SUPERFICIE|AREA) (?:TOTAL )?(?:DE )?$", prefix):
+            if not (square and prefix.endswith(" DE ")):
+                return None
+    return values.pop()
+
+
+def normalize(s):
+    s = re.sub(r"\bU\.? *T\.? *M\.?(?![A-Z])", "UTM", s.replace("–", "-").replace("—", "-"))
+    s = re.sub(r"\bPUNTO MEDIO (?:YA INDICADO|SENALADO)\b", "REFERENCIA ANTERIOR", s)
+    s = re.sub(r"(?<=\d,00)\.- (?=MTS?\b)", " ", s)
+    s = re.sub(r"(?<=\d) (?:MTS?|M)\b\.?", " METROS", s)
+    s = re.sub(r"(?<=\d) HAS?\b\.?", " HECTAREAS", s)
+    # Only the two explicit side lengths in words, never dates or coordinates.
+    s = re.sub(r"\bMEDIRAN (DOS )?MIL METROS\b",
+               lambda m: "MEDIRAN 2000 METROS" if m[1] else "MEDIRAN 1000 METROS", s)
+    # One metric unit shared by a matched pair of cardinal directions.
+    paired = r"(" + NS + r" MEDIRAN [0-9.]{1,12})(?= Y DE " + EW + r" MEDIRAN [0-9.]{1,12} METROS\b)"
+    s = re.sub(paired, r"\1 METROS", s)
+    s = re.sub(r"\bDATUM (?:PROVISORIO (?:SUDAMERICANO )?|SUDAMERICANO )LA CANOA (?:DE )?1956\b",
+               "DATUM PSAD56", s)
+    s = re.sub(r"\bWGS[ -]?1984\b", "WGS84", s)
+    return re.sub(r"\b(PSAD|WGS)[ -](56|84)\b", r"\1\2", s)
+
+
 def review(text: str, cve: str) -> dict:
     normalized = unicodedata.normalize("NFD", text.upper())
     s = " ".join("".join(c for c in normalized if not unicodedata.combining(c)).split())
@@ -13,66 +87,53 @@ def review(text: str, cve: str) -> dict:
     if not re.fullmatch(r"[0-9]{5,10}", cve) or set(codes) != {cve}:
         raise ValueError("CVE ausente, ambiguo o distinto del solicitado")
     out = {"cve": cve, "status": "revisar", "ring_utm_m": None}
-    # Keep references to the same midpoint, but never merge two real coordinate pairs.
-    s = re.sub(r"\bU\.?\s*T\.?\s*M\.?(?![A-Z])", "UTM", s)
-    s = re.sub(r"\bPUNTO MEDIO YA INDICADO\b", "REFERENCIA ANTERIOR", s)
+    s = normalize(s)
     if (not re.search(r"\bPEDIMENTO\b", s) or s.count("PUNTO MEDIO") != 1 or "UTM" not in s
             or re.search(r"\b(?:MANIFESTACION|SOLICITUD DE MENSURA|PUNTO DE INTERES|PUNTOS MEDIOS)\b", s)):
+        out["reason"] = "Tipo de acto o punto medio ambiguo"
         return out
 
-    # Thousands use dots. Accept a decimal comma only when the fraction is zero.
-    num = r"(?<![\w.,+-])(\d{1,3}(?:\.\d{3}){1,2}|\d{1,8})(?:,(\d{1,6}))?"
-    def value(*patterns):
-        matches = [pair for pattern in patterns for pair in re.findall(pattern, s)]
-        if len(matches) != 1:
-            return None
-        whole, fraction = matches[0]
-        if fraction.strip("0"):
-            return None
-        return int(whole.replace(".", ""))
-
-    def coordinate(axis):
-        return value(
-            rf"\b{axis}\s*[:=]\s*" + num + r"\s*METROS\b",
-            num + rf"\s*METROS\s+{axis}\b(?!\s*[:=–—-]|\s+A\s+(?:SUR|OESTE)\b)",
-        )
-
-    n, e = coordinate("NORTE"), coordinate("ESTE")
+    n, e = coordinate(s, "NORTE"), coordinate(s, "ESTE")
     if n is None or e is None:
-        out["reason"] = "Coordenadas ausentes, ambiguas o con fracciones de metro"
+        out["reason"] = ("Coordenadas ausentes, ambiguas o con fracciones de metro"
+                         if re.search(r"\b(?:HUSO|ZONA|DATUM|PSAD56|WGS84)\b", s)
+                         else "Confirmar datum y huso en el original")
         return out
     # Match candidateSchema in src/lib/cadastre/bulletinLayer.ts before batching.
     if not (3_000_000 <= n <= 8_100_000 and 90_000 <= e <= 910_000):
         out["reason"] = "Coordenadas fuera del rango de publicación"
         return out
     out.update(north_m=n, east_m=e)
-    length = r"(?: UTM)? (?:MEDIRAN|MIDEN|DE) " + num + r" METROS\b"
-    before = num + r" METROS EN EL SENTIDO "
-    ns = r"\bNORTE(?: A | *[-–—] *)SUR\b"
-    ew = r"\bESTE(?: A | *[-–—] *)OESTE\b"
-    h = value(ns + length, before + ns)
-    w = value(ew + length, before + ew)
-    ha = value(num + r" HECTAREAS\b")
-    if not (h and w and ha and "RECTANGULO" in s and h * w == ha * 10000):
+    h, w = side(s, NS), side(s, EW)
+    shapes = set(re.findall(r"\b(?:CUADRADO|RECTANGULO)\b", s))
+    square = "CUADRADO" in shapes
+    ha = area(s, square)
+    if not (len(shapes) == 1 and h and w and ha and (not square or h == w) and h * w == ha * 10000):
         out["reason"] = "Verificar forma, lados y superficie declarada"
         return out
     if h > 50_000 or w > 50_000 or ha > 5_000:
         out["reason"] = "Dimensiones o superficie fuera del rango de publicación"
         return out
     out.update(area_ha=ha, width_m=w, height_m=h)
-    s = re.sub(r"\bDATUM (?:PROVISORIO )?SUDAMERICANO LA CANOA (?:DE )?1956\b", "DATUM PSAD56", s)
-    s = re.sub(r"\b(PSAD|WGS)[ -](56|84)\b", r"\1\2", s)
     if re.search(r"\bDATUM\b(?! *[:=]? *(?:PSAD56|WGS84)\b)|\b(?:NAD[ -]?\d+|SAD[ -]?69|SIRGAS)\b", s):
-        return out
-    zones = set(re.findall(r"\b(?:HUSO|ZONA)\s*[:=]?\s*(\d{1,2})(?=[SN]?\b)", s))
-    datums = {d.replace(" ", "") for d in re.findall(r"\b(?:PSAD ?56|WGS ?84|SAD ?69|SIRGAS)\b", s)}
-    if len(zones) != 1 or not zones <= {"18", "19"} or len(datums) != 1 or not datums <= {"PSAD56", "WGS84"}:
         out["reason"] = "Confirmar datum y huso en el original"
         return out
-    if re.search(r"\b(?:(?:HUSO|ZONA) *[:=]? *\d+|HEMISFERIO)[ ,°:-]*(?:NORTE|N)\b", s):
+    refs = re.findall(r"\b(?:HUSO|ZONA) *[:=]? *(\d+)([A-Z]*)\b", s)
+    zones = {z for z, _ in refs}
+    datums = set(re.findall(r"\b(?:PSAD56|WGS84)\b", s))
+    if (len(zones) != 1 or not zones <= {"18", "19"} or len(datums) != 1
+            or any(suffix not in ("", "S", "SUR", "H") for _, suffix in refs)
+            or re.search(r"\b(?:HUSO|ZONA) *[:=]? *\d+[A-Z]*(?:[.,]\d| *(?:/|Y|O|-|,) *\d)", s)):
+        out["reason"] = "Confirmar datum y huso en el original"
+        return out
+    north = r"\b(?:(?:HUSO|ZONA) *[:=]? *\d+[A-Z]*|HEMISFERIO)[ (,°:-]*(?:NORTE|N)\b(?! *[:=] *\d)"
+    if re.search(north, s):
         out["reason"] = "Hemisferio norte incompatible con el catastro chileno"
         return out
-    if re.search(r"\b(?:HUSO|ZONA) *[:=]? *\d+(?:[.,/]\d|[A-RT-Z])", s):
+    # H is the 40°S–32°S latitude band. Stay strictly inside it even at the
+    # extremes of the admitted eastings; leave borderline values for review.
+    if any(suffix == "H" for _, suffix in refs) and not (datums == {"WGS84"} and 5_580_000 <= n <= 6_440_000):
+        out["reason"] = "Banda UTM incompatible con el punto"
         return out
     out.update(datum=datums.pop(), zone=int(zones.pop()), status="candidato_para_revision")
     out["ring_utm_m"] = [[e + dx*w/2, n + dy*h/2] for dx, dy in

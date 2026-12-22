@@ -163,6 +163,7 @@ def generar(directorio, fecha=None, edicion=None, limite=MAX_FILAS, *, leer_pdf=
                   and (edicion is None or identidad(a)[1] == edicion)][:limite]
 
     errores = nuevos = 0
+    rechazos = Counter()
     for i, aviso in enumerate(pendientes):
         if i:
             pausa(0.5)
@@ -174,8 +175,9 @@ def generar(directorio, fecha=None, edicion=None, limite=MAX_FILAS, *, leer_pdf=
             errores += 1
             continue
         try:
-            r = project(aviso["pdf"], lambda _: texto)
+            r = project(aviso["pdf"], lambda _: texto, rechazos=rechazos)
         except ValueError:  # Documento sin CVE inequívoco.
+            rechazos["Verificar CVE"] += 1
             continue
         if r:
             c = geometria(dict(datum=r["datum"], huso=r["zone"], este=r["east_m"], norte=r["north_m"],
@@ -187,7 +189,10 @@ def generar(directorio, fecha=None, edicion=None, limite=MAX_FILAS, *, leer_pdf=
         raise RuntimeError("No se pudo leer ningún PDF")
     candidatos = [guardados[cve] for cve in avisos if cve in guardados]
     guardar(destino, dict(version=1, fuente="bom-cl-pdf", actualizado=ultimo.isoformat(), candidatos=candidatos))
-    return dict(intentos=len(pendientes), errores=errores, nuevos=nuevos, candidatos=len(candidatos))
+    resumen = dict(intentos=len(pendientes), errores=errores, nuevos=nuevos, candidatos=len(candidatos))
+    if rechazos:
+        resumen["revisar"] = dict(rechazos)
+    return resumen
 
 
 def agotar_plazo(*_):
