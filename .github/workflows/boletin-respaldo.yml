@@ -1,0 +1,61 @@
+name: Respaldo del Boletín Minero
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/boletin-respaldo.yml"
+      - "scripts/boletin-respaldo.mjs"
+      - "scripts/publicar-boletin-git.sh"
+      - "src/lib/cadastre/officialBulletin.ts"
+      - "tests/boletin/comprobar-respaldo.mjs"
+  schedule:
+    - cron: "43 13,21 * * *"
+  workflow_dispatch:
+    inputs:
+      fecha:
+        description: "Fecha YYYY-MM-DD para recuperar una edición (vacío para la vigente)"
+        required: false
+        type: string
+      edicion:
+        description: "Número de edición correspondiente a la fecha"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  probar:
+    if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.BOM_GIT_ENABLED == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: bash -n scripts/publicar-boletin-git.sh
+      - run: node --experimental-strip-types --test tests/boletin/comprobar-respaldo.mjs
+
+  publicar:
+    needs: probar
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && vars.BOM_GIT_ENABLED == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: publicar-boletin-cl
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Archivar solo el índice público en data/boletin-cl
+        env:
+          FECHA: ${{ inputs.fecha }}
+          EDICION: ${{ inputs.edicion }}
+        run: bash scripts/publicar-boletin-git.sh
