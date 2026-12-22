@@ -1,14 +1,7 @@
+import { InvestorNav } from "@/features/investor/PortfolioOverview";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
-import {
-  ArrowLeft,
-  RefreshCw,
-  CheckCircle2,
-  Clock,
-  XCircle,
-  FileText,
-  CircleDashed,
-} from "lucide-react";
+import { RefreshCw, CheckCircle2, Clock, XCircle, FileText, CircleDashed } from "lucide-react";
 import { BrandButton } from "@/components/brand";
 import { toast } from "sonner";
 import { getMyInvestmentHistory } from "@/lib/investors.functions";
@@ -79,13 +72,7 @@ function MyInvestmentsPage() {
 
   return (
     <PlatformPage>
-      <Link
-        to="/dashboard"
-        className="mb-3 inline-flex min-h-11 items-center gap-2 text-xs text-content-muted hover:text-accent-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-brand"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Volver al inicio
-      </Link>
+      <InvestorNav />
       <PageHeader
         eyebrow="Capital · Inversiones"
         title="Portafolio y cartola"

@@ -1,3 +1,4 @@
+import { InvestorNav, PortfolioAllocation } from "@/features/investor/PortfolioOverview";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -78,6 +79,7 @@ export function InvestorHome({ name, children }: { name: string; children?: Reac
   return (
     <div data-theme="im-light" className="min-h-full bg-surface text-content">
       <main className="mx-auto max-w-7xl space-y-6 p-4 pb-24 md:p-7">
+        <InvestorNav />
         <header className="space-y-4 border-b border-hairline pb-6">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-content-subtle">
             Geocapitals · Espacio del inversionista
@@ -92,10 +94,10 @@ export function InvestorHome({ name, children }: { name: string; children?: Reac
               </p>
             </div>
             <Link
-              to="/proyectos"
+              to="/dashboard/investments"
               className="inline-flex items-center gap-2 rounded-md bg-accent-brand px-4 py-2.5 text-sm font-medium text-accent-brand-contrast"
             >
-              Explorar proyectos <ArrowRight className="h-4 w-4" />
+              Ver mi portafolio <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
@@ -118,10 +120,14 @@ export function InvestorHome({ name, children }: { name: string; children?: Reac
               note="Serie preferente emitida por la SPV de cada proyecto."
             />
             <PatrimonioCell
-              label="Tickets en curso"
+              label="Órdenes en curso"
               value={
                 wallet.data
-                  ? usd(wallet.data.totals.pending)
+                  ? String(
+                      wallet.data.tickets.filter(
+                        (t) => !["settled", "cancelled", "rejected"].includes(t.status),
+                      ).length,
+                    )
                   : wallet.isError
                     ? "No disponible"
                     : "—"
@@ -131,6 +137,26 @@ export function InvestorHome({ name, children }: { name: string; children?: Reac
           </div>
         </header>
 
+        {wallet.isError ? (
+          <div role="status">
+            No pudimos actualizar el portafolio.{" "}
+            <BrandButton variant="ghost" onClick={() => void wallet.refetch()}>
+              Reintentar
+            </BrandButton>
+          </div>
+        ) : positions?.positions.length ? (
+          <section>
+            <h2 className="sr-only">Mi portafolio</h2>
+            <PortfolioAllocation positions={positions.positions} />
+          </section>
+        ) : wallet.data ? (
+          <p className="text-sm text-content-subtle">
+            Aún no tienes posiciones confirmadas en sociedades de proyecto. Puedes explorar las
+            rondas o revisar tus participaciones por unidades.
+          </p>
+        ) : (
+          <p role="status">Consultando portafolio…</p>
+        )}
         {children && (
           <details className="rounded-lg border border-hairline bg-surface">
             <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-content marker:hidden">
@@ -365,7 +391,7 @@ export function InvestorHome({ name, children }: { name: string; children?: Reac
 
 function PatrimonioCell({ label, value, note }: { label: string; value: string; note: string }) {
   return (
-    <div className="bg-surface-3 p-4 md:p-5">
+    <div className="min-w-0 break-words bg-surface-3 p-4 tabular-nums md:p-5">
       <p className="text-[11px] text-content-subtle">{label}</p>
       <p className="mt-1 font-serif text-2xl text-content md:text-3xl">{value}</p>
       <p className="mt-1 text-[11px] text-content-subtle">{note}</p>

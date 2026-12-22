@@ -1,9 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { InvestorNav } from "@/features/investor/PortfolioOverview";
+import { useAuth } from "@/hooks/useAuth";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { ArrowLeft, Coins, Plus, TrendingUp, Wallet, Users, Info, Loader2 } from "lucide-react";
+import { Coins, Plus, TrendingUp, Wallet, Users, Info, Loader2 } from "lucide-react";
 import { useProjects } from "@/hooks/useProjects";
 import {
   listOfferings,
@@ -40,12 +42,7 @@ function OfferingsPage() {
   return (
     <div className="container mx-auto p-4 md:p-6 max-w-6xl">
       <header className="mb-4">
-        <Link
-          to="/dashboard"
-          className="inline-flex items-center gap-1 text-[11px] font-mono text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="w-3 h-3" /> Dashboard
-        </Link>
+        <InvestorNav />
         <h1 className="text-xl md:text-2xl font-bold mt-1 flex items-center gap-2">
           <Coins className="w-5 h-5 text-gold" /> Tokenización de activos
         </h1>
@@ -173,9 +170,11 @@ function BrowseTab() {
 
 // ---------- Mis participaciones ----------
 function HoldingsTab() {
+  const { user } = useAuth();
   const listFn = useServerFn(listMyHoldings);
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["my-holdings"],
+    queryKey: ["my-holdings", user?.id],
+    enabled: !!user,
     queryFn: () => listFn(),
   });
   const totals = useMemo(() => {
@@ -198,7 +197,11 @@ function HoldingsTab() {
 
   return (
     <>
-      <div className="grid grid-cols-3 gap-2 mb-4">
+      <p className="mb-3 text-sm">
+        Estos compromisos incluyen suscripciones pendientes y confirmadas. Las acciones de
+        sociedades de proyecto se muestran en Portafolio.
+      </p>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
         <Stat icon={Wallet} label="Compromisos" value={String(totals.count)} />
         <Stat icon={Coins} label="Unidades" value={totals.units.toLocaleString("es-CL")} />
         <Stat icon={TrendingUp} label="Monto" value={fmtUsd(totals.amount)} />
