@@ -34,6 +34,8 @@ export function parseIndex(html: string, page: URL) {
   const section = page.searchParams.get("subseccion") ?? "7099";
   const links = new Set<string>();
   const rows = [];
+  let region: string | null = null;
+  let provincia: string | null = null;
   let start = 0;
   for (const a of html.matchAll(/<a\b[^>]*?\bhref\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
     const href = a[1].replace(/&amp;/gi, "&");
@@ -58,6 +60,25 @@ export function parseIndex(html: string, page: URL) {
       throw new Error("PDF no corresponde a la edición o CVE");
     const before = html.slice(start, a.index);
     start = a.index + a[0].length;
+    // The official table groups notices by subsection, region and province.
+    // Only read heading cells. A name in a notice can itself begin with "REGIÓN".
+    for (const cell of before.matchAll(/<td\b([^>]*)>([\s\S]*?)<\/td\s*>/gi)) {
+      const attr = cell[1].match(/\sclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+      if (!attr) continue;
+      const level = (attr[1] ?? attr[2] ?? attr[3]).match(/(?:^|\s)title([345])(?:\s|$)/)?.[1];
+      if (!level) continue;
+      const text = plain(cell[2]);
+      const heading = /^[\p{L}\p{M} .'’–-]{1,120}$/u.test(text) ? text : "";
+      if (level === "5") {
+        provincia = region ? (heading.match(/^Provincia (?:de|del) (.+)$/i)?.[1] ?? null) : null;
+      } else {
+        region =
+          level === "4" && /^REGI[OÓ]N (?:DE |DEL |METROPOLITANA\b)/i.test(heading)
+            ? heading
+            : null;
+        provincia = null;
+      }
+    }
     const segments = plain(before.replace(/<\/?(?:tr|li|p|h[1-6]|div)\b[^>]*>/gi, " | "))
       .split("|")
       .map((s) => s.trim())
@@ -72,6 +93,8 @@ export function parseIndex(html: string, page: URL) {
       publication_date: iso,
       publication_type: types.get(section)!,
       source_url: "https://www.diariooficial.interior.gob.cl" + url.pathname,
+      region,
+      provincia,
       concession_name: named ? parts[0] : null,
       holder_name: named ? parts[1] : null,
       raw_payload: { edition, section, cve, label: label.slice(-300) },
@@ -136,6 +159,11 @@ export async function fetchOfficialIndex(read = fetch, issue?: { date: string; e
         prev.holder_name !== row.holder_name)
     )
       throw new Error("CVE contradictorio en el índice oficial");
+    // Keep only geography shared by every occurrence, even if the CVE appears again.
+    if (prev) {
+      if (prev.region !== row.region) row.region = null;
+      if (!row.region || prev.provincia !== row.provincia) row.provincia = null;
+    }
     unique.set(row.content_hash, row);
   }
   return Array.from(unique.values());

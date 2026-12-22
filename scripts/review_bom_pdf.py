@@ -36,8 +36,12 @@ def review(text: str, cve: str) -> dict:
         )
 
     n, e = coordinate("NORTE"), coordinate("ESTE")
-    if not (n and e and 1_000_000 <= n <= 9_999_999 and 100_000 <= e <= 900_000):
+    if n is None or e is None:
         out["reason"] = "Coordenadas ausentes, ambiguas o con fracciones de metro"
+        return out
+    # Match candidateSchema in src/lib/cadastre/bulletinLayer.ts before batching.
+    if not (3_000_000 <= n <= 8_100_000 and 90_000 <= e <= 910_000):
+        out["reason"] = "Coordenadas fuera del rango de publicación"
         return out
     out.update(north_m=n, east_m=e)
     length = r"(?: UTM)? (?:MEDIRAN|DE) " + num + r" METROS\b"
@@ -47,8 +51,11 @@ def review(text: str, cve: str) -> dict:
     if not (h and w and ha and "RECTANGULO" in s and h * w == ha * 10000):
         out["reason"] = "Verificar forma, lados y superficie declarada"
         return out
+    if h > 50_000 or w > 50_000 or ha > 5_000:
+        out["reason"] = "Dimensiones o superficie fuera del rango de publicación"
+        return out
     out.update(area_ha=ha, width_m=w, height_m=h)
-    s = re.sub(r"\bDATUM SUDAMERICANO LA CANOA 1956\b", "DATUM PSAD56", s)
+    s = re.sub(r"\bDATUM (?:PROVISORIO )?SUDAMERICANO LA CANOA 1956\b", "DATUM PSAD56", s)
     zones = set(re.findall(r"\b(?:HUSO|ZONA)\s*[:=]?\s*(\d{1,2})(?=[SN]?\b)", s))
     datums = {d.replace(" ", "") for d in re.findall(r"\b(?:PSAD ?56|WGS ?84|SAD ?69|SIRGAS)\b", s)}
     if len(zones) != 1 or not zones <= {"18", "19"} or len(datums) != 1 or not datums <= {"PSAD56", "WGS84"}:
