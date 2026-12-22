@@ -1,24 +1,20 @@
+import { useContext } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
-import {
-  LayoutDashboard,
-  Briefcase,
-  Handshake,
-  FileSignature,
-  Menu,
-  Compass,
-  Wallet,
-} from "lucide-react";
+import { LayoutDashboard, Briefcase, Menu, Compass, Wallet, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { WorkspaceActions } from "@/features/home/workspaceActions";
 
-type Slot = {
-  to?: string;
-  search?: Record<string, string>;
-  icon: typeof LayoutDashboard;
-  label: string;
-  badge?: number;
-  onClick?: () => void;
-  matchPrefix?: boolean;
-};
+type Slot = { to: string; icon: LucideIcon; short: string; label: string; wallet?: boolean };
+const home = { to: "/dashboard", icon: LayoutDashboard, short: "Inicio", label: "Inicio" };
+const investorSlots: Slot[] = [
+  home,
+  { to: "/proyectos", icon: Compass, short: "Explorar", label: "Explorar" },
+  { to: "/dashboard/investments", icon: Briefcase, short: "Portafolio", label: "Portafolio" },
+  { to: "/dashboard/investments", icon: Wallet, short: "Wallet", label: "Wallet", wallet: true },
+];
+
+const itemClass =
+  "relative min-w-0 min-h-11 flex-1 flex flex-col gap-0.5 items-center justify-center text-[11px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-brand";
 
 export function MobileBottomNav({
   onMoreClick,
@@ -27,151 +23,58 @@ export function MobileBottomNav({
 }: {
   onMoreClick: () => void;
   catastroAlerts?: number;
-  /** "investor": navegación contextual de 4 destinos para rol inversionista. */
   variant?: "default" | "investor";
 }) {
   const location = useLocation();
-
-  if (variant === "investor") {
-    const slots: Slot[] = [
-      { to: "/dashboard", icon: LayoutDashboard, label: "Inicio" },
-      { to: "/proyectos", icon: Compass, label: "Explorar" },
-      { to: "/dashboard/investments", icon: Briefcase, label: "Portafolio" },
-      {
-        to: "/dashboard/investments",
-        search: { vista: "wallet" },
-        icon: Wallet,
-        label: "Wallet",
-      },
-    ];
-    return (
-      <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur border-t border-hairline flex items-stretch"
-        style={{
-          height: "calc(56px + env(safe-area-inset-bottom))",
-          paddingBottom: "env(safe-area-inset-bottom)",
-        }}
-        role="navigation"
-        aria-label="Navegación del inversionista"
-      >
-        {slots.map((s) => {
-          const Icon = s.icon;
-          const vista = (location.search as Record<string, unknown>)?.vista;
-          const samePath = location.pathname === s.to;
-          // Portafolio activo solo sin vista=wallet; Wallet solo con vista=wallet.
-          const active =
-            s.label === "Wallet"
-              ? samePath && vista === "wallet"
-              : s.label === "Portafolio"
-                ? samePath && vista !== "wallet"
-                : samePath;
-          return (
-            <Link
-              key={s.label}
-              to={s.to}
-              search={s.search as never}
-              className="relative flex-1 min-h-[44px] flex flex-col items-center justify-center active:scale-95 transition-transform"
-            >
-              <span
-                className={cn(
-                  "absolute top-0 left-1/2 -translate-x-1/2 w-6 h-0.5 rounded-full transition-colors",
-                  active ? "bg-accent-brand" : "bg-transparent",
-                )}
-              />
-              <Icon
-                className={cn("w-5 h-5", active ? "text-accent-brand" : "text-content-subtle")}
-              />
-              <span
-                className={cn(
-                  "text-[10px] font-mono mt-0.5",
-                  active ? "text-accent-brand" : "text-content-subtle",
-                )}
-              >
-                {s.label}
-              </span>
-            </Link>
-          );
-        })}
-      </nav>
-    );
-  }
-
-  // Deals-first: el negocio a un tap; mapa/3D/catastro viven en "Más".
-  const slots: Slot[] = [
-    { to: "/dashboard", icon: LayoutDashboard, label: "Home" },
-    { to: "/dashboard/deals", icon: Briefcase, label: "Deals", matchPrefix: true },
-    { to: "/dashboard/trades", icon: Handshake, label: "Trades", matchPrefix: true },
-    { to: "/dashboard/documentos", icon: FileSignature, label: "Docs", matchPrefix: true },
-    { icon: Menu, label: "Más", onClick: onMoreClick, badge: catastroAlerts },
-  ];
-
-  const isActive = (s: Slot) => {
-    if (!s.to) return false;
-    if (s.matchPrefix)
-      return location.pathname === s.to || location.pathname.startsWith(s.to + "/");
-    return location.pathname === s.to;
-  };
-
+  const actions = useContext(WorkspaceActions);
+  const investor = variant === "investor";
+  const slots: Slot[] = investor ? investorSlots : [home, ...actions.slice(0, 3)];
+  const path = location.pathname.replace(/\/$/, "");
+  const wallet = (location.search as Record<string, unknown>).vista === "wallet";
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-bg-panel/95 backdrop-blur border-t border-border flex items-stretch"
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
-      role="navigation"
-      aria-label="Navegación principal"
+      aria-label={investor ? "Navegación del inversionista" : "Navegación principal"}
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur border-t border-hairline flex text-content-muted"
+      style={{
+        height: "calc(60px + env(safe-area-inset-bottom))",
+        paddingBottom: "env(safe-area-inset-bottom)",
+      }}
     >
-      {slots.map((s, i) => {
-        const Icon = s.icon;
-        const active = isActive(s);
-        const inner = (
-          <>
-            <span
-              className={cn(
-                "absolute top-0 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full transition-opacity",
-                active ? "bg-signal-cyan opacity-100" : "opacity-0",
-              )}
-            />
-            <Icon
-              className={cn(
-                "w-5 h-5 transition-colors",
-                active ? "text-signal-cyan" : "text-text-dim",
-              )}
-            />
-            <span
-              className={cn(
-                "text-[10px] font-mono mt-0.5 transition-colors",
-                active ? "text-signal-cyan" : "text-text-dim",
-              )}
-            >
-              {s.label}
-            </span>
-            {s.badge && s.badge > 0 ? (
-              <span className="absolute top-1 right-1/2 translate-x-[18px] min-w-[14px] h-3.5 px-1 rounded-full bg-signal-amber text-background text-[9px] font-bold leading-[14px] text-center tabular-nums">
-                {s.badge > 9 ? "9+" : s.badge}
-              </span>
-            ) : null}
-          </>
-        );
-        const className =
-          "relative flex-1 flex flex-col items-center justify-center active:scale-95 transition-transform";
-        if (s.to) {
-          return (
-            <Link key={i} to={s.to} className={className}>
-              {inner}
-            </Link>
-          );
-        }
+      {slots.map(({ to, short, label, icon: Icon, wallet: walletTab }) => {
+        const active =
+          (path === to || (to !== home.to && path.startsWith(to + "/"))) &&
+          (!investor || to !== "/dashboard/investments" || wallet === !!walletTab);
+        const portfolio = investor && to === "/dashboard/investments" && !walletTab;
         return (
-          <button
-            key={i}
-            type="button"
-            onClick={s.onClick}
-            className={className}
-            aria-label={s.label}
+          <Link
+            key={short}
+            to={to}
+            search={walletTab ? { vista: "wallet" } : undefined}
+            activeOptions={{
+              exact: to === home.to || portfolio,
+              includeSearch: (portfolio && wallet) || !!walletTab,
+            }}
+            aria-label={short === label ? label : short + " · " + label}
+            className={cn(itemClass, active && "text-im-cobalt-deep font-semibold")}
           >
-            {inner}
-          </button>
+            {active && <span className="absolute top-0 w-7 h-0.5 rounded-full bg-accent-brand" />}
+            <Icon aria-hidden="true" className="size-5" />
+            {short}
+          </Link>
         );
       })}
+      {!investor && (
+        <button type="button" className={itemClass} onClick={onMoreClick} aria-haspopup="dialog">
+          <Menu className="size-5" aria-hidden="true" />
+          Más
+          {catastroAlerts > 0 && (
+            <span className="absolute top-1 left-1/2 ml-1.5 rounded-full bg-im-cobalt-deep text-accent-brand-contrast px-1 text-[10px]">
+              <span className="sr-only">Alertas de catastro: </span>
+              {catastroAlerts > 9 ? "9+" : catastroAlerts}
+            </span>
+          )}
+        </button>
+      )}
     </nav>
   );
 }

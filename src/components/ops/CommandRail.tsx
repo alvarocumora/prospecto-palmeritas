@@ -65,7 +65,8 @@ export function CommandRail({
     }
   }, [collapsedGroups]);
 
-  const expanded = pinned || hover;
+  const [focused, setFocused] = useState(false);
+  const expanded = pinned || hover || focused;
 
   // Preserve original group ordering by tracking first appearance.
   const groupOrder: string[] = [];
@@ -90,13 +91,20 @@ export function CommandRail({
 
   return (
     <aside
+      data-pinned={pinned}
+      onFocus={(event) => {
+        if (event.target.matches(":focus-visible")) setFocused(true);
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      }}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       className={cn(
-        "hidden md:flex fixed top-9 bottom-6 left-0 z-30 flex-col bg-bg-panel border-r border-border transition-[width] duration-200 ease-out overflow-hidden",
+        "peer hidden md:flex fixed top-9 bottom-6 left-0 z-30 flex-col bg-bg-panel border-r border-border transition-[width] duration-200 ease-out overflow-hidden",
         expanded ? "w-60" : "w-14",
       )}
-      aria-label="Command rail"
+      aria-label="Barra lateral"
     >
       {brand && (
         <div
@@ -129,8 +137,8 @@ export function CommandRail({
                 <button
                   type="button"
                   onClick={() => toggleGroup(group)}
-                  className="w-full flex items-center justify-between px-3 pt-1.5 pb-1 text-[9px] font-mono uppercase tracking-[0.14em] text-text-dim hover:text-text-mono transition-colors"
-                  aria-expanded={!isCollapsed}
+                  className="w-full flex items-center justify-between px-3 pt-1.5 pb-1 text-[10px] font-mono uppercase tracking-[0.14em] text-content-muted hover:text-content-muted transition-colors"
+                  aria-expanded={showItems}
                 >
                   <span>{group}</span>
                   <span
@@ -154,19 +162,19 @@ export function CommandRail({
                       to={it.to}
                       title={it.label}
                       aria-label={it.label}
-                      aria-current={active ? "page" : undefined}
+                      activeOptions={{ exact: it.exact, includeSearch: false }}
                       className={cn(
-                        "group relative flex items-center h-8 mx-1.5 rounded-[3px] font-mono text-[11px] transition-colors",
+                        "group relative flex items-center h-10 mx-1.5 rounded-md text-sm focus-visible:outline-2 focus-visible:outline-accent-brand transition-colors",
                         expanded ? "gap-2.5 px-2.5" : "justify-center px-0",
                         active
-                          ? "bg-bg-elevated text-signal-cyan"
-                          : "text-text-mono hover:bg-bg-elevated/70 hover:text-foreground",
+                          ? "bg-accent-brand-subtle/25 text-content font-semibold"
+                          : "text-content-muted hover:bg-bg-elevated/70 hover:text-foreground",
                       )}
                     >
                       {/* Active indicator bar */}
                       <span
                         className={cn(
-                          "absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-r-sm bg-signal-cyan transition-opacity",
+                          "absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-r-sm bg-im-cobalt-deep transition-opacity",
                           active ? "opacity-100" : "opacity-0",
                         )}
                       />
@@ -204,7 +212,8 @@ export function CommandRail({
         <button
           type="button"
           onClick={() => setPinned((v) => !v)}
-          className="inline-flex items-center justify-center w-7 h-6 rounded-[2px] text-text-dim hover:text-foreground hover:bg-bg-elevated transition-colors"
+          className="inline-flex items-center justify-center w-7 h-6 rounded-[2px] text-content-muted hover:text-foreground hover:bg-bg-elevated transition-colors"
+          aria-pressed={pinned}
           title={pinned ? "Soltar barra (auto-collapse)" : "Fijar barra abierta"}
           aria-label={pinned ? "Soltar barra" : "Fijar barra"}
         >

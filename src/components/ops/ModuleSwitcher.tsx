@@ -31,19 +31,20 @@ export function ModuleSwitcher({
 
   return (
     <div className={cn("px-2 py-2 border-b border-border/60", className)}>
-      <div className="text-[9px] font-mono uppercase tracking-[0.14em] text-text-dim mb-1.5 px-1">
+      <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-content-muted mb-1.5 px-1">
         {locale === "es" ? "Módulo" : "Module"}
       </div>
       <div className="flex flex-col gap-1">
         {!single && (
           <button
             type="button"
+            aria-pressed={selected === "all"}
             onClick={() => onSelect("all")}
             className={cn(
-              "flex items-center gap-2 h-7 px-2 rounded-[2px] text-[11px] font-mono transition-colors",
+              "flex items-center gap-2 h-11 md:h-8 px-2 rounded-[2px] text-sm transition-colors",
               selected === "all"
-                ? "bg-signal-cyan/15 text-signal-cyan border-l-2 border-signal-cyan"
-                : "text-text-mono hover:bg-bg-elevated",
+                ? "bg-accent-brand-subtle/25 text-content font-semibold border-l-2 border-im-cobalt-deep"
+                : "text-content-muted hover:bg-bg-elevated",
             )}
           >
             <LayoutGrid className="w-3 h-3" />
@@ -57,13 +58,14 @@ export function ModuleSwitcher({
             <button
               key={m.key}
               type="button"
+              aria-pressed={active}
               onClick={() => onSelect(m.key)}
               title={locale === "es" ? (m.description_es ?? "") : (m.description_en ?? "")}
               className={cn(
-                "flex items-center gap-2 h-7 px-2 rounded-[2px] text-[11px] font-mono transition-colors text-left",
+                "flex items-center gap-2 h-11 md:h-8 px-2 rounded-[2px] text-sm transition-colors text-left",
                 active
-                  ? "bg-signal-cyan/15 text-signal-cyan border-l-2 border-signal-cyan"
-                  : "text-text-mono hover:bg-bg-elevated",
+                  ? "bg-accent-brand-subtle/25 text-content font-semibold border-l-2 border-im-cobalt-deep"
+                  : "text-content-muted hover:bg-bg-elevated",
               )}
             >
               <Icon className="w-3 h-3 shrink-0" />
