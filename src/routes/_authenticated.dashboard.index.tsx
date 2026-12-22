@@ -22,7 +22,6 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { useProjects } from "@/hooks/useProjects";
 import { useOnboardingStatus } from "@/hooks/useOnboardingStatus";
-import { useMyModules, type ModuleInfo } from "@/hooks/useMyModules";
 import { OnboardingWizard } from "@/features/onboarding/OnboardingWizard";
 import { InvestorHome } from "@/features/home/InvestorHome";
 import { ActiveProjectCard } from "@/features/home/ActiveProjectCard";
@@ -38,7 +37,7 @@ import { cn } from "@/lib/utils";
 // técnica del proyecto activo vive en /dashboard/mission.
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
-  head: () => ({ meta: [{ title: "Centro de Negocios — Geocapitals" }] }),
+  head: () => ({ meta: [{ title: "Inicio — GeoCapitals" }] }),
   validateSearch: (s: Record<string, unknown>): { locked?: string } =>
     typeof s.locked === "string" ? { locked: s.locked } : {},
 
@@ -74,7 +73,6 @@ function BusinessHome() {
   const { projects, active } = useProjects();
   const { isComplete: onboardingComplete, refresh: refreshOnboarding } = useOnboardingStatus();
   const { locked } = Route.useSearch();
-  const { data: myModules } = useMyModules();
   const locale: "es" | "en" =
     (profile as { language?: string } | null)?.language === "en" ? "en" : "es";
   const name = formatName(profile?.display_name ?? user?.email?.split("@")[0] ?? "");
@@ -100,32 +98,7 @@ function BusinessHome() {
   return (
     <div data-theme="im-light" className="min-h-full bg-background text-foreground">
       <div className="p-4 md:p-6 max-w-[1400px] mx-auto pb-20 md:pb-8 space-y-5">
-        <header className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <div className="text-[10px] uppercase tracking-wider font-mono text-muted-foreground">
-              Centro de Negocios
-            </div>
-            <h1 className="text-2xl md:text-3xl font-bold mt-1">Hola{name ? `, ${name}` : ""}.</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Deals, commodities, firmas y envíos — tu operación completa en una pantalla.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              to="/dashboard/trades"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary text-primary-foreground text-sm hover:opacity-90"
-            >
-              <Plus className="w-4 h-4" /> Nuevo trade
-            </Link>
-            <Link
-              to="/dashboard/documentos"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-border text-sm hover:bg-accent"
-            >
-              <FileSignature className="w-4 h-4" /> Enviar NDA
-            </Link>
-          </div>
-        </header>
-
+        <RoleQuickStart name={name} />
         {locked && (
           <div className="rounded-md border border-signal-amber/50 bg-signal-amber/10 px-3 py-2 text-xs text-signal-amber">
             {locale === "es"
@@ -135,36 +108,6 @@ function BusinessHome() {
         )}
 
         <ActiveProjectCard project={active} />
-        <RoleQuickStart />
-
-        {myModules && myModules.modules.length > 1 && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {myModules.modules.map((m: ModuleInfo) => (
-              <Link
-                key={m.key}
-                to={
-                  m.key === "commodities"
-                    ? "/dashboard/trades"
-                    : m.key === "capital"
-                      ? "/dashboard/deals"
-                      : "/dashboard/projects"
-                }
-                className="rounded-md border border-border bg-bg-secondary/30 p-3 hover:border-primary/60 hover:bg-accent/40 transition-colors"
-              >
-                <div className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                  {locale === "es" ? "Módulo" : "Module"}
-                </div>
-                <div className="text-sm font-semibold mt-0.5">
-                  {locale === "es" ? m.name_es : m.name_en}
-                </div>
-                <div className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                  {locale === "es" ? m.description_es : m.description_en}
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-
         {needsOnboarding && (
           <details className="rounded-xl border border-hairline bg-surface">
             <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-content">
