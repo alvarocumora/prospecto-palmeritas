@@ -20,6 +20,7 @@ import { getPublicRounds } from "@/lib/wallet.functions";
 import { getTerminalProject } from "@/features/terminal/terminalProjects";
 import { DealFlow } from "@/features/marketing/DealFlow";
 import { getPublicListings } from "@/lib/publicListings.functions";
+import { RoundComparison } from "@/features/proyectos/RoundComparison";
 import { ListingsMap } from "@/features/proyectos/ListingsMap";
 import { QueryError } from "@/components/ui/QueryError";
 import palmerasImg from "@/assets/project-palmeras.jpg.asset.json";
@@ -181,6 +182,20 @@ function ProyectosPage() {
           </a>
         ))}
       </nav>
+      {rounds.isError ? (
+        <div role="status" className="mb-8 flex flex-wrap items-center gap-3 text-sm">
+          No pudimos consultar las condiciones de las rondas.
+          <BrandButton variant="outline" onClick={() => void rounds.refetch()}>
+            Reintentar comparación
+          </BrandButton>
+        </div>
+      ) : rounds.isLoading ? (
+        <p role="status" className="mb-8 text-sm">
+          Consultando condiciones de las rondas…
+        </p>
+      ) : (
+        <RoundComparison rounds={rounds.data ?? []} />
+      )}
       {[
         {
           key: "explotacion",
