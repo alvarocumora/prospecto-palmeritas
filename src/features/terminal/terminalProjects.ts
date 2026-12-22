@@ -5,10 +5,10 @@ import { getFicha, type ProjectFicha } from "@/lib/investor/fichas";
 export type TerminalTabKey = "mapa" | "explotacion" | "simulador" | "satelital" | "dataroom";
 
 const TERMINAL_TABS: ReadonlyArray<{ key: TerminalTabKey; label: string; short: string }> = [
-  { key: "mapa", label: "Geología y evidencias", short: "Geología" },
-  { key: "explotacion", label: "Plan minero y explotación", short: "Explotación" },
+  { key: "mapa", label: "Geología y evidencias", short: "Mapa" },
+  { key: "explotacion", label: "Plan minero y explotación", short: "Plan" },
   { key: "simulador", label: "Tesis económica y simulador", short: "Inversión" },
-  { key: "satelital", label: "Análisis satelital", short: "Satelital" },
+  { key: "satelital", label: "Análisis satelital", short: "Satélite" },
   { key: "dataroom", label: "Data room", short: "Data room" },
 ];
 

@@ -198,19 +198,36 @@ function LosVerdesScene({
       });
     return { project: { id, name: "Los Verdes", center: data.center, bbox: data.bbox }, layers };
   }, [query.data, mining.data, anomalies.data, emit]);
-  if (query.isError)
-    return (
-      <p role="alert" className="p-6 text-content-subtle">
-        No fue posible cargar las capas de Los Verdes.
-      </p>
-    );
   return (
-    <ProjectSceneFrame
-      project={input?.project ?? LOSVERDES_FALLBACK_PROJECT}
-      layers={input?.layers ?? []}
-      view={view}
-      onViewChange={onViewChange}
-    />
+    <>
+      {(!input || query.isError) && (
+        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 bg-surface-2 px-3 py-2 text-sm text-content md:px-6">
+          <p role={query.isError ? "alert" : "status"}>
+            {input
+              ? "No se pudieron actualizar las capas. Se muestra la última consulta disponible."
+              : query.isError
+                ? "No se cargaron las capas de Los Verdes. La ubicación es aproximada y no delimita el proyecto."
+                : "Cargando capas de Los Verdes. Ubicación inicial aproximada."}
+          </p>
+          {query.isError && (
+            <button
+              type="button"
+              className="min-h-11 shrink-0 rounded-md border border-im-cobalt-deep px-3 text-im-cobalt-deep focus-visible:outline-2"
+              disabled={query.isFetching}
+              onClick={() => void query.refetch()}
+            >
+              {query.isFetching ? "Cargando…" : "Reintentar"}
+            </button>
+          )}
+        </div>
+      )}
+      <ProjectSceneFrame
+        project={input?.project ?? LOSVERDES_FALLBACK_PROJECT}
+        layers={input?.layers ?? []}
+        view={view}
+        onViewChange={onViewChange}
+      />
+    </>
   );
 }
 

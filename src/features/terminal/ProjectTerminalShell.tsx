@@ -4,7 +4,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getTilamaReport } from "@/lib/tilama.functions";
-import { FileText, Landmark, Loader2, MapPin, ShieldCheck } from "lucide-react";
+import { FileText, Landmark, Loader2, ArrowDown, ArrowUp, ShieldCheck } from "lucide-react";
 import { Eyebrow } from "@/components/brand";
 import { UnifiedProjectScene } from "@/components/geo/UnifiedProjectScene";
 import { ProjectDocsMenu } from "@/components/documents/ProjectDocsMenu";
@@ -25,13 +25,8 @@ const TerminalSimulator = lazy(() =>
   import("./TerminalSimulator").then((m) => ({ default: m.TerminalSimulator })),
 );
 
-import {
-  terminalTabForProject,
-  terminalTabsForProject,
-  listTerminalProjects,
-  type TerminalProject,
-  type TerminalTabKey,
-} from "./terminalProjects";
+import type { TerminalProject, TerminalTabKey } from "./terminalProjects";
+import { ProjectHeader } from "./ProjectHeader";
 
 // Visores y paneles pesados: se cargan sólo cuando su pestaña está activa.
 const CholquiTargetsSummary = lazy(() =>
@@ -117,7 +112,6 @@ export function ProjectTerminalShell({
   view?: ProjectView;
   amount?: number;
 }) {
-  const projects = listTerminalProjects();
   const { ficha } = project;
   const navigate = useNavigate();
   const showScene = tab === "mapa" || tab === "explotacion";
@@ -137,104 +131,48 @@ export function ProjectTerminalShell({
 
   return (
     <div data-theme="im-light" className="min-h-screen bg-surface text-content">
-      {/* Barra superior del terminal: selector de activo + métricas clave */}
-      <header className="sticky top-0 z-30 bg-surface-inverse text-white border-b border-white/10">
-        <div className="max-w-[1320px] mx-auto px-4 md:px-6">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 py-3">
-            <nav
-              aria-label="Volver a la plataforma"
-              className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em]"
-            >
-              <Link
-                to="/"
-                className="inline-flex min-h-11 items-center text-white/60 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+      <ProjectHeader project={project} tab={tab} view={view} amount={amount} />
+      <main id="visor" className="scroll-mt-12 pb-6">
+        <div className="border-b border-hairline bg-surface">
+          <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-x-4 px-3 md:px-6">
+            <p className="py-2 text-xs text-content-muted sm:text-sm">{ficha.stage}</p>
+            {tab === "mapa" && (
+              <a
+                href="#antecedentes"
+                className="inline-flex min-h-11 items-center gap-1.5 font-medium text-sm text-im-cobalt-deep hover:underline focus-visible:outline-2"
               >
-                Inicio
-              </Link>
-              <span aria-hidden="true" className="text-white/30">
-                /
-              </span>
-              <Link
-                to="/terminal"
-                className="inline-flex min-h-11 items-center text-white hover:text-white/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-              >
-                GeoTerminal
-              </Link>
-            </nav>
-
-            <nav
-              aria-label="Seleccionar proyecto"
-              className="order-last sm:order-none w-full sm:w-auto flex items-center gap-1.5 overflow-x-auto -mx-1 px-1 pb-1 sm:pb-0"
-            >
-              {projects.map((p) => (
-                <Link
-                  key={p.slug}
-                  to="/terminal/$slug"
-                  params={{ slug: p.slug }}
-                  search={{ tab: terminalTabForProject(tab, p.slug), view }}
-                  aria-current={p.slug === project.slug ? "page" : undefined}
-                  className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-3 py-2 rounded-full text-xs font-mono uppercase tracking-wider border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
-                    p.slug === project.slug
-                      ? "bg-white text-content border-white"
-                      : "border-white/25 text-white/70 hover:text-white hover:border-white/60"
-                  }`}
-                >
-                  {p.ficha.code}
-                </Link>
-              ))}
-            </nav>
-
-            <div className="ml-auto flex items-center gap-5 text-[11px] font-mono text-white/70">
-              <span>{ficha.commodity}</span>
-              <span className="hidden sm:inline">{ficha.region}</span>
-              <span className="hidden md:inline">Ticket {fmtUsd0(ficha.minTicketUsd)}</span>
-            </div>
+                Ver antecedentes <ArrowDown className="size-4" aria-hidden="true" />
+              </a>
+            )}
           </div>
-
-          <div className="pb-3">
-            <h1 className="font-display text-2xl md:text-3xl text-white">{ficha.name}</h1>
-            <p className="text-[12px] text-white/60 mt-0.5 flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5" />
-              {ficha.region}, {ficha.country} · {ficha.stage}
-            </p>
-          </div>
-
-          {/* Pestañas ejecutivas: misma pantalla, sin recarga */}
-          <nav aria-label="Secciones del proyecto" className="flex gap-1 overflow-x-auto -mb-px">
-            {terminalTabsForProject(project.slug).map((t) => (
-              <Link
-                key={t.key}
-                to="/terminal/$slug"
-                params={{ slug: project.slug }}
-                search={{
-                  ...simulationSearch,
-                  tab: t.key,
-                  view: t.key === "explotacion" && tab !== t.key ? "3d" : view,
-                }}
-                aria-label={t.label}
-                aria-current={t.key === tab ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center whitespace-nowrap px-4 py-2.5 text-[12px] font-mono uppercase tracking-wider border-b-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
-                  t.key === tab
-                    ? "border-white text-white"
-                    : "border-transparent text-white/55 hover:text-white"
-                } ${t.key === "satelital" ? "ml-2 border-l border-l-white/20 sm:ml-auto" : ""}`}
-              >
-                <span className="hidden sm:inline">{t.label}</span>
-                <span className="sm:hidden">{t.short}</span>
-              </Link>
-            ))}
-          </nav>
         </div>
-      </header>
-
-      <main className="py-6 space-y-6">
         {(mapVisited || showScene) && (
-          <div hidden={!showScene}>
+          <div className="isolate" hidden={!showScene}>
             <UnifiedProjectScene slug={project.slug} view={view} onViewChange={setView} />
           </div>
         )}
-        <div className="max-w-[1320px] mx-auto px-4 md:px-6 space-y-6">
-          {tab === "mapa" && <GeologyEvidence project={project} />}
+        <div className="max-w-[1320px] mx-auto px-4 md:px-6 pt-5 space-y-6">
+          {tab === "mapa" && (
+            <section
+              id="antecedentes"
+              aria-labelledby="evidence-heading"
+              tabIndex={-1}
+              className="scroll-mt-16 space-y-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-x-3 border-b border-hairline pb-2">
+                <h2 id="evidence-heading" className="font-serif text-2xl md:text-3xl">
+                  Antecedentes de {ficha.name}
+                </h2>
+                <a
+                  href="#visor"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-im-cobalt-deep hover:underline focus-visible:outline-2"
+                >
+                  Volver al mapa <ArrowUp className="size-4" aria-hidden="true" />
+                </a>
+              </div>
+              <GeologyEvidence project={project} />
+            </section>
+          )}
           {tab === "explotacion" && (
             <Suspense fallback={<Loading label="Cargando plan minero" />}>
               <CholquiMinePlanPanel />
@@ -260,6 +198,13 @@ export function ProjectTerminalShell({
 }
 
 function GeologyEvidence({ project }: { project: TerminalProject }) {
+  if (project.slug === "palmeras")
+    return (
+      <div className="rounded-lg border border-hairline p-5">
+        <Eyebrow>Datos declarados por el titular</Eyebrow>
+        <p className="mt-3">{project.ficha.stageDetail}</p>
+      </div>
+    );
   return (
     <>
       {project.slug === "cholqui" && (
