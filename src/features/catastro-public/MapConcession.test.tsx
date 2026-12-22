@@ -40,7 +40,9 @@ vi.mock("@/features/catastro-project/CatastroProjectPage", () => ({
   CatastroProjectPage: () => null,
 }));
 vi.mock("@/features/catastro-workbench/CatastroWorkbench", () => ({
-  CatastroWorkbench: () => null,
+  CatastroWorkbench: ({ onClose }: { onClose: () => void }) => (
+    <button onClick={onClose}>Cerrar herramientas</button>
+  ),
 }));
 vi.mock("./PublicCatastroShell", () => ({
   PublicCatastroShell: ({ children }: { children: ReactNode }) => <>{children}</>,
@@ -131,7 +133,7 @@ it("encuadra la geometría, permite deslizar la ficha y retira el contorno", asy
   );
   expect(map.fitBounds).toHaveBeenCalledWith(
     [-71, -30, -70, -29],
-    expect.objectContaining({ padding: expect.objectContaining({ bottom: 310 }) }),
+    expect.objectContaining({ padding: expect.objectContaining({ bottom: 325 }) }),
   );
   const handle = screen.getByText("Ampliar");
   fireEvent.touchStart(handle, { touches: [{ clientY: 520 }] });
@@ -183,6 +185,52 @@ it("conserva la fuente y las coincidencias si falla la página siguiente", async
     fireEvent.click(screen.getByLabelText("Consultar directamente en SERNAGEOMIN"));
     await screen.findByText("LEONOR 2");
     expect(search.mock.calls.at(-1)?.[0].data).toMatchObject({ source: "sernageomin", offset: 0 });
+  } finally {
+    log.mockRestore();
+    client.clear();
+  }
+});
+
+it("alterna paneles, conserva la búsqueda y devuelve el foco sin WebGL", async () => {
+  const Page = Route.options.component as ComponentType;
+  const client = new QueryClient();
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    render(
+      <QueryClientProvider client={client}>
+        <Page />
+      </QueryClientProvider>,
+    );
+    await screen.findByText(/Mapa no disponible/);
+    const input = screen.getByRole("textbox", { name: /Buscar por nombre/ });
+    const region = screen.getByRole("region", { name: "Búsqueda de concesiones" });
+    fireEvent.change(input, { target: { value: "Palmeras" } });
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(region).toHaveClass("hidden");
+    const open = screen.getByRole("button", { name: "Buscar y filtrar" });
+    expect(open).toHaveFocus();
+    const legend = screen.getByRole("button", { name: "Leyenda" });
+    fireEvent.click(legend);
+    expect(legend).toHaveAttribute("aria-expanded", "true");
+    const tools = screen.getByRole("button", { name: "Herramientas catastrales" });
+    fireEvent.click(tools);
+    expect(tools).toHaveAttribute("aria-expanded", "true");
+    expect(screen.queryByRole("button", { name: "Leyenda" })).toBeNull();
+    fireEvent.click(screen.getByText("Cerrar herramientas"));
+    expect(tools).toHaveFocus();
+    fireEvent.click(open);
+    expect(region).not.toHaveClass("hidden");
+    expect(input).toHaveValue("Palmeras");
+    const streets = screen.getByRole("button", { name: "Calles" });
+    fireEvent.click(streets);
+    expect(streets).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Satélite" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    fireEvent.change(screen.getByLabelText("País del catastro"), { target: { value: "PE" } });
+    expect(screen.getByText("Fuente · INGEMMET")).toBeVisible();
+    expect(screen.queryByTitle("Filtros")).toBeNull();
   } finally {
     log.mockRestore();
     client.clear();

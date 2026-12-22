@@ -1,3 +1,4 @@
+import { MapToolbar } from "@/features/catastro-public/MapToolbar";
 import { MapConcession } from "@/features/catastro-public/MapConcession";
 import { bulletinId, statusClass, completeFeatures } from "@/lib/cadastre/searchFlow";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -6,14 +7,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useInfiniteQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import {
-  Wrench,
-  Route as RouteIcon,
   Search,
   Layers,
   SlidersHorizontal,
-  Satellite,
-  Map as MapIcon,
-  LocateFixed,
   ChevronDown,
   X,
   Ghost,
@@ -22,7 +18,10 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { BulletinLayer } from "@/features/catastro-public/BulletinLayer";
-import { CatastroWorkbench } from "@/features/catastro-workbench/CatastroWorkbench";
+import {
+  CatastroWorkbench,
+  type DesignSeed,
+} from "@/features/catastro-workbench/CatastroWorkbench";
 import { PublicCatastroShell } from "@/features/catastro-public/PublicCatastroShell";
 import { CatastroProjectPage } from "@/features/catastro-project/CatastroProjectPage";
 import { useProjects } from "@/hooks/useProjects";
@@ -75,11 +74,11 @@ function CatastroUnificado() {
 
 function CatastroModeTabs({ active }: { active: "explorar" | "proyecto" }) {
   const cls = (on: boolean) =>
-    `px-3 py-1 rounded text-[11px] font-mono transition-colors ${
-      on ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+    `flex-1 min-h-11 grid place-items-center rounded-md text-sm transition-colors ${
+      on ? "bg-im-cobalt-deep text-white" : "text-muted-foreground hover:text-foreground"
     }`;
   return (
-    <div className="inline-flex gap-1 rounded-md border border-border bg-background/95 p-1 shadow-sm">
+    <div className="flex gap-1 rounded-lg bg-surface p-1">
       <Link to="/catastro/mapa" search={{}} className={cls(active === "explorar")}>
         Explorar países
       </Link>
@@ -285,6 +284,12 @@ function rolOf(p: SelectedProps): string {
 
 // Nacional (todo Chile). Distinto de src/components/ops/CatastroMap.tsx, que es
 // el mapa de catastro a nivel de proyecto — no confundir los dos nombres.
+type MapPanel =
+  | { kind: "search" | "map" | "legend" }
+  | { kind: "tools"; preview?: SelectedProps; seed?: DesignSeed }
+  | { kind: "preview"; properties: SelectedProps }
+  | { kind: "card"; code: string; mode: "locate" | "detail" | "analyze" };
+
 function NationalCatastroMap() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -303,9 +308,40 @@ function NationalCatastroMap() {
   const [term, submit] = useState("");
   const [cve, setCve] = useState("");
   const [revision, bump] = useState(0);
-  const [card, openCard] = useState<{ code: string; mode: "locate" | "detail" | "analyze" } | null>(
-    null,
-  );
+  const [panel, setPanel] = useState<MapPanel>({ kind: "search" });
+  const searchOpen = panel.kind === "search";
+  const toolsOpen = panel.kind === "tools";
+  const editing = useRef(false);
+  const selected =
+    panel.kind === "preview" ? panel.properties : panel.kind === "tools" ? panel.preview : null;
+  const searchButton = useRef<HTMLButtonElement>(null);
+  const toolsButton = useRef<HTMLButtonElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const closeTools = () => {
+    setPanel({ kind: "map" });
+    toolsButton.current?.focus();
+  };
+  const dismissPanel = () => {
+    if (panel.kind === "tools" && panel.preview) {
+      setPanel({ kind: "tools", seed: panel.seed });
+      toolsButton.current?.focus();
+      return;
+    }
+    setPanel({ kind: "map" });
+    searchButton.current?.focus();
+  };
+  const showSearch = () => {
+    setPanel({ kind: "search" });
+    requestAnimationFrame(() => searchInput.current?.focus({ preventScroll: true }));
+  };
+  const preview = (properties: SelectedProps) => {
+    if (editing.current) return;
+    setPanel((current) =>
+      current.kind === "tools"
+        ? { ...current, preview: properties }
+        : { kind: "preview", properties },
+    );
+  };
   const trigger = useRef<HTMLButtonElement | null>(null);
   const [q, setQ] = useState("");
   const [needsZoom, setNeedsZoom] = useState(false);
@@ -325,19 +361,14 @@ function NationalCatastroMap() {
   }, []);
   const [showEliminadas, setShowEliminadas] = useState<boolean>(!!search.elim);
   const [showBulletin, setShowBulletin] = useState(false);
-  const [compact, setCompact] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [showLabels, setShowLabels] = useState(true);
   const [panelOpen, setPanelOpen] = useState(true);
-  const [toolsOpen, setToolsOpen] = useState(false);
-  const [selected, setSelected] = useState<SelectedProps | null>(null);
   const revealBulletin = useCallback(() => {
-    setSelected(null);
-    setCompact(false);
+    setPanel((current) => (current.kind === "tools" ? current : { kind: "search" }));
     setShowFilters(false);
   }, []);
   const [pais, setPais] = useState<Pais>(search.pais ?? "CL");
-  const [analysisSelection, setAnalysisSelection] = useState<SelectedProps[]>([]);
 
   const stateRef = useRef({ tipo, situacion, basemap, showEliminadas, navigate, pais });
   stateRef.current = { tipo, situacion, basemap, showEliminadas, navigate, pais };
@@ -637,14 +668,14 @@ function NationalCatastroMap() {
         map.on("click", "concesiones-fill", (e) => {
           if (hitsBulletin(e.point)) return;
           const f = e.features?.[0];
-          if (f?.properties) setSelected({ ...f.properties, __bbox: selectedBounds(f.properties) });
+          if (f?.properties) preview({ ...f.properties, __bbox: selectedBounds(f.properties) });
         });
         map.on("click", "eliminadas-fill", (e) => {
           if (hitsBulletin(e.point)) return;
           if (map!.queryRenderedFeatures(e.point, { layers: ["concesiones-fill"] }).length) return;
           const f = e.features?.[0];
           if (f?.properties)
-            setSelected({
+            preview({
               ...f.properties,
               SITUACION_CONCESION: "ELIMINADA",
               __bbox: selectedBounds(f.properties),
@@ -720,7 +751,7 @@ function NationalCatastroMap() {
       map.flyTo({ center: [cfg.center[1], cfg.center[0]], zoom: cfg.zoom, duration: 1200 });
     firstPais.current = false;
     globalMutation.reset();
-    setSelected(null);
+    setPanel((current) => (current.kind === "preview" ? { kind: "map" } : current));
     void refreshRef.current();
     syncUrlRef.current();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -778,38 +809,46 @@ function NationalCatastroMap() {
     URL.revokeObjectURL(url);
   };
 
-  const filtersActive = region || commune || tipo !== "all" || situacion !== "all";
+  const filtersActive =
+    showEliminadas || region || commune || tipo !== "all" || situacion !== "all";
 
   return (
     <PublicCatastroShell>
-      <div className="relative h-[calc(100dvh-3.5rem)] overflow-hidden">
-        {/* Mapa a pantalla completa */}
+      <div
+        onKeyDown={(e) => {
+          if (e.key !== "Escape" || e.defaultPrevented) return;
+          if (selected || panel.kind === "search") dismissPanel();
+          if (panel.kind === "legend") setPanel({ kind: "map" });
+        }}
+        className="relative isolate h-[calc(100dvh-3.5rem)] overflow-hidden [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-im-cobalt-deep"
+      >
+        <h1 className="sr-only">Mapa de concesiones mineras</h1>
         <div className="absolute inset-0 z-0">
           <div ref={mapRef} className="h-full w-full" />
         </div>
 
-        {/* Panel flotante: búsqueda + filtros + resultados */}
-        <button
-          type="button"
-          aria-expanded={!compact}
-          aria-controls="catastro-search"
-          className="absolute left-2 top-2 z-[501] flex h-10 items-center gap-2 rounded-lg border bg-background/95 px-3 text-xs font-medium shadow print:hidden"
-          onClick={() => {
-            openCard(null);
-            setCompact((v) => !v);
-          }}
-        >
-          {compact ? <Search className="size-4" /> : <ChevronDown className="size-4 rotate-180" />}
-          <span className="max-[420px]:sr-only">
-            {compact ? "Buscar y filtrar" : "Ocultar panel"}
-          </span>
-        </button>
+        <MapToolbar
+          searchOpen={searchOpen}
+          toolsOpen={toolsOpen}
+          filtersActive={pais === "CL" && !!filtersActive}
+          searchButton={searchButton}
+          toolsButton={toolsButton}
+          toggleSearch={searchOpen ? dismissPanel : showSearch}
+          toggleTools={() => (toolsOpen ? closeTools() : setPanel({ kind: "tools" }))}
+          basemap={basemap}
+          setBasemap={setBasemap}
+          showLabels={showLabels}
+          toggleLabels={() => setShowLabels((v) => !v)}
+          locate={locate}
+        />
         <div
           id="catastro-search"
-          className={`absolute top-14 left-2 right-2 sm:right-auto sm:w-[360px] z-[500] flex-col gap-2 max-h-[calc(100%-4rem)] overflow-y-auto overscroll-contain print:hidden ${compact ? "hidden" : "flex"}`}
+          role="region"
+          aria-label="Búsqueda de concesiones"
+          className={`absolute top-16 left-2 right-2 sm:right-auto sm:w-[380px] z-[500] flex-col gap-2 max-h-[min(64%,calc(100%-8rem))] sm:max-h-[calc(100%-9rem)] overflow-y-auto overscroll-contain print:hidden [&>*]:shrink-0 ${searchOpen ? "flex" : "hidden"}`}
         >
-          <div className="rounded-lg border border-border bg-background/95 backdrop-blur shadow-lg">
-            <div className="px-2.5 pt-2.5">
+          <div className="rounded-xl border border-hairline bg-surface shadow-lg">
+            <div className="px-3 pt-3">
               <CatastroModeTabs active="explorar" />
             </div>
             {mapError && (
@@ -822,43 +861,40 @@ function NationalCatastroMap() {
                 )}
               </div>
             )}
-            {/* Jurisdicción */}
-            <div className="px-2.5 pt-2.5 flex flex-wrap gap-1">
-              {(Object.keys(PAISES) as Pais[]).map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  onClick={() => {
-                    if (k !== pais) {
-                      setQ("");
-                      setLiveOnly(false);
-                      setShowBulletin(false);
-                      submit("");
-                      setCve("");
-                      globalMutation.reset();
-                      setPais(k);
-                    }
-                  }}
-                  title={PAISES[k].inst}
-                  className={`px-2 py-1 rounded text-[10px] font-mono border transition-colors ${
-                    pais === k
-                      ? "border-primary text-foreground bg-primary/10"
-                      : "border-border text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {PAISES[k].flag} {PAISES[k].label}
-                </button>
-              ))}
+            <div className="flex items-center justify-between gap-2 px-3 pt-2">
+              <select
+                aria-label="País del catastro"
+                value={pais}
+                className="min-h-11 rounded-md border border-hairline bg-surface px-2 text-base sm:text-sm font-medium"
+                onChange={(event) => {
+                  setQ("");
+                  setLiveOnly(false);
+                  setShowBulletin(false);
+                  submit("");
+                  setCve("");
+                  globalMutation.reset();
+                  setPais(event.target.value as Pais);
+                }}
+              >
+                {(Object.keys(PAISES) as Pais[]).map((k) => (
+                  <option key={k} value={k}>
+                    {PAISES[k].flag} {PAISES[k].label}
+                  </option>
+                ))}
+              </select>
+              <span className="text-xs text-content-muted text-right break-words">
+                Fuente · {PAISES[pais].inst}
+              </span>
             </div>
-            {pais === "CL" && (
-              <p className="px-3 pt-2 text-[11px] text-muted-foreground">
-                Nombre, rol, titular, RUT, comuna o CVE 2867032
-              </p>
-            )}
+            <p className="px-3 pt-2 text-xs text-content-muted">
+              {pais === "CL"
+                ? "Busca por nombre, rol, titular, RUT, comuna o CVE."
+                : "Busca por titular o código."}
+            </p>
             {/* Búsqueda */}
             <div className="p-2.5 flex items-center gap-2">
               <form
-                className="relative flex-1"
+                className="relative min-w-0 flex-1"
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (q.trim().length >= 2) {
@@ -883,12 +919,13 @@ function NationalCatastroMap() {
               >
                 <button
                   aria-label="Buscar"
-                  className="absolute left-0 inset-y-0 px-3"
+                  className="absolute left-0 inset-y-0 w-11 grid place-items-center"
                   type="submit"
                 >
                   <Search className="size-4" />
                 </button>
                 <input
+                  ref={searchInput}
                   value={q}
                   maxLength={120}
                   minLength={2}
@@ -909,7 +946,7 @@ function NationalCatastroMap() {
                       ? "Nombre, rol, comuna, CVE…"
                       : `Titular o código · ${PAISES[pais].inst}`
                   }
-                  className="w-full pl-10 pr-8 py-2 rounded border border-border bg-background font-mono text-xs focus:outline-none focus:border-primary"
+                  className="w-full h-11 pl-11 pr-11 rounded-md border border-hairline bg-surface text-base sm:text-sm focus:border-im-cobalt-deep"
                 />
                 {q && (
                   <button
@@ -923,26 +960,25 @@ function NationalCatastroMap() {
                       globalMutation.reset();
                     }}
                     aria-label="Limpiar búsqueda de concesiones"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-muted-foreground hover:text-foreground"
+                    className="absolute right-0 inset-y-0 w-11 grid place-items-center text-muted-foreground hover:text-foreground"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                 )}
               </form>
-              <button
-                type="button"
-                onClick={() => setShowFilters((v) => !v)}
-                title="Filtros"
-                className={`p-2 rounded border transition-colors ${
-                  showFilters || filtersActive
-                    ? "border-primary text-primary bg-primary/10"
-                    : "border-border text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <SlidersHorizontal className="w-4 h-4" />
-              </button>
+              {pais === "CL" && (
+                <button
+                  type="button"
+                  onClick={() => setShowFilters((v) => !v)}
+                  aria-expanded={showFilters}
+                  aria-label="Filtros"
+                  title="Filtros"
+                  className={`grid size-11 shrink-0 place-items-center rounded-md border ${showFilters || filtersActive ? "border-im-cobalt-deep text-im-cobalt-deep bg-accent-brand-subtle/25" : "border-hairline text-content"}`}
+                >
+                  <SlidersHorizontal className="size-4" />
+                </button>
+              )}
             </div>
-
             {pais === "CL" && (
               <BulletinLayer
                 key={cve + ":" + revision}
@@ -952,10 +988,9 @@ function NationalCatastroMap() {
                 onPick={revealBulletin}
                 onLocate={() => {
                   if (mapObjRef.current && mapObjRef.current.getContainer().clientWidth <= 700)
-                    setCompact(true);
+                    dismissPanel();
                 }}
                 toggle={() => {
-                  setSelected(null);
                   setShowBulletin((v) => !v);
                 }}
               />
@@ -1105,8 +1140,9 @@ function NationalCatastroMap() {
             <div className="rounded-lg border border-border bg-background/95 backdrop-blur shadow-lg overflow-hidden flex flex-col min-h-0">
               <button
                 type="button"
+                aria-expanded={panelOpen}
                 onClick={() => setPanelOpen((v) => !v)}
-                className="w-full px-3 py-2 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-muted-foreground border-b border-border"
+                className="min-h-11 w-full px-3 py-2 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-muted-foreground border-b border-border"
               >
                 <span className="flex items-center gap-1.5">
                   <Layers className="w-3 h-3" /> Resultados
@@ -1172,14 +1208,11 @@ function NationalCatastroMap() {
                             {(["locate", "detail", "analyze"] as const).map((mode) => (
                               <button
                                 key={mode}
-                                className="border rounded min-h-10 hover:bg-muted disabled:opacity-40"
+                                className="border rounded min-h-11 hover:bg-muted disabled:opacity-40"
                                 disabled={mode === "locate" && !mapReady}
                                 onClick={(e) => {
                                   trigger.current = e.currentTarget;
-                                  setSelected(null);
-                                  setCompact(true);
-                                  setToolsOpen(false);
-                                  openCard({ code: r.code, mode });
+                                  setPanel({ kind: "card", code: r.code, mode });
                                 }}
                               >
                                 {
@@ -1221,100 +1254,76 @@ function NationalCatastroMap() {
           )}
         </div>
 
-        {card && (
+        {mapError && !searchOpen && (
+          <div
+            role="alert"
+            className="absolute left-2 top-16 z-[400] max-w-[min(22rem,calc(100%-1rem))] rounded-lg bg-amber-100 text-amber-950 p-3 text-xs shadow print:hidden"
+          >
+            {mapError}{" "}
+            {mapReady && (
+              <button type="button" className="underline" onClick={() => void refreshRef.current()}>
+                Reintentar
+              </button>
+            )}
+          </div>
+        )}
+        {panel.kind === "card" && (
           <MapConcession
-            key={card.code}
-            {...card}
+            key={panel.code}
+            code={panel.code}
+            mode={panel.mode}
             map={mapReady ? mapObjRef.current : null}
             close={() => {
-              openCard(null);
-              setCompact(false);
-              requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+              setPanel({ kind: "search" });
+              requestAnimationFrame(() =>
+                (trigger.current?.isConnected ? trigger.current : searchInput.current)?.focus({
+                  preventScroll: true,
+                }),
+              );
             }}
           />
         )}
-        {toolsOpen && (
-          <div className="absolute top-2 right-14 bottom-24 sm:bottom-3 left-2 sm:left-auto sm:w-[380px] z-[600] print:hidden">
+        {panel.kind === "tools" && (
+          <div
+            role="region"
+            hidden={!!selected}
+            aria-label="Mesa catastral"
+            className="absolute bottom-9 inset-x-2 h-[min(58%,calc(100%-7rem))] min-[900px]:left-auto min-[900px]:right-14 min-[900px]:w-[390px] min-[900px]:top-16 min-[900px]:h-auto z-[600] print:hidden"
+          >
             <CatastroWorkbench
               map={mapReady ? mapObjRef.current : null}
-              onClose={() => setToolsOpen(false)}
+              onClose={closeTools}
+              editing={editing}
+              seed={panel.seed ?? null}
             />
           </div>
         )}
 
-        {/* Controles de mapa: basemap + geolocalización */}
-        <div className="absolute top-2 right-2 z-[500] flex flex-row sm:flex-col gap-0.5 sm:gap-2 print:hidden">
-          <button
-            type="button"
-            onClick={() => {
-              openCard(null);
-              setToolsOpen((v) => !v);
-            }}
-            title="Herramientas: pedimento, prelación, boletín"
-            aria-label="Herramientas catastrales"
-            className={`p-2 rounded-lg border border-border backdrop-blur shadow-lg self-end ${toolsOpen ? "bg-primary text-primary-foreground" : "bg-background/95 text-muted-foreground hover:text-foreground"}`}
+        {selected && (
+          <div
+            role="region"
+            aria-label="Resumen de concesión"
+            className="absolute bottom-9 inset-x-2 min-[900px]:left-auto min-[900px]:right-14 min-[900px]:w-[350px] z-[500] max-h-[min(50%,calc(100%-7rem))] min-[900px]:max-h-[calc(100%-7rem)] overflow-y-auto overscroll-contain rounded-xl border border-hairline bg-surface shadow-lg p-4 print:hidden"
           >
-            <Wrench className="w-4 h-4" />
-          </button>
-          <div className="rounded-lg border border-border bg-background/95 backdrop-blur shadow-lg flex overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setBasemap("satelite")}
-              title="Satélite"
-              className={`p-2 ${basemap === "satelite" ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              <Satellite className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setBasemap("calles")}
-              title="Calles"
-              className={`p-2 border-l border-border ${basemap === "calles" ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              <MapIcon className="w-4 h-4" />
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowLabels((v) => !v)}
-            title={showLabels ? "Ocultar rutas y ciudades" : "Mostrar rutas y ciudades"}
-            aria-pressed={showLabels}
-            className={`p-2 rounded-lg border border-border backdrop-blur shadow-lg self-end ${showLabels ? "bg-primary/10 text-primary" : "bg-background/95 text-muted-foreground hover:text-foreground"}`}
-          >
-            <RouteIcon className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={locate}
-            title="Mi ubicación"
-            className="p-2 rounded-lg border border-border bg-background/95 backdrop-blur shadow-lg text-muted-foreground hover:text-foreground self-end"
-          >
-            <LocateFixed className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Ficha rápida del polígono seleccionado */}
-        {selected && !card && (
-          <div className="absolute bottom-3 right-3 z-[500] w-[280px] max-h-[65dvh] overflow-y-auto max-w-[calc(100%-1.5rem)] rounded-lg border border-border bg-background/95 backdrop-blur shadow-lg p-3 print:hidden">
             <div className="flex items-start justify-between gap-2 mb-2">
               <div className="min-w-0">
-                <div className="text-xs font-mono font-semibold truncate">
+                <div className="font-serif text-xl break-words">
                   {(selected.NOMBRE as string) ?? rolOf(selected)}
                 </div>
                 <div className="text-[10px] font-mono text-muted-foreground">
-                  ROL {rolOf(selected) || "—"}
+                  ROL {rolOf(selected) || "—"} · {PAISES[pais].inst}
                 </div>
               </div>
               <button
                 type="button"
                 aria-label="Cerrar ficha de concesión"
-                onClick={() => setSelected(null)}
-                className="p-0.5 text-muted-foreground hover:text-foreground shrink-0"
+                onClick={dismissPanel}
+                className="size-11 grid place-items-center text-content-muted shrink-0"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
-            <dl className="space-y-1 text-[10px] font-mono">
+            <dl className="space-y-2 text-sm">
               <SelRow k="Titular" v={selected.TITULAR_NOMBRE} />
               <SelRow k="Comuna" v={selected.COMUNA} />
               <SelRow k="Hectáreas" v={selected.HECTAREAS} />
@@ -1333,22 +1342,15 @@ function NationalCatastroMap() {
                   const dead = /ELIMIN|CADUC|EXTING/i.test(
                     String(selected.SITUACION_CONCESION ?? ""),
                   );
-                  setToolsOpen(true);
-                  setTimeout(
-                    () =>
-                      window.dispatchEvent(
-                        new CustomEvent("catastro:design-from", {
-                          detail: {
-                            bbox: selected.__bbox,
-                            label: `${dead ? "Caducada" : "Huella de"} ROL ${rolOf(selected) || "s/r"}`,
-                          },
-                        }),
-                      ),
-                    150,
-                  );
-                  setSelected(null);
+                  setPanel({
+                    kind: "tools",
+                    seed: {
+                      bbox: selected.__bbox as DesignSeed["bbox"],
+                      label: `${dead ? "Caducada" : "Huella de"} ROL ${rolOf(selected) || "s/r"}`,
+                    },
+                  });
                 }}
-                className="mt-2.5 w-full rounded bg-primary px-2 py-1.5 text-[11px] font-mono text-primary-foreground"
+                className="mt-4 min-h-11 w-full rounded-md bg-im-cobalt-deep px-2 text-sm text-white"
               >
                 {/ELIMIN|CADUC|EXTING/i.test(String(selected.SITUACION_CONCESION ?? ""))
                   ? "Diseñar sobre esta caducada"
@@ -1358,11 +1360,10 @@ function NationalCatastroMap() {
             {rolOf(selected) && (
               <button
                 onClick={() => {
-                  openCard({ code: rolOf(selected), mode: "detail" });
-                  setSelected(null);
-                  setCompact(true);
+                  trigger.current = null;
+                  setPanel({ kind: "card", code: rolOf(selected), mode: "detail" });
                 }}
-                className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-mono text-primary hover:underline"
+                className="mt-1 min-h-11 w-full text-sm font-medium text-im-cobalt-deep hover:underline"
               >
                 Ver ficha y analizar
               </button>
@@ -1370,78 +1371,62 @@ function NationalCatastroMap() {
           </div>
         )}
 
-        {analysisSelection.length > 0 && (
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-[500] rounded-lg border border-border bg-background/95 backdrop-blur shadow-lg px-3 py-2 flex items-center gap-3 print:hidden">
-            <div className="text-[10px] font-mono">
-              <strong>{analysisSelection.length}</strong> concesión(es) en análisis
+        <div
+          className={`absolute bottom-9 left-2 z-[400] max-w-[calc(100%-4rem)] rounded-lg border border-hairline bg-surface text-xs text-content shadow-md print:block ${panel.kind === "search" || panel.kind === "map" || panel.kind === "legend" ? "block" : "hidden min-[900px]:block"}`}
+        >
+          <div className="flex items-center gap-3 px-3 min-h-11 print:hidden">
+            {!toolsOpen && (
+              <button
+                type="button"
+                className="flex items-center gap-1.5 min-h-11 font-medium text-im-cobalt-deep"
+                aria-expanded={panel.kind === "legend"}
+                aria-controls="map-legend"
+                onClick={() => setPanel({ kind: panel.kind === "legend" ? "map" : "legend" })}
+              >
+                <Layers className="size-4" /> Leyenda
+              </button>
+            )}
+            <span role="status" className="text-content-muted">
+              {mapError
+                ? "Vista incompleta"
+                : pais !== "CL"
+                  ? PAISES[pais].inst
+                  : needsZoom
+                    ? `Acércate a zoom ${LAYER_MIN_ZOOM}+`
+                    : layerLoading
+                      ? "Cargando concesiones…"
+                      : featureCount != null
+                        ? `${featureCount.toLocaleString("es-CL")} concesiones en vista`
+                        : "SERNAGEOMIN"}
+            </span>
+          </div>
+          <div
+            id="map-legend"
+            className={`max-h-[calc(100dvh-14rem)] overflow-auto border-t border-hairline p-3 space-y-2 print:block print:max-h-none ${panel.kind === "legend" ? "block" : "hidden"}`}
+          >
+            {pais === "CL" ? (
+              <>
+                <LegendRow color={MAP_COLORS.explotacionConst} label="Explotación constituida" />
+                <LegendRow color={MAP_COLORS.exploracionConst} label="Exploración constituida" />
+                <LegendRow
+                  color={MAP_COLORS.explotacionTram}
+                  label="Explotación en trámite (manifestación)"
+                  dashed
+                />
+                <LegendRow
+                  color={MAP_COLORS.exploracionTram}
+                  label="Exploración en trámite (pedimento)"
+                  dashed
+                />
+                <LegendRow color={MAP_COLORS.eliminada} label="Caducada / eliminada" dashed />
+                {showBulletin && <LegendRow color="#fb923c" label="Boletín · en revisión" dashed />}
+              </>
+            ) : (
+              <div className="text-foreground">Simbología oficial de {PAISES[pais].inst}</div>
+            )}
+            <div className="border-t border-hairline pt-2 text-content-muted">
+              Fuente · {PAISES[pais].inst} · Base Esri
             </div>
-            <Link
-              to={"/dashboard/catastro" as never}
-              className="rounded bg-primary px-2 py-1 text-[10px] font-mono text-primary-foreground"
-            >
-              Abrir Mining Intelligence
-            </Link>
-            <button
-              type="button"
-              onClick={() => setAnalysisSelection([])}
-              className="text-[10px] font-mono text-muted-foreground"
-            >
-              Limpiar
-            </button>
-          </div>
-        )}
-
-        {/* Aviso: bajo el zoom mínimo la capa no se solicita */}
-        {needsZoom && !mapError && (
-          <div className="absolute top-16 sm:top-3 left-1/2 -translate-x-1/2 z-[400] px-3 py-2 rounded bg-background/95 border border-border text-[11px] font-mono text-foreground backdrop-blur shadow max-w-[90%] text-center print:hidden">
-            Acércate (zoom {LAYER_MIN_ZOOM}+) para cargar las concesiones — la capa nacional tiene
-            ~103.000 polígonos
-          </div>
-        )}
-
-        {/* Cargando features */}
-        {layerLoading && !needsZoom && (
-          <div className="absolute top-16 sm:top-3 left-1/2 -translate-x-1/2 z-[400] px-3 py-1.5 rounded bg-background/95 border border-border text-[10px] font-mono text-muted-foreground backdrop-blur print:hidden">
-            Cargando concesiones SERNAGEOMIN…
-          </div>
-        )}
-
-        {/* Error del servicio */}
-        {mapError && compact && (
-          <div className="absolute top-16 sm:top-3 left-1/2 -translate-x-1/2 z-[400] max-w-md px-3 py-2 rounded bg-background/95 border border-danger/50 text-[11px] font-mono text-danger backdrop-blur shadow text-center print:hidden">
-            {mapError}
-          </div>
-        )}
-
-        {/* Leyenda + stats + atribución (visible al imprimir) */}
-        <div className="absolute bottom-3 left-3 z-[400] px-2.5 py-2 rounded-lg bg-background/90 border border-border text-[10px] font-mono text-muted-foreground backdrop-blur space-y-1">
-          {pais === "CL" ? (
-            <>
-              <LegendRow color={MAP_COLORS.explotacionConst} label="Explotación constituida" />
-              <LegendRow color={MAP_COLORS.exploracionConst} label="Exploración constituida" />
-              <LegendRow
-                color={MAP_COLORS.explotacionTram}
-                label="Explotación en trámite (manifestación)"
-                dashed
-              />
-              <LegendRow
-                color={MAP_COLORS.exploracionTram}
-                label="Exploración en trámite (pedimento)"
-                dashed
-              />
-              <LegendRow color={MAP_COLORS.eliminada} label="Caducada / eliminada" dashed />
-              {showBulletin && <LegendRow color="#fb923c" label="Boletín · en revisión" dashed />}
-              {featureCount != null && !needsZoom && (
-                <div className="pt-1 border-t border-border/60 text-foreground">
-                  {featureCount.toLocaleString("es-CL")} concesiones en vista
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="text-foreground">Simbología oficial de {PAISES[pais].inst}</div>
-          )}
-          <div className="text-muted-foreground/70">
-            {pais === "CL" ? "SERNAGEOMIN v2" : PAISES[pais].inst} · Esri
           </div>
         </div>
       </div>
@@ -1473,7 +1458,8 @@ function Chip({
     <button
       type="button"
       onClick={onClick}
-      className={`px-2 py-1 rounded text-[10px] font-mono border transition-colors ${
+      aria-pressed={active}
+      className={`min-h-11 px-2 py-1 rounded text-xs border transition-colors ${
         active
           ? "border-primary bg-primary text-primary-foreground"
           : "border-border text-muted-foreground hover:text-foreground hover:border-primary/50"
@@ -1516,7 +1502,14 @@ function SelRow({ k, v, color }: { k: string; v: unknown; color?: string }) {
   return (
     <div className="flex items-center justify-between gap-2">
       <dt className="text-muted-foreground">{k}</dt>
-      <dd className="font-medium truncate" style={color ? { color } : undefined}>
+      <dd className="min-w-0 break-words text-right font-medium">
+        {color && (
+          <span
+            aria-hidden="true"
+            className="mr-1 inline-block size-2 rounded-full"
+            style={{ backgroundColor: color }}
+          />
+        )}
         {v == null || v === "" ? "—" : String(v)}
       </dd>
     </div>

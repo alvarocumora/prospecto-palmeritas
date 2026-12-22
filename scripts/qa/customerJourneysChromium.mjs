@@ -176,7 +176,19 @@ for (const width of [390, 1440]) {
     const search = page.getByPlaceholder(/Nombre, rol, comuna, CVE/i);
     await search.waitFor({ timeout: 15000 });
     assert.ok(await search.isVisible(), "professionals must find concession search without login");
+    await page.locator("canvas, [role=alert]").first().waitFor({ timeout: 30000 });
     await search.fill("Codelco");
+    await page.getByRole("button", { name: "Filtros", exact: true }).click();
+    const commune = page.getByRole("textbox", { name: "Comuna", exact: true });
+    await commune.fill("Calama");
+    await commune.press("Escape");
+    await search.waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: "Leyenda", exact: true }).click();
+    await page.getByText("Explotación constituida", { exact: true }).waitFor();
+    await page.getByRole("button", { name: /Buscar y filtrar/ }).click();
+    assert.equal(await search.inputValue(), "Codelco");
+    assert.equal(await commune.inputValue(), "Calama");
+    await page.getByRole("button", { name: "Filtros", exact: true }).click();
     assert.ok(await page.getByRole("button", { name: "Buscar", exact: true }).isEnabled());
     // Avoid executing live search or modifying customer data in smoke checks.
     await snapshot(page, prefix + "-prospecting");

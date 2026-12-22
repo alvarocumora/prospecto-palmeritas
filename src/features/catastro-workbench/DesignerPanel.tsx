@@ -79,6 +79,7 @@ export function DesignerPanel({
   runAuto,
   busy,
   seedBbox,
+  editing,
   onMeta,
 }: {
   map: MLMap | null;
@@ -87,6 +88,7 @@ export function DesignerPanel({
   runAuto: () => void;
   busy: boolean;
   seedBbox: { bbox: [number, number, number, number]; label: string } | null;
+  editing: { current: boolean };
   onMeta: (m: DesignerHandle) => void;
 }) {
   const [kind, setKind] = useState<SolicitudKind>("pedimento");
@@ -97,18 +99,20 @@ export function DesignerPanel({
   const fetchOcc = useServerFn(getOccupiedInBbox);
   const drawPts = useRef<[number, number][]>([]);
 
-  const utm: Utm | null = useMemo(
-    () => (ped ? utmFor(ped.cornersWgs84.NW[0]) : null),
-    [ped?.huso, ped?.cornersWgs84.NW[0]],
+  const longitude = ped?.cornersWgs84.NW[0];
+  const utm = useMemo(() => (longitude == null ? null : utmFor(longitude)), [longitude]);
+  const rect = useMemo<Rect | null>(
+    () =>
+      ped
+        ? {
+            w: ped.cornersUtm.SW[0],
+            s: ped.cornersUtm.SW[1],
+            e: ped.cornersUtm.NE[0],
+            n: ped.cornersUtm.NE[1],
+          }
+        : null,
+    [ped],
   );
-  const rect: Rect | null = ped
-    ? {
-        w: ped.cornersUtm.SW[0],
-        s: ped.cornersUtm.SW[1],
-        e: ped.cornersUtm.NE[0],
-        n: ped.cornersUtm.NE[1],
-      }
-    : null;
   const maxHa = RULES[kind].maxHa;
 
   const applyRect = (r: Rect, u: Utm, label?: string) => {
@@ -160,9 +164,9 @@ export function DesignerPanel({
       kind === "manifestacion"
         ? cells
         : rect
-          ? new Set(rect && rectHa(rect) <= 5000 ? rectCells(rect) : [])
+          ? new Set(rectHa(rect) <= 5000 ? rectCells(rect) : [])
           : new Set<string>(),
-    [kind, cells, rectKey],
+    [kind, cells, rect],
   );
   const conflicts = useMemo(
     () => (occupied && utm ? conflictingCells(activeCells, occupied, utm) : new Set<string>()),
@@ -275,6 +279,7 @@ export function DesignerPanel({
   // Dibujo (2 esquinas) y edición de celdas por clic.
   useEffect(() => {
     if (!map || mode === "idle") return;
+    editing.current = true;
     map.getCanvas().style.cursor = "crosshair";
     const click = (e: MapMouseEvent) => {
       if (mode === "draw") {
@@ -301,6 +306,7 @@ export function DesignerPanel({
     };
     map.on("click", click);
     return () => {
+      editing.current = false;
       map.off("click", click);
       map.getCanvas().style.cursor = "";
     };
@@ -317,7 +323,7 @@ export function DesignerPanel({
   );
 
   const btn = (on: boolean) =>
-    `flex-1 rounded border px-2 py-1.5 text-xs ${on ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:text-foreground"}`;
+    `flex-1 min-h-11 rounded border px-2 py-1.5 text-xs ${on ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:text-foreground"}`;
 
   return (
     <div className="space-y-3">
@@ -326,6 +332,7 @@ export function DesignerPanel({
           <button
             key={k}
             type="button"
+            aria-pressed={kind === k}
             className={btn(kind === k)}
             onClick={() => {
               setKind(k);
@@ -345,13 +352,14 @@ export function DesignerPanel({
           type="button"
           onClick={runAuto}
           disabled={busy || !map}
-          className="col-span-2 flex items-center justify-center gap-2 rounded bg-primary px-3 py-2 text-sm text-primary-foreground disabled:opacity-50"
+          className="col-span-2 min-h-11 flex items-center justify-center gap-2 rounded bg-im-cobalt-deep px-3 py-2 text-sm text-white disabled:opacity-50"
         >
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Crosshair className="w-4 h-4" />}
           {busy ? "Calculando…" : "Automático: mayor área libre en la vista"}
         </button>
         <button
           type="button"
+          aria-pressed={mode === "draw"}
           className={btn(mode === "draw")}
           onClick={() => {
             drawPts.current = [];
@@ -363,6 +371,7 @@ export function DesignerPanel({
         </button>
         <button
           type="button"
+          aria-pressed={mode === "cells"}
           disabled={kind !== "manifestacion" || !ped}
           className={`${btn(mode === "cells")} disabled:opacity-40`}
           onClick={() => setMode(mode === "cells" ? "idle" : "cells")}
