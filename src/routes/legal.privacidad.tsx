@@ -149,18 +149,21 @@ function PrivacyPage() {
             puedes denegar o revocar el permiso en los ajustes del teléfono. La cámara se utiliza
             para escanear códigos QR y el selector de fotos permite adjuntar imágenes. La aplicación
             utiliza notificaciones locales. El mapa satelital consulta Esri, que recibe la zona
-            consultada y la dirección IP necesaria para servir las imágenes. Al abrir un enlace
-            externo de Google Maps, ese servicio aplica sus propias condiciones. La infraestructura
-            de Veta aloja las cuentas y registros sincronizados. El proyecto está diseñado para
-            restringir el acceso a los miembros autorizados.
+            consultada y la dirección IP necesaria para servir las imágenes. Las cotizaciones de
+            referencia consultan mindicador.cl y gold-api.com; estos servicios reciben la consulta y
+            la dirección IP, sin que la app les envíe tu cuenta. Al abrir un enlace externo de
+            Google Maps, se pueden incluir coordenadas y ese servicio aplica sus propias
+            condiciones. La infraestructura de Veta aloja las cuentas y registros sincronizados. El
+            proyecto está diseñado para restringir el acceso a los miembros autorizados.
           </p>
           <h3 className="text-content">Control y eliminación</h3>
           <p>
             Puedes cerrar sesión desde Cuenta y administrar los permisos del teléfono. La opción de
-            eliminar cuenta está disponible en Cuenta. Los registros compartidos con un proyecto
-            pueden estar sujetos a los requisitos operativos y de conservación de ese proyecto.
-            Solicita acceso, corrección, eliminación o información sobre la conservación de tus
-            datos escribiendo a{" "}
+            eliminar cuenta está disponible en Cuenta; elimina tu cuenta de Veta y los proyectos que
+            creaste, junto con sus bitácoras. Los registros compartidos con un proyecto ajeno pueden
+            estar sujetos a los requisitos operativos y de conservación de ese proyecto. Solicita
+            acceso, corrección, eliminación o información sobre la conservación de tus datos
+            escribiendo a{" "}
             <a className="text-accent-brand" href="mailto:info@geocapitals.com">
               info@geocapitals.com
             </a>
@@ -189,16 +192,19 @@ function PrivacyPage() {
               Location is requested in the foreground for field functions you activate; device
               settings let you deny or revoke permission. The camera scans QR codes, and the photo
               picker lets you attach images. Notifications are local. Esri supplies satellite maps
-              and receives the queried area and network IP address to deliver imagery. Google Maps
-              applies its own terms when you open an external link. Veta infrastructure hosts
-              accounts and synchronized records. Project access is designed to be limited to
-              authorized members.
+              and receives the queried area and network IP address to deliver imagery. Reference
+              prices are requested from mindicador.cl and gold-api.com; those services receive the
+              request and IP address, but the app does not send them your account. External Google
+              Maps links can include coordinates and are subject to that service's own terms. Veta
+              infrastructure hosts accounts and synchronized records. Project access is designed to
+              be limited to authorized members.
             </p>
             <h3 className="text-content">Your controls and deletion</h3>
             <p>
               You can sign out in Account and manage device permissions in settings. Account also
-              offers account deletion. Shared project records may be subject to that project's
-              operational and retention requirements. Contact{" "}
+              offers account deletion, which deletes your Veta account and projects you created
+              together with their logs. Records shared with another person's project may be subject
+              to that project's operational and retention requirements. Contact{" "}
               <a className="text-accent-brand" href="mailto:info@geocapitals.com">
                 info@geocapitals.com
               </a>{" "}
