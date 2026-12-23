@@ -15,12 +15,12 @@ import {
   pctOfSpvCapital,
 } from "@/features/investor/projectTerms";
 
-import satCholqui from "@/assets/sat-cholqui.jpg.asset.json";
-import satLosVerdes from "@/assets/sat-losverdes.jpg.asset.json";
+import cadastreCholqui from "@/assets/cholqui-cadastre-thumbnail.svg";
+import cadastreLosVerdes from "@/assets/losverdes-cadastre-thumbnail.svg";
 
 const PROJECTS = [
-  { slug: "cholqui" as const, name: "Cholqui", image: satCholqui.url },
-  { slug: "losverdes" as const, name: "Los Verdes–Tilama", image: satLosVerdes.url },
+  { slug: "cholqui" as const, name: "Cholqui", image: cadastreCholqui },
+  { slug: "losverdes" as const, name: "Los Verdes–Tilama", image: cadastreLosVerdes },
 ];
 
 const STEPS = [
@@ -76,8 +76,8 @@ export function MiningInvestShowcase() {
           Conoce el activo antes de invertir.
         </h2>
         <p className="mt-3 text-content-muted max-w-2xl text-sm">
-          Explora el mapa, las evidencias y el data room de cada proyecto. La capacidad de 5.000 a
-          15.000 t/mes es declarada por el titular, no producción verificada. Ronda de{" "}
+          Explora el mapa, las evidencias y el data room de cada proyecto. El volumen de 5.000 a
+          15.000 t/mes es declarado por el titular, no producción verificada. Ronda de{" "}
           {usd(ROUND.target)} en {ROUND.shares.toLocaleString("es-CL")} acciones a{" "}
           {usd(ROUND.sharePrice)}.
         </p>
@@ -132,14 +132,18 @@ export function MiningInvestShowcase() {
                 <figure className="bg-[#101d2b]">
                   <img
                     src={p.image}
-                    alt=""
+                    alt={`Contornos catastrales archivados del área de ${p.name}`}
                     loading="lazy"
                     decoding="async"
-                    className="aspect-[5/2] w-full object-cover"
+                    className="aspect-[5/2] w-full object-contain"
                   />
                   <figcaption className="flex flex-wrap justify-between gap-2 px-4 py-2 text-[11px] text-[#c4ced8]">
-                    <span>Imagen de archivo · procedencia por verificar</span>
+                    <span>SERNAGEOMIN / SIGEX · registro catastral archivado</span>
                     <span className="font-mono text-[#e7ac82]">{p.name}</span>
+                    <span className="basis-full">
+                      Contexto visual, no acreditación de pertenencia o dominio. Fecha de
+                      actualización no informada.
+                    </span>
                   </figcaption>
                 </figure>
                 <div className="p-5 sm:p-6">
@@ -162,7 +166,7 @@ export function MiningInvestShowcase() {
                     {getTerminalProject(p.slug)?.ficha.region ?? "Ubicación por verificar"}
                   </div>
                   <div className="mt-3 font-mono text-[11px] uppercase tracking-[0.15em]">
-                    Capacidad declarada · 5.000–15.000 t/mes
+                    Volumen declarado · 5.000–15.000 t/mes
                   </div>
                   <p className="mt-3 text-xs leading-relaxed text-content-muted">
                     {getTerminalProject(p.slug)?.ficha.stageDetail}
