@@ -148,7 +148,8 @@ export async function consultarArchivoBoletin(q: Consulta, read = fetch) {
     return d.avisos.map((v) => aviso(v, e));
   };
   // Four concurrent downloads at most; never fetch the whole historical corpus.
-  for (let i = 0; i < seleccion.length && filas.length <= q.limite; ) {
+  let i = 0;
+  while (i < seleccion.length && filas.length <= q.limite) {
     let fin = Math.min(i + 4, seleccion.length);
     // Keep editions on the same date together so ties have deterministic ordering.
     while (fin < seleccion.length && seleccion[fin].fecha === seleccion[fin - 1].fecha) fin++;
