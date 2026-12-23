@@ -23,7 +23,11 @@ const RESPONSE_HEADERS = {
 };
 
 function json(body: unknown, status = 200) {
-  return Response.json(body, { status, headers: RESPONSE_HEADERS });
+  return Response.json(body, {
+    status,
+    headers:
+      status >= 500 ? { ...RESPONSE_HEADERS, "Cache-Control": "no-store" } : RESPONSE_HEADERS,
+  });
 }
 
 export const Route = createFileRoute("/api/public/boletin-avisos")({
@@ -40,8 +44,17 @@ export const Route = createFileRoute("/api/public/boletin-avisos")({
 
         const { desde, hasta, region, tipo, limite, fuente } = parsed.data;
         const consultarRespaldo = async () => {
-          const { consultarArchivoBoletin } = await import("@/lib/boletinArchivo.server");
-          return json(await consultarArchivoBoletin({ desde, hasta, region, tipo, limite }));
+          try {
+            const { consultarArchivoBoletin } = await import("@/lib/boletinArchivo.server");
+            return json(await consultarArchivoBoletin({ desde, hasta, region, tipo, limite }));
+          } catch (error) {
+            // Archive only: public URLs and validation errors, no DB or user records.
+            console.warn(
+              "[bom-archivo]",
+              error instanceof Error ? error.message.slice(0, 300) : "Error desconocido",
+            );
+            throw error;
+          }
         };
         if (fuente === "archivo") {
           try {

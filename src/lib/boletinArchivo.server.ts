@@ -89,11 +89,21 @@ async function huella(texto: string) {
   return Array.from(bytes, (x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-export async function consultarArchivoBoletin(q: Consulta, read = fetch) {
+// Some worker runtimes require the global fetch receiver. Keep the injectable reader
+// separate without detaching the platform's fetch method.
+const leerRemoto: typeof fetch = (input, init) => globalThis.fetch(input, init);
+
+export async function consultarArchivoBoletin(q: Consulta, read = leerRemoto) {
   const signal = AbortSignal.timeout(20000);
   const get = async (path: string, max: number) => {
-    const r = await read(BASE + path, { signal, redirect: "error" });
-    exigir(r.ok, "Archivo no disponible");
+    let r: Response;
+    try {
+      r = await read(BASE + path, { signal, redirect: "error" });
+    } catch (error) {
+      const detalle = error instanceof Error ? error.message.slice(0, 200) : "Error desconocido";
+      throw new Error("Descarga fallida de " + path + ": " + detalle);
+    }
+    exigir(r.ok, "Archivo no disponible (" + r.status + "): " + path);
     exigir(Number(r.headers.get("content-length")) <= max, "Archivo demasiado grande");
     const texto = await r.text();
     exigir(new TextEncoder().encode(texto).byteLength <= max, "Archivo demasiado grande");

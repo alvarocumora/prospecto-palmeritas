@@ -79,3 +79,23 @@ test("no confunde archivo alterado o caído con cero avisos y no sigue rutas arb
     /no disponible/,
   );
 });
+
+test("el lector predeterminado conserva el receptor de fetch en runtime worker", async (t) => {
+  const lector = fuente();
+  t.mock.method(globalThis, "fetch", function (url) {
+    assert.equal(this, globalThis, "fetch requiere su receptor global");
+    return lector(url);
+  });
+  const r = await consultarArchivoBoletin(q);
+  assert.equal(r.fuente, "archivo");
+  assert.equal(r.avisos[0].cve, "100001");
+});
+
+test("el fallo de transporte identifica el archivo sin tratarlo como cero avisos", async () => {
+  await assert.rejects(
+    consultarArchivoBoletin(q, async () => {
+      throw new TypeError("Illegal invocation");
+    }),
+    /Descarga fallida de catalogo\.json: Illegal invocation/,
+  );
+});
