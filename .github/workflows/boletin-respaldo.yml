@@ -40,7 +40,7 @@ jobs:
       (github.ref == 'refs/heads/main' &&
        (github.event_name == 'workflow_dispatch' || vars.BOM_GIT_ENABLED == '' || vars.BOM_GIT_ENABLED == 'true'))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -90,8 +90,35 @@ jobs:
           python3 -m unittest discover -s tests/boletin -p test_boletin_utm.py
           if [[ "$INTERNO" == true ]]; then
             python3 -m pip install pypdf==6.21.4
-            python3 scripts/boletin_utm.py "$RUNNER_TEMP/prueba-bom" --limite 12
+            python3 scripts/boletin_utm.py "$RUNNER_TEMP/prueba-bom"
           fi
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        with:
+          ref: data/boletin-cl
+          path: publicados
+          persist-credentials: false
+          sparse-checkout: pedimentos-utm.json
+          sparse-checkout-cone-mode: false
+      - name: Contrastar los rectángulos de la edición con los ya publicados
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          muestra = Path(os.environ["RUNNER_TEMP"]) / "prueba-bom"
+          def leer(raiz, nombre):
+              return json.loads((raiz / nombre).read_text(encoding="utf-8"))
+          indice = leer(muestra, "recientes.json")
+          actuales = {a["cve"]: a for a in leer(muestra, "pedimentos-utm.json")["candidatos"]}
+          previos = leer(Path("publicados"), "pedimentos-utm.json")["candidatos"]
+          objetivo = {a["cve"] for a in indice["avisos"] if a["tipo"] == "pedimento"}
+          comunes = [a for a in previos if a["cve"] in objetivo]
+          cambios = sum(actuales.get(a["cve"]) != a for a in comunes)
+          print(dict(pedimentos=len(objetivo), anteriores=len(comunes), cambios=cambios, extraidos=len(actuales)))
+          if cambios:
+              raise SystemExit("Revisar geometrías ausentes o diferentes. La copia publicada se conserva.")
+          PY
 
   publicar:
     needs: probar

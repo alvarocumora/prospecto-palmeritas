@@ -83,6 +83,15 @@ class PruebaUTM(unittest.TestCase):
             self.assertEqual(self.salida.read_bytes(), copia)
         self.assertEqual(self.generar()["nuevos"], 1)
 
+    def test_diagnostico_solo_en_resumen_sin_inferir_referencia(self):
+        sin_ref = lambda url: texto(url).replace("PSAD56 Huso 19 Sur", "Titular omitido")
+        resumen = self.generar(leer=sin_ref)
+        self.assertEqual(resumen["revisar"], {"Confirmar datum y huso en el original": 2})
+        self.assertNotIn("Titular", json.dumps(resumen))
+        self.assertNotIn("revisar", json.loads(self.salida.read_text()))
+        self.assertEqual(json.loads(self.salida.read_text())["candidatos"], [])
+        self.assertEqual(self.generar()["nuevos"], 2)
+
     def test_invalidos_no_descargan_ni_publican(self):
         self.generar()
         previo = self.salida.read_bytes()

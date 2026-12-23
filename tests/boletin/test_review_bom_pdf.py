@@ -125,3 +125,77 @@ Norte: 6.446.000,00 metros y Este: 339.500,00 metros.
 Datum Provisorio Sudamericano La Canoa 1956; Huso 19.
 Rectángulo: Norte-Sur U.T.M medirán 1.000 metros y Este-Oeste U.T.M.
 medirán 3.000 metros. Superficie 300 hectáreas."""
+
+
+# Synthetic fragments with the order and units of the 22 December issue.
+SOLAR = """CVE 2920976 Pedimento, superficie de 100 hectáreas. UTM punto medio
+Norte 6.898.000 metros y Este 303.000 metros. Datum Sudamericano La Canoa de 1956,
+huso 19. Superficie de 100 hectáreas. Cuadrado. Lados Norte Sur miden 1.000 metros
+y los lados Este Oeste miden 1.000 metros."""
+GANESHA = """CVE 2920863 Pedimento de 300 hectáreas, punto medio UTM
+Norte: 7.010.500,00 mts. y Este: 496.800,00 mts. Datum Provisorio Sudamericano
+La Canoa de 1956, Huso 19. Rectángulo con centro en el punto medio ya indicado.
+Norte-Sur medirán 1000 y de Este-Oeste medirán 3000 mts."""
+BELLOTO = """CVE 2920558 Pedimento. Superficie total de 100 hectáreas.
+Punto medio UTM datum WGS1984, huso 19H: Norte: 6.355.312,00 metros.
+Este: 301.112,00 metros. Cuadrado centrado en el punto medio señalado.
+1.000 metros en orientación UTM Norte-Sur y 1.000 metros en orientación UTM Este-Oeste.
+Superficie total de 100 hectáreas. Solicitud de 100 hectáreas."""
+
+
+class FormatosTests(unittest.TestCase):
+    def test_cuadrados_y_rectangulos_con_medidas_repetidas(self):
+        casos = [
+            (SOLAR, (303000, 6898000, 1000, 1000, 100)),
+            (SOLAR.replace("100 hectáreas", "300 hectáreas").replace("Cuadrado", "Rectángulo")
+             .replace("Sur miden 1.000", "Sur miden 3.000"), (303000, 6898000, 1000, 3000, 300)),
+            (SOLAR.replace("Sur miden 1.000", "Sur miden 2.000").replace("Cuadrado", "Rectángulo")
+             .replace("100 hectáreas", "200 hectáreas"), (303000, 6898000, 1000, 2000, 200)),
+            (GANESHA, (496800, 7010500, 3000, 1000, 300)),
+            (BELLOTO, (301112, 6355312, 1000, 1000, 100)),
+        ]
+        for text, expected in casos:
+            with self.subTest(expected=expected):
+                row = review(text, text.split()[1])
+                self.assertEqual(row["status"], "candidato_para_revision")
+                self.assertEqual(row["zone"], 19)
+                self.assertEqual(row["datum"], "WGS84" if text == BELLOTO else "PSAD56")
+                self.assertEqual(tuple(row[k] for k in ("east_m", "north_m", "width_m", "height_m", "area_ha")), expected)
+
+    def test_both_orientations_and_lengths_in_words(self):
+        text = ("CVE 2921017 Pedimento. Punto medio UTM Norte 6.447.326,00.- MTS. Y Este 331.597,00.- MTS. "
+                "Rectángulo. Los lados medirán mil metros de largo en el sentido Este - Oeste UTM. "
+                "Norte-Sur UTM medirán dos mil metros de ancho. 200 hectáreas. PSAD56 Huso 19.")
+        row = review(text, "2921017")
+        self.assertEqual((row["width_m"], row["height_m"], row["north_m"], row["east_m"]),
+                         (1000, 2000, 6447326, 331597))
+        otro = ("CVE 2920711 Pedimento U.T.M. Punto medio Datum Provisorio La Canoa de 1956, Zona 19. "
+                "Norte: 6.973.800,00 metros y Este: 415.420,00 metros. "
+                "Rectángulo. Norte – Sur miden 2000 metros y 1000 metros los lados orientados de Este a Oeste. "
+                "Superficie 200 hectáreas.")
+        row = review(otro, "2920711")
+        self.assertEqual((row["width_m"], row["height_m"], row["datum"]), (1000, 2000, "PSAD56"))
+
+    def test_incomplete_reference_or_conflicting_numbers_cannot_create_a_rectangle(self):
+        for text in [
+            SOLAR.replace("100 hectáreas", "200 hectáreas", 1),
+            SOLAR.replace("100 hectáreas", "100,01 hectáreas", 1),
+            SOLAR.replace("Sur miden 1.000", "Sur miden 2.000").replace("100 hectáreas", "200 hectáreas"),
+            SOLAR.replace("303.000", "303.000,50"),
+            SOLAR.replace("Huso 19", "Huso 19/18").replace("huso 19", "huso 19 / 18"),
+            SOLAR.replace("huso 19", "huso 19 (Norte)"),
+            SOLAR.replace("huso 19", "huso 19H"),
+            SOLAR.replace("La Canoa de 1956", "desconocido"),
+            SOLAR + " Este: 302.000 mts.",
+            GANESHA.replace("3000 mts.", "3000"),
+            GANESHA.replace("huso 19", "").replace("Huso 19", ""),
+            GANESHA + " Norte-Sur de 2000 mts.",
+            GANESHA + " Otra superficie de 500 ha.",
+            GANESHA + " Norte: 7.010.501 mts.",
+            BELLOTO.replace("6.355.312", "7.355.312"),
+            BELLOTO.replace("WGS1984", "PSAD56"),
+            BELLOTO.replace("19H", "19N"),
+            CICLON.replace("468.500", "1 468.500"),
+        ]:
+            with self.subTest(text=text):
+                self.assertIsNone(review(text, text.split()[1])["ring_utm_m"])
