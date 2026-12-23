@@ -141,6 +141,19 @@ class Flujo(unittest.TestCase):
             self.assertNotIn(campo, json.dumps(informe))
         self.assertEqual(antes, {p: p.read_bytes() for p in self.raiz.iterdir()})
 
+    def test_hectareas_decimales_se_comparan_por_fila(self):
+        for ha, esperado in [(300.0, "referencia_corroborada"), (300.25, "revisar_geometria"),
+                             (float("inf"), "fuente_incompleta"), (True, "fuente_incompleta")]:
+            def buscar(vista, claves, registros):
+                datos = respuesta(vista, claves, registros)
+                datos["features"][0]["attributes"]["HECTAREAS"] = ha
+                vecina = deepcopy(FILA)
+                vecina["attributes"].update(NOMBRE="OTRA", HECTAREAS=100.5, FOJAS="148")
+                datos["features"].append(vecina)
+                return datos
+            with self.subTest(ha=ha):
+                self.assertEqual(self.correr(buscar=buscar)["resumen"]["estados"], {esperado: 1})
+
     def test_distingue_ausencia_de_fallos_de_fuente(self):
         for cambios in [dict(features=[]), dict(exceededTransferLimit=True), dict(error={}),
                         dict(spatialReference=dict(wkid=4326)), dict(features=[{}])]:

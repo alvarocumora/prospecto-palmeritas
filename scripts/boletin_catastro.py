@@ -64,6 +64,11 @@ def consultar(vista, nombres, registros=()):
     return json.loads(raw, object_pairs_hook=objeto)
 
 
+def numero_finito(valor):
+    return (type(valor) is int and abs(valor) < 2**53 or
+            type(valor) is float and math.isfinite(valor))
+
+
 def validar(datos, vista):
     exigir(isinstance(datos, dict) and "error" not in datos)
     exigir(datos.get("exceededTransferLimit", False) is False)
@@ -73,7 +78,8 @@ def validar(datos, vista):
     for fila in datos["features"]:
         a = fila["attributes"]
         exigir(isinstance(a, dict) and isinstance(a["NOMBRE"], str))
-        exigir(all(a[k] is None or type(a[k]) in (str, int) for k in CAMPOS))
+        exigir(all(a[k] is None or type(a[k]) in (str, int) for k in CAMPOS if k != "HECTAREAS"))
+        exigir(a["HECTAREAS"] is None or numero_finito(a["HECTAREAS"]))
         exigir(a["COMUNA"] is None or isinstance(a["COMUNA"], str))
         exigir(fila.get("geometry") is None or isinstance(fila["geometry"], dict))
     return datos["features"]
@@ -89,7 +95,7 @@ def esquinas(fila, medidas):
     if not isinstance(puntos, list) or len(puntos) != 5 or puntos[0] != puntos[-1]:
         return False
     if any(not isinstance(p, list) or len(p) != 2 or
-           any(type(x) not in (float, int) or not math.isfinite(x) for x in p) for p in puntos):
+           any(not numero_finito(x) for x in p) for p in puntos):
         return False
     e, n = medidas["east_m"], medidas["north_m"]
     dx, dy = medidas["width_m"] / 2, medidas["height_m"] / 2
