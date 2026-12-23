@@ -45,7 +45,11 @@ const PILLARS: { label: string; items: NavItem[] }[] = [
   {
     label: "Catastro & Inteligencia",
     items: [
-      { to: "/catastro", label: "Catastro minero", desc: "Concesiones de Chile y LATAM" },
+      {
+        to: "/catastro",
+        label: "Catastro minero",
+        desc: "Concesiones de Chile y LATAM",
+      },
       {
         to: "/catastro/mapa",
         label: "Mapa interactivo",
@@ -66,18 +70,34 @@ const PILLARS: { label: string; items: NavItem[] }[] = [
   {
     label: "Trade de Minerales",
     items: [
-      { to: "/marketplace", label: "Lotes disponibles", desc: "Mineral y concentrados a la venta" },
-      { to: "/rfqs", label: "Requerimientos", desc: "Compradores buscando mineral" },
-      { to: "/inscripcion", label: "Ser proveedor", desc: "Publica tu producción" },
+      {
+        to: "/marketplace",
+        label: "Lotes disponibles",
+        desc: "Mineral y concentrados a la venta",
+      },
+      {
+        to: "/rfqs",
+        label: "Requerimientos",
+        desc: "Compradores buscando mineral",
+      },
+      {
+        to: "/inscripcion",
+        label: "Ser proveedor",
+        desc: "Publica tu producción",
+      },
     ],
   },
   {
     label: "Productos",
     items: [
-      { to: "/veta", label: "Veta", desc: "Geología y catastro en terreno" },
+      {
+        to: "/veta",
+        label: "Veta Catastro · Beta",
+        desc: "Geología y catastro en terreno",
+      },
       {
         to: "/faena",
-        label: "Veta Faena · En preparación",
+        label: "Veta Field · Beta",
         desc: "Interés en el piloto de operación diaria",
       },
     ],
@@ -85,8 +105,16 @@ const PILLARS: { label: string; items: NavItem[] }[] = [
   {
     label: "Institucional",
     items: [
-      { to: "/empresas", label: "Para empresas", desc: "Titulares mineros y geólogos" },
-      { to: "/catastro/precios", label: "Planes y precios", desc: "Membresías de la plataforma" },
+      {
+        to: "/empresas",
+        label: "Para empresas",
+        desc: "Titulares mineros y geólogos",
+      },
+      {
+        to: "/catastro/precios",
+        label: "Planes y precios",
+        desc: "Membresías de la plataforma",
+      },
       { to: "/recursos", label: "Recursos", desc: "Guías y documentación" },
       { to: "/contacto", label: "Contacto", desc: "Hablemos de tu proyecto" },
     ],
@@ -163,9 +191,12 @@ export function MarketingHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-hairline">
-      <div className="max-w-7xl mx-auto h-16 px-5 flex items-center gap-4">
-        <BrandMark />
-        <nav className="hidden xl:flex items-center gap-1 text-sm text-content/80 ml-4">
+      <div className="mx-auto flex h-16 max-w-[100rem] items-center gap-2 px-3 sm:gap-4 sm:px-5">
+        <BrandMark className="shrink-0 [&>span]:text-[14px] min-[400px]:[&>span]:text-[19px]" />
+        <nav
+          aria-label="Navegación principal"
+          className="ml-2 hidden items-center gap-1 text-sm text-content/80 min-[1440px]:flex"
+        >
           {PILLARS.map((p) => (
             <div key={p.label} className="relative group">
               <button
@@ -190,7 +221,7 @@ export function MarketingHeader() {
         <div className="flex-1" />
         <Link
           to="/catastro/mapa"
-          className="text-sm font-medium text-content hover:text-accent-brand whitespace-nowrap"
+          className="hidden min-[350px]:inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-content hover:text-accent-brand"
         >
           Catastro
         </Link>
@@ -213,13 +244,13 @@ export function MarketingHeader() {
           onClick={() => setMenuOpen((v) => !v)}
           aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
           aria-expanded={menuOpen}
-          className="xl:hidden inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-hairline text-content hover:border-accent-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-brand"
+          className="min-[1440px]:hidden inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-hairline text-content hover:border-accent-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-brand"
         >
           {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
         </button>
       </div>
       {menuOpen && (
-        <div className="xl:hidden border-t border-hairline bg-white max-h-[80vh] overflow-y-auto">
+        <div className="min-[1440px]:hidden border-t border-hairline bg-white max-h-[80vh] overflow-y-auto">
           <nav
             aria-label="Navegación móvil"
             className="max-w-7xl mx-auto px-5 py-3 flex flex-col text-sm"
@@ -241,8 +272,10 @@ export function MarketingHeader() {
                 ))}
               </div>
             ))}
-            <div className="pt-3 flex items-center gap-3 sm:hidden">
-              <LangToggle />
+            <div className="pt-3 flex flex-wrap items-center gap-3 md:hidden">
+              <div className="sm:hidden">
+                <LangToggle />
+              </div>
               <Link
                 to="/auth"
                 onClick={() => setMenuOpen(false)}
@@ -250,7 +283,7 @@ export function MarketingHeader() {
               >
                 Acceso clientes
               </Link>
-              <BrandButton asChild size="sm">
+              <BrandButton asChild size="sm" className="sm:hidden">
                 <Link to="/" hash="invertir" onClick={() => setMenuOpen(false)}>
                   Simular inversión <ArrowRight className="w-3.5 h-3.5" />
                 </Link>

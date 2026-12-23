@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { ArrowRight, Search, Building2, ShieldCheck, Map, FileText, Check } from "lucide-react";
+import { ArrowRight, Search, Building2, FileText, Check, Compass, Truck } from "lucide-react";
 import { searchConcessions } from "@/lib/catastroPublic.functions";
 import { MarketingHeader, MarketingFooter } from "@/features/marketing/MarketingShell";
 import { Eyebrow } from "@/components/brand";
@@ -11,7 +11,7 @@ import hualaneSat from "@/assets/colateral/hualane-satelite.jpg";
 import velValle from "@/assets/colateral/vel-valle.jpg";
 import { HeroGeospatial } from "@/features/marketing/HeroGeospatial";
 import { MiningInvestShowcase } from "@/features/marketing/MiningInvestShowcase";
-import featureCatastro from "@/assets/feature-catastro.jpg";
+import { products } from "@/features/marketing/products";
 import { CollateralDownloadButtons } from "@/features/investor/CollateralDownloadButtons";
 import { InvestorDeckEntry } from "@/features/marketing/deck/InvestorDeckEntry";
 import { LegalMiningServices } from "@/features/marketing/LegalMiningServices";
@@ -44,6 +44,8 @@ export function MarketingLanding() {
           ))}
         </div>
       </section>
+
+      <AppLaunchSection />
 
       <section className="mineral-texture bg-surface-inverse text-accent-brand-contrast">
         <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-10 md:flex-row md:items-center md:justify-between">
@@ -237,6 +239,122 @@ export function MarketingLanding() {
   );
 }
 
+/**
+ * Both app routes remain public information pages; neither promises general
+ * store availability nor directs visitors to private TestFlight invite links.
+ */
+function AppLaunchSection() {
+  const apps = [
+    {
+      key: "veta",
+      to: "/veta",
+      icon: Compass,
+      number: "01 / EXPLORACIÓN",
+      line: "Del mapa a la libreta.",
+      copy: "Concesiones, ubicación y estaciones geológicas para preparar y registrar la visita al terreno.",
+      accent: "text-[#e4a77c]",
+    },
+    {
+      key: "faena",
+      to: "/faena",
+      icon: Truck,
+      number: "02 / OPERACIÓN",
+      line: "Del turno al despacho.",
+      copy: "Pruebas de registro de faena, producción, despacho y recepción con QR; sin prometer GPS continuo.",
+      accent: "text-[#8ed6df]",
+    },
+  ] as const;
+
+  return (
+    <section
+      id="apps"
+      aria-labelledby="apps-heading"
+      className="scroll-mt-20 border-b border-hairline bg-[#f2efe9] text-[#10202f]"
+    >
+      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
+        <div className="grid items-end gap-4 lg:grid-cols-[1fr_0.65fr] lg:gap-12">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#89563b]">
+              Ecosistema Veta · Lanzamiento en preparación
+            </p>
+            <h2
+              id="apps-heading"
+              className="mt-3 font-serif text-4xl leading-[1.05] tracking-tight sm:text-5xl"
+            >
+              Dos apps. Una visión minera.
+            </h2>
+          </div>
+          <p className="max-w-xl text-sm leading-relaxed text-[#425263] sm:text-base">
+            Aplicaciones móviles separadas, especializadas en exploración y operación. Ambas están
+            en pruebas mediante TestFlight con acceso por invitación. La disponibilidad pública está
+            por confirmar.
+          </p>
+        </div>
+        <div className="mt-9 grid gap-3 md:grid-cols-2">
+          {apps.map(({ key, to, icon: Icon, number, line, copy, accent }) => {
+            const product = products[key];
+            return (
+              <article
+                key={key}
+                className="group relative min-w-0 overflow-hidden border border-[#2d3e4d] bg-[#101c29] text-slate-100"
+              >
+                <figure className="relative h-36 overflow-hidden sm:h-44">
+                  <img
+                    src={product.image}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover opacity-80 motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.025]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-[#101c29] to-transparent"
+                  />
+                  <figcaption className="absolute bottom-3 right-4 bg-[#101c29]/95 px-2 py-1 text-[10px] leading-relaxed text-slate-200">
+                    Imagen de contexto
+                  </figcaption>
+                </figure>
+                <div className="px-5 pb-7 pt-1 sm:px-8">
+                  <div
+                    className={`flex items-center gap-3 font-mono text-[11px] tracking-[0.16em] ${accent}`}
+                  >
+                    <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
+                    {number}
+                  </div>
+                  <h3 className="mt-3 font-serif text-4xl leading-tight">{product.name}</h3>
+                  <p className="mt-2 text-base font-medium">{line}</p>
+                  <p className="mt-3 min-h-[3rem] text-sm leading-relaxed text-slate-300">{copy}</p>
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-600 pt-4">
+                    <span className="text-xs leading-relaxed text-slate-300">
+                      Beta · Acceso coordinado
+                    </span>
+                    <Link
+                      to={to}
+                      className={`inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 ${accent}`}
+                    >
+                      Conocer {product.name} <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-[#425263]">
+          <p>Solicita información o consulta el piloto desde la ficha de cada app.</p>
+          <Link
+            to="/legal/privacidad"
+            hash="veta-field"
+            className="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
+          >
+            Aviso de privacidad de Veta Field
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function DoorCard(props: {
   image: string;
   icon: React.ReactNode;
@@ -285,7 +403,9 @@ function DoorCard(props: {
 function CatastroQuickSearch() {
   const [q, setQ] = useState("");
   const search = useServerFn(searchConcessions);
-  const m = useMutation({ mutationFn: (term: string) => search({ data: { q: term, limit: 6 } }) });
+  const m = useMutation({
+    mutationFn: (term: string) => search({ data: { q: term, limit: 6 } }),
+  });
 
   return (
     <div className="mt-6 max-w-2xl">
