@@ -188,42 +188,46 @@ for (const width of [390, 1440]) {
     await snapshot(page, prefix + "-landing");
   });
 
-  if (width === 1440) {
-    await scenario(page, prefix + "-landing-interactive-archive", async () => {
-      const preview = page.getByRole("figure", { name: "Vista previa cartográfica del catastro" });
-      await preview.getByRole("button", { name: "Activar mapa interactivo", exact: true }).click();
-      await Promise.race([
-        preview
-          .getByRole("region", { name: "Mapa interactivo de contornos archivados" })
-          .waitFor({ timeout: 25000 }),
-        preview
-          .getByText(/Mapa interactivo no disponible; vista de archivo/)
-          .waitFor({ timeout: 25000 }),
-      ]);
-      assert.ok(await preview.getByText(/MUESTRA CATASTRAL ARCHIVADA/).isVisible());
-      await page.evaluate(() => window.scrollTo(0, 0));
-      if (
-        await preview
-          .getByRole("region", { name: "Mapa interactivo de contornos archivados" })
-          .isVisible()
-      ) {
-        const zoom = await preview.locator(".maplibregl-ctrl-top-right").boundingBox();
-        const header = await page.locator("header").first().boundingBox();
-        assert.ok(
-          zoom && header && zoom.y >= header.y + header.height,
-          "map zoom controls must not overlap floating navigation",
-        );
-      }
-      await page.screenshot({
-        path: path.join(output, prefix + "-atlas-interactive-viewport.png"),
-        fullPage: false,
-        animations: "disabled",
-      });
-      await snapshot(page, prefix + "-landing-interactive-archive");
-      await preview.getByRole("button", { name: "Vista estática", exact: true }).click();
-      assert.equal(await preview.locator("canvas").count(), 0);
+  await scenario(page, prefix + "-landing-interactive-archive", async () => {
+    const preview = page.getByRole("figure", { name: "Vista previa cartográfica del catastro" });
+    await preview.getByRole("button", { name: "Activar mapa interactivo", exact: true }).click();
+    await Promise.race([
+      preview
+        .getByRole("region", { name: "Mapa interactivo de contornos archivados" })
+        .waitFor({ timeout: 25000 }),
+      preview
+        .getByText(/Mapa interactivo no disponible; vista de archivo/)
+        .waitFor({ timeout: 25000 }),
+    ]);
+    assert.ok(await preview.getByText(/MUESTRA CATASTRAL ARCHIVADA/).isVisible());
+    await page.evaluate(() => window.scrollTo(0, 0));
+    if (
+      await preview
+        .getByRole("region", { name: "Mapa interactivo de contornos archivados" })
+        .isVisible()
+    ) {
+      const zoom = await preview.locator(".maplibregl-ctrl-top-right").boundingBox();
+      const header = await page.locator("header").first().boundingBox();
+      const attribution = await preview.locator(".maplibregl-ctrl-attrib").boundingBox();
+      const legend = await preview.locator("figcaption").boundingBox();
+      assert.ok(
+        zoom && header && zoom.y >= header.y + header.height,
+        "map zoom controls must not overlap floating navigation",
+      );
+      assert.ok(
+        attribution && legend && attribution.y + attribution.height <= legend.y + 1,
+        "map attribution must not overlap archive legend",
+      );
+    }
+    await page.screenshot({
+      path: path.join(output, prefix + "-atlas-interactive-viewport.png"),
+      fullPage: false,
+      animations: "disabled",
     });
-  }
+    await snapshot(page, prefix + "-landing-interactive-archive");
+    await preview.getByRole("button", { name: "Vista estática", exact: true }).click();
+    assert.equal(await preview.locator("canvas").count(), 0);
+  });
 
   await scenario(page, prefix + "-investment-project-selection", async () => {
     // Follow the actual visitor CTA instead of reloading /#invertir and aborting active SSR requests.

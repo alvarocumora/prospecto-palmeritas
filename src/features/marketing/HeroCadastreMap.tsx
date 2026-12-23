@@ -41,9 +41,11 @@ export default function HeroCadastreMap({
   useEffect(() => {
     let cancelled = false;
     let map: MapLibreMap | undefined;
+    let observer: ResizeObserver | undefined;
     const timer = window.setTimeout(() => {
       if (cancelled) return;
       cancelled = true;
+      observer?.disconnect();
       map?.remove();
       map = undefined;
       setState("failed");
@@ -113,18 +115,33 @@ export default function HeroCadastreMap({
         });
         map.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
         if (atlas) {
-          // Keep real map UI clear of floating navigation and the archive selector.
+          // The mobile caption wraps depending on width, font size and locale.
+          // Place map UI above its measured upper edge, never under the legend.
           const root = map.getContainer();
-          const desktop = root.clientWidth >= 1024;
+          const caption = root.closest("figure")?.querySelector("figcaption");
           const zoom = root.querySelector<HTMLElement>(".maplibregl-ctrl-top-right");
           const attribution = root.querySelector<HTMLElement>(".maplibregl-ctrl-bottom-right");
-          if (zoom) {
-            zoom.style.top = desktop ? "104px" : "8px";
-            zoom.style.right = "12px";
-          }
-          if (attribution) {
-            attribution.style.bottom = desktop ? "98px" : "90px";
-            attribution.style.right = "12px";
+          const positionControls = () => {
+            const rect = root.getBoundingClientRect();
+            const captionTop = caption?.getBoundingClientRect().top ?? rect.bottom;
+            const footerSpace = Math.max(12, rect.bottom - captionTop + 12);
+            const desktop = root.clientWidth >= 1024;
+            if (zoom) {
+              zoom.style.top = desktop
+                ? "104px"
+                : `${Math.max(8, rect.height - footerSpace - 112)}px`;
+              zoom.style.right = "12px";
+            }
+            if (attribution) {
+              attribution.style.bottom = `${footerSpace}px`;
+              attribution.style.right = "12px";
+            }
+          };
+          positionControls();
+          if (typeof ResizeObserver !== "undefined") {
+            observer = new ResizeObserver(positionControls);
+            observer.observe(root);
+            if (caption) observer.observe(caption);
           }
         }
         map.once("load", () => {
@@ -135,6 +152,7 @@ export default function HeroCadastreMap({
       } catch {
         if (!cancelled) {
           window.clearTimeout(timer);
+          observer?.disconnect();
           map?.remove();
           map = undefined;
           setState("failed");
@@ -145,6 +163,7 @@ export default function HeroCadastreMap({
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
+      observer?.disconnect();
       map?.remove();
     };
   }, [area, atlas]);

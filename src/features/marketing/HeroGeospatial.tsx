@@ -112,7 +112,7 @@ export function HeroGeospatial() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#08151b] to-transparent"
           />
-          <figcaption className="absolute inset-x-0 bottom-0 z-20 mx-auto flex max-w-[100rem] flex-col gap-3 px-5 pb-5 lg:flex-row lg:items-end lg:justify-between lg:px-12 lg:pb-8">
+          <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto flex max-w-[100rem] flex-col gap-3 px-5 pb-5 lg:flex-row lg:items-end lg:justify-between lg:px-12 lg:pb-8">
             <div className="max-w-md text-[11px] leading-relaxed text-[#d8e2df]">
               <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-[#edb68e]">
                 <MapIcon className="size-4" aria-hidden="true" /> MUESTRA CATASTRAL ARCHIVADA
@@ -124,7 +124,7 @@ export function HeroGeospatial() {
                 Fecha de actualización no informada. No acredita dominio ni vigencia.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium lg:justify-end">
+            <div className="pointer-events-auto flex flex-wrap items-center gap-2 text-xs font-medium lg:justify-end">
               <div
                 role="group"
                 aria-label="Área de vista previa"
