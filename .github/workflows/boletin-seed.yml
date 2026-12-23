@@ -7,7 +7,9 @@ on:
       - "scripts/boletin-respaldo.mjs"
       - "src/lib/cadastre/officialBulletin.ts"
       - "tests/boletin/comprobar-seed.mjs"
-      - "config/boletin-seed/piloto.json"
+      - "config/boletin-seed/**"
+      - "scripts/boletin-catalogo.mjs"
+      - "tests/boletin/comprobar-catalogo.mjs"
   workflow_dispatch:
 
 permissions:
@@ -24,7 +26,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: node --experimental-strip-types --test tests/boletin/comprobar-respaldo.mjs tests/boletin/comprobar-seed.mjs
+      - run: node --experimental-strip-types --test tests/boletin/comprobar-respaldo.mjs tests/boletin/comprobar-seed.mjs tests/boletin/comprobar-catalogo.mjs
       - name: Sembrar dos ediciones oficiales sin publicar
         if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
@@ -45,5 +47,36 @@ jobs:
           path: |
             ${{ runner.temp }}/bom-seed-resumen.json
             ${{ runner.temp }}/bom-seed/*/ediciones/*.json
+          if-no-files-found: warn
+          retention-days: 7
+  reciente:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Capturar las 49 ediciones observadas de los últimos 90 días
+        run: |
+          set -o pipefail
+          node --experimental-strip-types scripts/boletin-catalogo.mjs capturar config/boletin-seed/catalogo-2026-12-23.csv 2026-09-25 2026-12-23 "$RUNNER_TEMP/bom-seed-reciente" | tee "$RUNNER_TEMP/bom-seed-reciente-resumen.json"
+          node --input-type=module <<'JS'
+          import { readFileSync } from "node:fs";
+          import { join } from "node:path";
+          const r = JSON.parse(readFileSync(join(process.env.RUNNER_TEMP, "bom-seed-reciente-resumen.json"), "utf8"));
+          if (r.solicitadas !== 49 || r.completas !== 49 || r.pendientes !== 0 || r.avisos <= 0)
+            throw new Error("Contrastar ediciones faltantes o cobertura vacía");
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seed-boletin-90-dias
+          path: |
+            ${{ runner.temp }}/bom-seed-reciente-resumen.json
+            ${{ runner.temp }}/bom-seed-reciente/*/ediciones/*.json
           if-no-files-found: warn
           retention-days: 7

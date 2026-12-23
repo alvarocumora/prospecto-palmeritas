@@ -73,6 +73,40 @@ exige 360 avisos en 41798 y conserva un artefacto de revisión por 7 días.
 No necesita secretos, no escribe en main o en la rama de datos, no hace
 upsert en Supabase, no publica geometrías y no crea alertas.
 
+## Inventario oficial capturado: 2026-12-23
+
+El archivo `config/boletin-seed/catalogo-2026-12-23.csv` transcribe únicamente
+los pares fecha/edición observados al abrir "Ediciones anteriores" en el
+[calendario oficial](https://www.boletinoficialdemineria.cl/?date=23-12-2026&edition=44631)
+el 23 de diciembre de 2026. Los 1.907 enlaces explícitos comienzan en
+2017-07-03/41798 y terminan en 2026-12-23/44631. No se copiaron titulares
+ni documentos. Los días sin enlace observado no se consideran días
+confirmados sin publicaciones. El catálogo es una instantánea versionada,
+no una consulta automatizada al calendario todavía.
+
+`boletin-catalogo.mjs` valida el catálogo completo, arma manifiestos
+por mes (hasta 31 ediciones por lote) y puede capturar hasta 90 días por
+ejecución, reanudando copias existentes y verificando CVEs únicos en el
+rango. Ante fallos de lectura, reintenta sólo las ediciones pendientes
+como máximo dos veces con pausas crecientes; no convierte un fallo en
+una edición vacía. La deduplicación entre ejecuciones independientes debe hacerse
+en la ingesta final; no se considera cargado un aviso por estar indexada
+su edición.
+
+~~~sh
+# Plan completo, sin red ni escritura:
+node --experimental-strip-types scripts/boletin-catalogo.mjs plan config/boletin-seed/catalogo-2026-12-23.csv 2017-07-03 2026-12-23
+# Prueba acotada: 49 ediciones observadas, cuatro lotes, 90 días inclusivos.
+destino=$(mktemp -d)
+node --experimental-strip-types scripts/boletin-catalogo.mjs capturar config/boletin-seed/catalogo-2026-12-23.csv 2026-09-25 2026-12-23 "$destino"
+~~~
+
+El segundo job de GitHub Actions captura esos 49 índices de la fuente
+real y genera un artefacto temporal con las copias filtradas y su resumen.
+No modifica la rama diaria de datos, la base ni las geometrías. La prueba
+exige todas las ediciones solicitadas y CVEs distintos para el rango;
+los resultados pendientes exigen revisión antes de cualquier ingesta.
+
 ## Fases de la carga completa
 
 1. **Inventario oficial:** obtener desde el calendario de ediciones anteriores
