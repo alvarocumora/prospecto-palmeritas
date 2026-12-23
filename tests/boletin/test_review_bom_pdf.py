@@ -286,3 +286,40 @@ class FormatosTests(unittest.TestCase):
             with self.subTest(irregular=irregular):
                 self.assertIsNone(review(irregular, "2921999")["ring_utm_m"])
 
+
+
+    def test_referencia_explicita_al_centro_sin_crear_otro_punto(self):
+        # Fragmentos sintéticos; no son transcripciones de 44631.
+        esperado = review(FULL, "2918261")["ring_utm_m"]
+        for referencia in (
+            "Rectángulo centrado en el punto medio antes indicado.",
+            "Rectángulo con centro en el punto medio anteriormente señalado.",
+            "Figura centrada en el punto medio ya señalado.",
+        ):
+            with self.subTest(referencia=referencia):
+                # "Rectángulo" repeats the same shape, not a new shape.
+                self.assertEqual(review(FULL + ". " + referencia, "2918261")["ring_utm_m"],
+                                 esperado)
+        for referencia in (
+            "Punto medio antes indicado.",
+            "Rectángulo centrado en el punto medio anteriormente indicado: Norte 7000000 metros.",
+            "Rectángulo centrado en el punto medio antes señalado. Punto medio.",
+            "Rectángulo centrado en el punto medio antes indicado. Manifestación.",
+        ):
+            with self.subTest(referencia=referencia):
+                self.assertIsNone(review(FULL + ". " + referencia, "2918261")["ring_utm_m"])
+
+    def test_diagnostico_ambiguo_sin_texto_ni_datos_personales(self):
+        text = FULL + " Punto medio. Manifestación. Titular omitido."
+        row = review(text, "2918261")
+        self.assertEqual(row["reason"], "Tipo de acto o punto medio ambiguo")
+        self.assertEqual(row["diagnostico"], ["punto_medio_multiple", "mencion_manifestacion"])
+        self.assertIsNone(row["ring_utm_m"])
+        row = review(FULL.replace("Este a Oeste medirán 1.000 metros", "lado este ilegible")
+                     .replace("Rectángulo", "polígono"), "2918261")
+        self.assertEqual(row["diagnostico"], ["forma_ausente", "lado_eo_no_reconocido"])
+        self.assertIsNone(row["ring_utm_m"])
+        row = review(FULL + " Este a Oeste medirán 1.000 metros.", "2918261")
+        self.assertEqual(row["diagnostico"], ["lado_eo_multiple"])
+        row = review(FULL.replace("300 hectáreas", "301 hectáreas"), "2918261")
+        self.assertEqual(row["diagnostico"], ["superficie_no_coincide"])

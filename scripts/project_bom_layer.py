@@ -18,7 +18,7 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def project(url, read, *, rechazos=None):
+def project(url, read, *, rechazos=None, diagnosticos=None):
     match = PDF.fullmatch(url)
     if not match:
         raise ValueError("URL no oficial")
@@ -27,6 +27,8 @@ def project(url, read, *, rechazos=None):
     if not row["ring_utm_m"] or row["area_ha"] > 5000:
         if rechazos is not None:
             rechazos[row.get("reason", "Verificar geometría")] += 1
+        if diagnosticos is not None:
+            diagnosticos.update(row.get("diagnostico", ()))
         return None
     fields = ("datum", "zone", "east_m", "north_m", "area_ha", "width_m", "height_m")
     return dict(cve=cve, published=date.replace("/", "-"), edition=edition,
@@ -61,3 +63,4 @@ if __name__ == "__main__":
     Path(sys.argv[2]).write_text(json.dumps(batch))
     if urls and errors == len(urls):
         raise SystemExit("No se pudo procesar ningún PDF")
+
