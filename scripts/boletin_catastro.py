@@ -37,11 +37,24 @@ def nombre(valor):
     return None
 
 
-def consultar(vista, nombres):
+def consultar(vista, nombres, registros=()):
+    def lista(valores):
+        return ",".join(f"'{v}'" for v in sorted(set(valores)))
+
     exigir(vista in VISTAS)
     exigir(0 < len(nombres) <= LOTE and all(n and nombre(n) == n for n in nombres))
-    lista = ",".join(f"'{n}'" for n in nombres)
-    params = dict(where=f"UPPER(NOMBRE) IN ({lista})", outFields=",".join(CAMPOS),
+    where = f"UPPER(NOMBRE) IN ({lista(nombres)})"
+    # Buscar también por el asiento aunque el nombre haya cambiado en el catastro.
+    # La comuna y las fojas se comparan localmente, sin enviar texto libre del PDF.
+    exigir(len(registros) <= LOTE)
+    asientos = [r for r in registros if r and r.get("anio")]
+    if asientos:
+        exigir(all(re.fullmatch(r"[0-9]{4}", r["anio"]) and
+                   re.fullmatch(r"[1-9][0-9]{0,8}", r["numero"]) for r in asientos))
+        anios = lista(r["anio"] for r in asientos)
+        numeros = lista(r["numero"].zfill(n) for r in asientos for n in (1, 4, 5))
+        where += f" OR (ANO_INSCRIPCION IN ({anios}) AND NRO_INSCRIPCION IN ({numeros}))"
+    params = dict(where=where, outFields=",".join(CAMPOS),
                   returnGeometry="true", f="json")
     url = SERVICIO.format(vista) + "?" + urlencode(params)
     with build_opener(NoRedirect()).open(url, timeout=18) as res:
@@ -99,8 +112,11 @@ def coincide_inscripcion(a, registro):
 def cotejar(clave, medidas, registro, vistas):
     # Las dos proyecciones son del mismo catastro. No contar dos veces una concesión.
     grupos = [[f for f in filas if nombre(f["attributes"]["NOMBRE"]) == clave] for filas in vistas]
+    if any(nombre(f["attributes"]["NOMBRE"]) != clave and coincide_inscripcion(f["attributes"], registro)
+           for filas in vistas for f in filas):
+        return dict(estado="asiento_con_otro_nombre")
     if not any(grupos):
-        return dict(estado="sin_nombre_exacto")
+        return dict(estado="sin_coincidencia" if registro and registro.get("anio") else "sin_nombre_exacto")
     if any(len(g) > 1 for g in grupos):
         return dict(estado="homonimos")
     if not all(grupos):
@@ -113,7 +129,7 @@ def cotejar(clave, medidas, registro, vistas):
     if (a["TIPO_CONCESION"] != "EXPLORACION" or
             a["SITUACION_CONCESION"] not in ("CONSTITUIDA", "EN TRAMITE", "TRAMITE")):
         return dict(estado="tipo_o_estado_no_admitido")
-    if not (re.fullmatch(r"0*[1-9][0-9]{0,14}", str(a["ID_CONCESION"])) and
+    if not (re.fullmatch(r"(?!0+$)[0-9]{1,15}", str(a["ID_CONCESION"])) and
             re.fullmatch(r"(?!0+$)[0-9A-Z]{5,12}", str(a["NUMERO_ROL"])) and
             re.fullmatch(r"[0-9K]", str(a["DV_ROL"])) and coincide_inscripcion(a, registro)):
         return dict(estado="revisar_inscripcion")
@@ -176,7 +192,8 @@ def revisar(directorio, *, leer_pdf=descargar, buscar=consultar, pausa=time.slee
         lote = consultas[i:i + LOTE]
         claves = [clave for clave, _, _ in lote]
         try:
-            vistas = [validar(buscar(vista, claves), vista) for vista in VISTAS]
+            registros = [fila["inscripcion"] for _, _, fila in lote]
+            vistas = [validar(buscar(vista, claves, registros), vista) for vista in VISTAS]
         except (ValueError, TypeError, KeyError, OSError, HTTPException, RecursionError):
             for _, _, fila in lote:
                 fila["estado"] = "fuente_incompleta"

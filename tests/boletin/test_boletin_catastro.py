@@ -31,7 +31,7 @@ PDF = (f"CVE 1234567 PEDIMENTO Fs. 102 N° 98. Terrenos abiertos e incultos de l
        "Este 400.000,00. POR LO TANTO. Datos reservados.")
 
 
-def respuesta(vista, claves):
+def respuesta(vista, claves, registros):
     return dict(geometryType="esriGeometryPolygon", spatialReference=dict(wkid=cruce.VISTAS[vista]),
                 features=[deepcopy(FILA)])
 
@@ -86,6 +86,21 @@ class PruebaCruce(unittest.TestCase):
         self.assertEqual(parse_qs(url.query)["where"], ["UPPER(NOMBRE) IN ('PRUEBA XII')"])
         self.assertNotIn("TITULAR", url.query)
 
+    @patch("boletin_catastro.build_opener")
+    def test_busqueda_independiente_por_asiento_y_cambio_de_nombre(self, opener):
+        for campo in ("numero", "anio"):
+            with self.assertRaises(ValueError):
+                cruce.consultar("PSAD56_19", [NOMBRE], [dict(REGISTRO, **{campo: "1' OR 1=1"})])
+        opener.assert_not_called()
+        res = opener.return_value.open.return_value.__enter__.return_value
+        res.status, res.read.return_value = 200, b"{}"
+        cruce.consultar("PSAD56_19", [NOMBRE], [REGISTRO])
+        url = urlsplit(opener.return_value.open.call_args.args[0])
+        filtro = parse_qs(url.query)["where"][0]
+        self.assertIn(" OR (ANO_INSCRIPCION IN ('2025') AND NRO_INSCRIPCION IN ('00098','0098','98'))", filtro)
+        self.assertEqual(estado(NOMBRE="PRUEBA 12"), dict(estado="asiento_con_otro_nombre"))
+        self.assertEqual(estado(NOMBRE="PRUEBA 12", FOJAS="0088"), dict(estado="sin_coincidencia"))
+
     def test_ventana_rotativa(self):
         filas = [dict(cve=str(i), fecha="2025-03-01") for i in range(155)]
         dias = [date(2025, 3, 1) + timedelta(days=i) for i in range(5)]
@@ -129,12 +144,12 @@ class Flujo(unittest.TestCase):
     def test_distingue_ausencia_de_fallos_de_fuente(self):
         for cambios in [dict(features=[]), dict(exceededTransferLimit=True), dict(error={}),
                         dict(spatialReference=dict(wkid=4326)), dict(features=[{}])]:
-            def buscar(vista, claves):
-                return dict(respuesta(vista, claves), **cambios)
-            esperado = "sin_nombre_exacto" if cambios == dict(features=[]) else "fuente_incompleta"
+            def buscar(vista, claves, registros):
+                return dict(respuesta(vista, claves, registros), **cambios)
+            esperado = "sin_coincidencia" if cambios == dict(features=[]) else "fuente_incompleta"
             self.assertEqual(self.correr(buscar=buscar)["resumen"]["estados"], {esperado: 1})
 
-        def timeout(vista, claves):
+        def timeout(vista, claves, registros):
             raise TimeoutError()
         self.assertEqual(self.correr(buscar=timeout)["resumen"]["estados"], {"fuente_incompleta": 1})
 
