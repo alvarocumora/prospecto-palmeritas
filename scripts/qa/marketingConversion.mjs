@@ -118,6 +118,14 @@ export async function verifyMarketingConversion({
       await thumbnail.evaluate((img) => img.decode());
       assert.ok(await thumbnail.evaluate((img) => img.complete && img.naturalWidth > 0));
     }
+    const deck = page.getByRole("region", { name: "Vista previa del deck de inversión" });
+    assert.ok(await deck.getByRole("link", { name: /Ver deck de inversión/ }).isVisible());
+    for (const archive of await deck.locator("img[data-archive]").all()) {
+      await archive.scrollIntoViewIfNeeded();
+      await archive.evaluate((img) => img.decode());
+      assert.ok(await archive.evaluate((img) => img.complete && img.naturalWidth > 0));
+    }
+    assert.equal(await deck.locator("img[data-archive]").count(), 2);
     await page.evaluate(() => window.scrollTo(0, 0));
     await snapshot(page, prefix + "-conversion-investor");
   });
