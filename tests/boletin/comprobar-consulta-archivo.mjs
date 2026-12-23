@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import { consultarArchivoBoletin } from "../../src/lib/boletinArchivo.server.ts";
+import { complementarBoletin } from "../../src/lib/boletinFusion.ts";
 
 const fecha = "2026-12-23",
   numero = "44631",
@@ -122,4 +123,105 @@ test("runtime sin fetch_redirect_error usa manual y rechaza cualquier redirecci�
     }),
     /Redirección del archivo no permitida/,
   );
+});
+
+const consultaAuto = { desde: "2026-12-19", hasta: fecha, limite: 10 };
+const candidatoBase = {
+  datum: "WGS84",
+  huso: 19,
+  este: 350000,
+  norte: 6700000,
+  ancho: 1000,
+  alto: 1000,
+  ha: 100,
+};
+const filaBase = {
+  ...datos.avisos[0],
+  fecha: "2026-12-19",
+  cve: "100003",
+  comuna: "Comuna",
+  ha: 100,
+  candidato: candidatoBase,
+};
+const base = {
+  avisos: [filaBase],
+  truncado: false,
+  actualizado: "2026-12-23T12:00:00Z",
+  ultimaPublicacion: "2026-12-19",
+};
+test("completa base atrasada aunque el scrape tenga una fecha reciente", async () => {
+  const r = await complementarBoletin(consultaAuto, base, (q) => {
+    assert.equal(q.desde, "2026-12-19");
+    return consultarArchivoBoletin(q, fuente());
+  });
+  assert.equal(r.fuente, "mixta");
+  assert.equal(r.actualizado, fecha);
+  assert.equal(r.ultimaPublicacionBase, "2026-12-19");
+  assert.equal(r.actualizadoArchivo, fecha);
+  assert.deepEqual(
+    r.avisos.map((a) => a.cve),
+    ["100001", "100002", "100003"],
+  );
+  assert.deepEqual(r.avisos[2].candidato, candidatoBase);
+});
+test("misma última edición: incorpora CVE omitidos sin sustituir geometrías ni duplicar", async () => {
+  const duplicado = { ...filaBase, cve: "100002", fecha };
+  const r = await complementarBoletin(
+    consultaAuto,
+    { ...base, ultimaPublicacion: fecha, avisos: [duplicado] },
+    (q) => {
+      assert.equal(q.desde, fecha);
+      return consultarArchivoBoletin(q, fuente());
+    },
+  );
+  assert.deepEqual(
+    r.avisos.map((a) => a.cve),
+    ["100001", "100002"],
+  );
+  assert.equal(r.avisos[1], duplicado);
+  assert.equal(r.fuente, "mixta");
+});
+test("base vacía: consulta todo el rango con filtros y límite", async () => {
+  const pedido = { ...consultaAuto, region: "Nuble", tipo: "pedimento", limite: 1 };
+  const r = await complementarBoletin(pedido, { ...base, avisos: [] }, (q) => {
+    assert.deepEqual(q, pedido);
+    return consultarArchivoBoletin(q, fuente());
+  });
+  assert.equal(r.fuente, "archivo");
+  assert.deepEqual(
+    r.avisos.map((a) => a.cve),
+    ["100002"],
+  );
+  assert.equal(r.truncado, false);
+});
+test("respeta límite, orden y truncado después de fusionar", async () => {
+  const r = await complementarBoletin({ ...consultaAuto, limite: 1 }, base, (q) =>
+    consultarArchivoBoletin(q, fuente()),
+  );
+  assert.deepEqual(
+    r.avisos.map((a) => a.cve),
+    ["100001"],
+  );
+  assert.equal(r.truncado, true);
+});
+test("no consulta el archivo para históricos poblados ni publicaciones fuera de su alcance", async () => {
+  const nunca = () => assert.fail("No debería consultar el archivo");
+  const historico = await complementarBoletin(
+    { desde: "2026-12-01", hasta: "2026-12-18", limite: 10 },
+    base,
+    nunca,
+  );
+  assert.equal(historico.respaldo, "no-necesario");
+  assert.equal(historico.fuente, "base");
+  const otro = await complementarBoletin({ ...consultaAuto, tipo: "otro" }, base, nunca);
+  assert.equal(otro.respaldo, "no-necesario");
+});
+test("una caída del respaldo conserva la base e informa que no se comprobó cobertura", async () => {
+  const r = await complementarBoletin(consultaAuto, base, async () => {
+    throw new Error("Archivo no disponible");
+  });
+  assert.equal(r.respaldo, "no-disponible");
+  assert.equal(r.fuente, "base");
+  assert.deepEqual(r.avisos, base.avisos);
+  assert.equal(r.actualizado, base.actualizado);
 });

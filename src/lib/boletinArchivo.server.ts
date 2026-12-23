@@ -93,8 +93,8 @@ async function huella(texto: string) {
 // separate without detaching the platform's fetch method.
 const leerRemoto: typeof fetch = (input, init) => globalThis.fetch(input, init);
 
-export async function consultarArchivoBoletin(q: Consulta, read = leerRemoto) {
-  const signal = AbortSignal.timeout(20000);
+export async function consultarArchivoBoletin(q: Consulta, read = leerRemoto, timeoutMs = 20000) {
+  const signal = AbortSignal.timeout(timeoutMs);
   const get = async (path: string, max: number) => {
     const url = BASE + path;
     let r: Response;

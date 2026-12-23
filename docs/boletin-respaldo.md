@@ -38,9 +38,9 @@ verifica el catálogo anterior, la identidad de cada CVE, las huellas y la
 unicidad global, y rechaza conflictos antes de publicar. Ejecutarlo siempre
 en una copia de trabajo aislada, sin modificar `pedimentos-utm.json`:
 
-~~~sh
+```sh
 node --experimental-strip-types scripts/boletin-archivo.mjs DIRECTORIO_DATOS DIRECTORIO_SEED
-~~~
+```
 
 El flujo **Archivo histórico incremental del Boletín** compara diariamente el
 catálogo oficial de 1.907 ediciones del 23-12-2026 con el archivo permanente.
@@ -54,6 +54,23 @@ mediante la ejecución manual. Se puede pausar este backfill con
 El mismo grupo de concurrencia serializa la escritura con la captura diaria
 y las geometrías; sólo se publica mediante avance normal de la rama.
 
+La consulta automática (sin `fuente=archivo`) compara la última fecha de
+publicación de la base, no la fecha de descarga. Completa las ediciones del
+tramo reciente desde esa fecha inclusive (o todo el rango si la base no tiene
+resultados). Conserva los CVE de la base, sus geometrías y atributos, agrega
+sólo avisos ausentes y vuelve a ordenar y aplicar el límite. Los rangos
+históricos ya poblados se mantienen en la base; para revisar todo el archivo
+se usa `fuente=archivo`. No se agregan polígonos sin geometría confirmada.
+La respuesta indica `fuente` (base, mixta o archivo), `respaldo`,
+`ultimaPublicacionBase`, `actualizadoBase` y, si se comprueba el respaldo,
+`actualizadoArchivo` y `edicionesArchivadas`. Una caída de la copia no borra
+la respuesta no vacía de la base y se marca como `no-disponible`, sin caché.
+Si la base está vacía y el respaldo no responde, se devuelve 503 para que el
+cliente pueda intentar su copia directa. La
+consulta auxiliar tiene un presupuesto de seis segundos; una consulta
+explícita del archivo conserva veinte. No se modifica el estado de ingesta
+ni las alertas privadas.
+
 El archivo histórico público es compartido; la tabla de GeoCapitals y las
 alertas privadas siguen siendo independientes. La ruta
 `/api/public/boletin-avisos?fuente=archivo&desde=2026-09-28&hasta=2026-12-23&limite=2000`
@@ -64,7 +81,7 @@ existentes y devuelve `fuente: archivo`, `cobertura: ediciones-archivadas`.
 La geometría, comuna y hectáreas no inferidas son nulas en este modo; las
 56 geometrías del respaldo separado siguen accesibles por su archivo. Si
 la fuente falla, la respuesta es 503 y no un cero engañoso. La API de base
-conserva su comportamiento cuando está operativa. Ambos clientes pueden
+conserva su proyección enriquecida cuando está operativa. Ambos clientes pueden
 usar la consulta histórica a través de la misma API una vez desplegada;
 la selección explícita en las interfaces y la importación a la base aún
 requieren integración.
@@ -136,6 +153,6 @@ Se comparan los atributos de [PSAD56 19](https://arcgisawa.sernageomin.cl/server
 - «sin_coincidencia» indica que ni el nombre ni el asiento completo coincidieron en ese corte. «sin_nombre_exacto» indica que faltaban datos para buscar por inscripción. Los homónimos, diferencias de inscripción o geometría y otras referencias requieren cotejar el original y el plano. Una respuesta truncada, errónea o incompleta se registra como fallo de fuente y se reintenta en las siguientes rondas.
 - Para ejecutar localmente, instala la misma versión de pypdf del respaldo y usa la orden siguiente con una copia de los dos índices. La salida sólo contiene claves de revisión, estados y recuentos. No contiene texto del PDF, titulares ni coordenadas.
 
-~~~sh
+```sh
 python3 scripts/boletin_catastro.py DIRECTORIO revision-catastro.json
-~~~
+```

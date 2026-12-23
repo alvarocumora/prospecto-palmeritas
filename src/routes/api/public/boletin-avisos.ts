@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { complementarBoletin } from "@/lib/boletinFusion";
+import type { consultarArchivoBoletin as consultarArchivoTipo } from "@/lib/boletinArchivo.server";
 import {
   boletinAvisosQuerySchema,
   mapBoletinAviso,
@@ -22,11 +24,13 @@ const RESPONSE_HEADERS = {
   "Cache-Control": "public, max-age=900",
 };
 
-function json(body: unknown, status = 200) {
+function json(body: unknown, status = 200, degradado = false) {
   return Response.json(body, {
     status,
     headers:
-      status >= 500 ? { ...RESPONSE_HEADERS, "Cache-Control": "no-store" } : RESPONSE_HEADERS,
+      status >= 500 || degradado
+        ? { ...RESPONSE_HEADERS, "Cache-Control": "no-store" }
+        : RESPONSE_HEADERS,
   });
 }
 
@@ -43,10 +47,14 @@ export const Route = createFileRoute("/api/public/boletin-avisos")({
         }
 
         const { desde, hasta, region, tipo, limite, fuente } = parsed.data;
-        const consultarRespaldo = async () => {
+        const consulta = { desde, hasta, region, tipo, limite };
+        const consultarRespaldo = async (
+          q: Parameters<typeof consultarArchivoTipo>[0] = consulta,
+          timeoutMs = 20000,
+        ) => {
           try {
             const { consultarArchivoBoletin } = await import("@/lib/boletinArchivo.server");
-            return json(await consultarArchivoBoletin({ desde, hasta, region, tipo, limite }));
+            return await consultarArchivoBoletin(q, undefined, timeoutMs);
           } catch (error) {
             // Archive only: public URLs and validation errors, no DB or user records.
             console.warn(
@@ -58,7 +66,7 @@ export const Route = createFileRoute("/api/public/boletin-avisos")({
         };
         if (fuente === "archivo") {
           try {
-            return await consultarRespaldo();
+            return json(await consultarRespaldo());
           } catch {
             return json({ error: "No se pudo consultar el archivo público del Boletín." }, 503);
           }
@@ -113,14 +121,16 @@ export const Route = createFileRoute("/api/public/boletin-avisos")({
 
           const { data: latest, error: latestError } = await supabaseAdmin
             .from("mining_bulletins")
-            .select("scraped_at")
+            .select("publication_date,scraped_at")
             .ilike("source_url", `${OFFICIAL_PDF_PREFIX}%`)
-            .order("scraped_at", { ascending: false })
+            .not("publication_date", "is", null)
+            .order("publication_date", { ascending: false, nullsFirst: false })
+            .order("scraped_at", { ascending: false, nullsFirst: false })
             .limit(1)
             .maybeSingle();
           if (latestError) throw latestError;
 
-          return json({
+          const base = {
             avisos: visibleRows.map((row) =>
               mapBoletinAviso(
                 row,
@@ -129,10 +139,19 @@ export const Route = createFileRoute("/api/public/boletin-avisos")({
             ),
             truncado,
             actualizado: latest?.scraped_at ?? null,
-          });
+            ultimaPublicacion: latest?.publication_date ?? null,
+          };
+          // Leave time for the mobile client; explicit archive reads keep their 20s budget.
+          const respuesta = await complementarBoletin(consulta, base, (q) =>
+            consultarRespaldo(q, 6000),
+          );
+          if (respuesta.respaldo === "no-disponible" && base.avisos.length === 0) {
+            return json({ error: "No se pudo comprobar la cobertura del Boletín Oficial." }, 503);
+          }
+          return json(respuesta, 200, respuesta.respaldo === "no-disponible");
         } catch {
           try {
-            return await consultarRespaldo();
+            return json(await consultarRespaldo());
           } catch {
             return json({ error: "No se pudieron consultar los avisos del Boletín Oficial." }, 503);
           }
