@@ -14,7 +14,10 @@ vi.mock("@tanstack/react-router", () => ({
   Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  submit.mockClear();
+});
 
 it.each(["veta", "faena"] as const)(
   "publica un canonical y Open Graph coherentes para /%s",
@@ -29,7 +32,11 @@ it.each(["veta", "faena"] as const)(
 );
 
 it("explica la descarga y enlaza la app instalada y ambos productos", () => {
-  render(<VetaPage />);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <VetaPage />
+    </QueryClientProvider>,
+  );
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Veta");
   expect(screen.getByText(/Sentinel-2 de 2016/)).toBeVisible();
   expect(screen.getByText(/puede estar incompleta/)).toBeVisible();
@@ -42,6 +49,36 @@ it("explica la descarga y enlaza la app instalada y ambos productos", () => {
     expect(document.querySelectorAll('header a[href="' + path + '"]')).toHaveLength(2);
 });
 
+it("registra interés en Catastro sin depender de la app instalada", async () => {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <VetaPage />
+    </QueryClientProvider>,
+  );
+  expect(screen.getByRole("link", { name: /Solicitar acceso al piloto/ })).toHaveAttribute(
+    "href",
+    "#piloto",
+  );
+  expect(screen.getByText(/TestFlight por invitación/)).toBeVisible();
+  expect(screen.getByRole("region", { name: /Prueba Veta Catastro/ })).toHaveAttribute(
+    "id",
+    "piloto",
+  );
+  fireEvent.change(screen.getByLabelText("Nombre"), { target: { value: "Prueba" } });
+  fireEvent.change(screen.getByLabelText("Email"), { target: { value: "test@example.org" } });
+  fireEvent.click(screen.getByRole("button", { name: /Enviar mensaje/ }));
+  await waitFor(() =>
+    expect(submit).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        source: "veta-catastro-piloto",
+        role: "other",
+        message: expect.stringContaining("piloto de Veta Catastro"),
+      }),
+    }),
+  );
+  expect(submit).toHaveBeenCalledTimes(1);
+});
+
 it("presenta Faena en preparación y envía el interés mediante el contacto existente", async () => {
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -49,7 +86,10 @@ it("presenta Faena en preparación y envía el interés mediante el contacto exi
     </QueryClientProvider>,
   );
   expect(screen.getByText(/Aún no está disponible/)).toBeVisible();
-  expect(screen.getByRole("link", { name: /Piloto y soporte/ })).toHaveAttribute("href", "#piloto");
+  expect(screen.getByRole("link", { name: /Solicitar acceso al piloto/ })).toHaveAttribute(
+    "href",
+    "#piloto",
+  );
   expect(screen.getByRole("region", { name: /soporte del piloto/ })).toHaveAttribute(
     "id",
     "piloto",
