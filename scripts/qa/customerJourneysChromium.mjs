@@ -202,6 +202,18 @@ for (const width of [390, 1440]) {
       ]);
       assert.ok(await preview.getByText(/MUESTRA CATASTRAL ARCHIVADA/).isVisible());
       await page.evaluate(() => window.scrollTo(0, 0));
+      if (
+        await preview
+          .getByRole("region", { name: "Mapa interactivo de contornos archivados" })
+          .isVisible()
+      ) {
+        const zoom = await preview.locator(".maplibregl-ctrl-top-right").boundingBox();
+        const header = await page.locator("header").first().boundingBox();
+        assert.ok(
+          zoom && header && zoom.y >= header.y + header.height,
+          "map zoom controls must not overlap floating navigation",
+        );
+      }
       await page.screenshot({
         path: path.join(output, prefix + "-atlas-interactive-viewport.png"),
         fullPage: false,

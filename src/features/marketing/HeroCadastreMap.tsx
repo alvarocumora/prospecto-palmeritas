@@ -112,6 +112,21 @@ export default function HeroCadastreMap({
           attributionControl: { compact: true },
         });
         map.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
+        if (atlas) {
+          // Keep real map UI clear of floating navigation and the archive selector.
+          const root = map.getContainer();
+          const desktop = root.clientWidth >= 1024;
+          const zoom = root.querySelector<HTMLElement>(".maplibregl-ctrl-top-right");
+          const attribution = root.querySelector<HTMLElement>(".maplibregl-ctrl-bottom-right");
+          if (zoom) {
+            zoom.style.top = desktop ? "104px" : "8px";
+            zoom.style.right = "12px";
+          }
+          if (attribution) {
+            attribution.style.bottom = desktop ? "98px" : "90px";
+            attribution.style.right = "12px";
+          }
+        }
         map.once("load", () => {
           if (cancelled) return;
           window.clearTimeout(timer);
@@ -142,7 +157,7 @@ export default function HeroCadastreMap({
         aria-label="Mapa interactivo de contornos archivados"
         inert={state !== "ready"}
         aria-hidden={state !== "ready"}
-        className={`absolute inset-0 ${atlas ? "lg:[&_.maplibregl-ctrl-top-right]:top-24 lg:[&_.maplibregl-ctrl-bottom-right]:bottom-32" : ""} ${state === "ready" ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`absolute inset-0 ${state === "ready" ? "opacity-100" : "pointer-events-none opacity-0"}`}
       />
       {state !== "ready" && (
         <p

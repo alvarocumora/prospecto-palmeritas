@@ -1,6 +1,6 @@
 <!-- Source: src/data/geo/losverdes_catastro_sngm.geojson; metadata: SERNAGEOMIN (copias oficiales SIGEX/ArcGIS Online).
      Static editorial thumbnail: proportional local lon/lat projection; no basemap, dates or ownership inferred. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="540" viewBox="140 -150 320 540">
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="540" viewBox="140 -185 320 540">
   <defs>
     <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
       <path d="M30 0H0V30" fill="none" stroke="#31485c" stroke-width=".65" opacity=".55" />
@@ -10,8 +10,8 @@
       <stop offset="1" stop-color="#0d1824" />
     </radialGradient>
   </defs>
-  <path fill="url(#bg)" d="M140 -150h320v540H140z" />
-  <path fill="url(#grid)" d="M140 -150h320v540H140z" />
+  <path fill="url(#bg)" d="M140 -185h320v540H140z" />
+  <path fill="url(#grid)" d="M140 -185h320v540H140z" />
   <g fill="#dfaa7a" fill-opacity=".08" stroke="#dfaa7a" stroke-opacity=".85" stroke-width=".85" stroke-linejoin="round" fill-rule="evenodd">
     <path d="M307.2 95.8L325.8 96.2L325.6 105.5L307.0 105.2L307.2 95.8Z" />
     <path d="M254.7 110.7L273.3 111.1L272.2 167.2L253.6 166.9L254.7 110.7Z" />

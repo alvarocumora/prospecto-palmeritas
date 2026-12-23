@@ -11,8 +11,8 @@ import {
 } from "lucide-react";
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { PUBLIC_INTELLIGENCE_PATHS } from "./landingNavigation";
-import cholquiPreview from "@/assets/cholqui-cadastre-thumbnail.svg";
-import verdesPreview from "@/assets/losverdes-cadastre-thumbnail.svg";
+import cholquiPreview from "@/assets/cholqui-cadastre-atlas-desktop.svg";
+import verdesPreview from "@/assets/losverdes-cadastre-atlas-desktop.svg";
 import cholquiMobile from "@/assets/cholqui-cadastre-atlas-mobile.svg";
 import verdesMobile from "@/assets/losverdes-cadastre-atlas-mobile.svg";
 
@@ -91,7 +91,7 @@ export function HeroGeospatial() {
                 src={selected.image}
                 alt={`Contornos catastrales archivados de ${selected.name}`}
                 decoding="async"
-                className="absolute inset-0 h-full w-full object-cover object-center lg:left-auto lg:w-[76%] lg:object-contain lg:object-right"
+                className="absolute inset-0 h-full w-full object-cover object-center"
               />
             </picture>
             {interactive && (
@@ -162,7 +162,7 @@ export function HeroGeospatial() {
             </div>
           </figcaption>
         </figure>
-        <div className="pointer-events-none relative z-10 mx-auto max-w-[100rem] px-5 pt-[7rem] sm:px-10 lg:px-12 lg:pt-[10.5rem]">
+        <div className="pointer-events-none relative z-10 mx-auto max-w-[100rem] px-5 pt-[6.6rem] sm:px-10 lg:px-12 lg:pt-[10.5rem]">
           <div className="max-w-[30rem] lg:max-w-[39rem]">
             <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#edb68e] sm:text-xs">
               GeoCapitals / Atlas minero
@@ -173,20 +173,19 @@ export function HeroGeospatial() {
               <span className="italic text-[#e4a77c]">primero.</span>
             </h1>
             <p className="mt-5 max-w-md text-sm font-medium leading-relaxed text-[#e0e8e4] sm:text-base lg:text-lg">
-              Catastro minero e inversión. Explora concesiones, contrasta antecedentes y evalúa
-              oportunidades en el territorio.
+              Catastro minero e inversión. Explora concesiones, antecedentes y proyectos.
             </p>
-            <div className="pointer-events-auto mt-6 flex flex-wrap items-center gap-3">
+            <div className="pointer-events-auto mt-5 grid grid-cols-2 items-stretch gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
               <Link
                 to="/catastro/mapa"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#f7f2e8] px-5 py-3 text-sm font-semibold text-[#08151b] hover:bg-[#e4a77c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                className="inline-flex min-h-12 items-center justify-between gap-2 rounded-full bg-[#f7f2e8] px-3 py-3 text-xs font-semibold sm:justify-start sm:px-5 sm:text-sm text-[#08151b] hover:bg-[#e4a77c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
                 Explorar catastro en vivo{" "}
                 <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
               </Link>
               <a
                 href="#invertir"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#08151b]/90 px-5 py-3 text-xs font-semibold text-[#edb68e] ring-1 ring-[#e4a77c]/70 hover:bg-[#203039] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-sm"
+                className="inline-flex min-h-12 items-center justify-between gap-2 rounded-full bg-[#08151b]/90 px-3 py-3 text-xs font-semibold sm:justify-start sm:px-5 text-[#edb68e] ring-1 ring-[#e4a77c]/70 hover:bg-[#203039] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-sm"
               >
                 Ver proyectos en explotación{" "}
                 <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
