@@ -2,12 +2,14 @@
 import { lstatSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { setTimeout as pausa } from "node:timers/promises";
 import { planificar, sembrar } from "./boletin-seed.mjs";
 import { verificarCopiaEdicion } from "./boletin-respaldo.mjs";
 
 const BOM = "https://www.boletinoficialdemineria.cl/";
 const DIA = 86400000;
 const MAX_DIAS = 90;
+const MAX_INTENTOS = 3;
 
 function exigir(ok, mensaje) {
   if (!ok) throw new Error(mensaje);
@@ -80,8 +82,24 @@ export async function capturarCatalogo(csv, desde, hasta, directorio, opciones =
   const resultados = [];
   const vistos = new Set();
   for (const lote of plan.lotes) {
-    const resumen = await sembrar(directorio, lote, { ...opciones, ahora });
-    for (const r of resumen.resultados) {
+    let resumen = await sembrar(directorio, lote, { ...opciones, ahora });
+    const porEdicion = new Map(resumen.resultados.map((r) => [r.numero, r]));
+    // The initial read is complete; only retry unresolved editions, at most twice.
+    // A deterministic parser/checkpoint failure remains pending, never an empty issue.
+    for (let intento = 2; intento <= MAX_INTENTOS && resumen.pendientes; intento++) {
+      const pendientes = new Set(
+        resumen.resultados.filter((r) => r.estado === "pendiente").map((r) => r.numero),
+      );
+      await (opciones.esperar ?? pausa)(1000 * intento);
+      const reintento = manifiesto(
+        lote.ediciones.filter((enlace) =>
+          pendientes.has(new URL(enlace).searchParams.get("edition")),
+        ),
+      );
+      resumen = await sembrar(directorio, reintento, { ...opciones, ahora });
+      for (const r of resumen.resultados) porEdicion.set(r.numero, r);
+    }
+    for (const r of porEdicion.values()) {
       if (r.estado !== "pendiente") {
         const copia = verificarCopiaEdicion(
           join(resolve(directorio), r.fecha.slice(0, 7)),

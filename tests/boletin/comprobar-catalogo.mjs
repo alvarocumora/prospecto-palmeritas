@@ -103,7 +103,7 @@ test("captura por mes, reanuda pendientes y verifica unicidad de CVE entre lotes
   const completo = await capturar(fuente(consultas));
   assert.equal(completo.completas, 2);
   assert.equal(completo.avisos, 2);
-  assert.deepEqual(consultas, ["44612", "44613", "44612"]);
+  assert.deepEqual(consultas, ["44612", "44612", "44612", "44613", "44612"]);
   await assert.rejects(capturar(fuente([], { duplicado: true }), carpeta(t)), /CVE repetido/);
   await assert.rejects(
     capturarCatalogo(csv, "2017-07-03", "2026-12-23", carpeta(t), {
@@ -112,4 +112,29 @@ test("captura por mes, reanuda pendientes y verifica unicidad de CVE entre lotes
     }),
     /90 días/,
   );
+});
+
+test("recupera un fallo transitorio sin descargar de nuevo ediciones que ya pasaron", async (t) => {
+  const consultas = [];
+  const pausas = [];
+  const estable = fuente(consultas);
+  const temporal = async (entrada) => {
+    if (new URL(entrada).searchParams.get("edition") === "44612" && !consultas.includes("44612")) {
+      consultas.push("44612");
+      throw new Error("red temporal");
+    }
+    return estable(entrada);
+  };
+  const r = await capturarCatalogo(muestra, "2026-11-30", "2026-12-01", carpeta(t), {
+    ahora,
+    esperar: async (ms) => {
+      pausas.push(ms);
+    },
+    read: temporal,
+  });
+  assert.equal(r.completas, 2);
+  assert.equal(r.avisos, 2);
+  assert.equal(r.pendientes, 0);
+  assert.deepEqual(consultas, ["44612", "44612", "44613"]);
+  assert.deepEqual(pausas, [1000, 2000, 1000, 1000]);
 });

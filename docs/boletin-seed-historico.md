@@ -87,7 +87,9 @@ no una consulta automatizada al calendario todavía.
 `boletin-catalogo.mjs` valida el catálogo completo, arma manifiestos
 por mes (hasta 31 ediciones por lote) y puede capturar hasta 90 días por
 ejecución, reanudando copias existentes y verificando CVEs únicos en el
-rango. La deduplicación entre ejecuciones independientes debe hacerse
+rango. Ante fallos de lectura, reintenta sólo las ediciones pendientes
+como máximo dos veces con pausas crecientes; no convierte un fallo en
+una edición vacía. La deduplicación entre ejecuciones independientes debe hacerse
 en la ingesta final; no se considera cargado un aviso por estar indexada
 su edición.
 
