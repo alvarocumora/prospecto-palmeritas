@@ -9,7 +9,8 @@ const ahora = new Date("2026-12-23T17:00:00Z");
 const antigua = "https://www.boletinoficialdemineria.cl/?date=03-07-2017&edition=41798";
 const reciente = "https://www.boletinoficialdemineria.cl/?date=17-12-2026&edition=44626";
 const plan = { version: 1, fuente: "bom-cl", ediciones: [reciente, antigua] };
-const archivo = (raiz, fecha, numero) => join(raiz, fecha.slice(0, 7), "ediciones", fecha + "-" + numero + ".json");
+const archivo = (raiz, fecha, numero) =>
+  join(raiz, fecha.slice(0, 7), "ediciones", fecha + "-" + numero + ".json");
 
 function carpeta(t) {
   const ruta = mkdtempSync(join(tmpdir(), "bom-seed-"));
@@ -25,10 +26,24 @@ function fuente(consultas, { falla = "", duplicado = false } = {}) {
     consultas.push(numero);
     if (numero === falla) throw new Error("Titular confidencial");
     const cve = numero === "41798" || duplicado ? "100001" : "200001";
-    const pdf = "https://www.diariooficial.interior.gob.cl/publicaciones/" + fecha + "/" + numero + "/07/" + cve + ".pdf";
-    return { ok: true, url: String(url), text: async () =>
-      '<tr><td class="title4">REGIÓN DE COQUIMBO</td></tr><tr><td>ALFA / Titular confidencial</td><td><a href="' +
-      pdf + '">CVE-' + cve + '</a></td></tr>' };
+    const pdf =
+      "https://www.diariooficial.interior.gob.cl/publicaciones/" +
+      fecha +
+      "/" +
+      numero +
+      "/07/" +
+      cve +
+      ".pdf";
+    return {
+      ok: true,
+      url: String(url),
+      text: async () =>
+        '<tr><td class="title4">REGIÓN DE COQUIMBO</td></tr><tr><td>ALFA / Titular confidencial</td><td><a href="' +
+        pdf +
+        '">CVE-' +
+        cve +
+        "</a></td></tr>",
+    };
   };
 }
 
@@ -37,15 +52,21 @@ const ejecutar = (raiz, read, manifiesto = plan) =>
 
 test("sólo acepta pares fecha/edición explícitos, completos, oficiales y sin duplicados", () => {
   assert.deepEqual(planificar(plan, ahora), [
-    { date: "2017-07-03", edition: "41798" }, { date: "2026-12-17", edition: "44626" },
+    { date: "2017-07-03", edition: "41798" },
+    { date: "2026-12-17", edition: "44626" },
   ]);
   for (const ediciones of [
-    [], Array(32).fill(antigua), [antigua, antigua],
+    [],
+    Array(32).fill(antigua),
+    [antigua, antigua],
     [antigua.replace("www.boletinoficialdemineria.cl", "example.org")],
-    [antigua + "&extra=1"], [antigua.replace("03-07", "02-07")],
-    [antigua.replace("03-07", "31-02")], [reciente.replace("17-12", "24-12")],
+    [antigua + "&extra=1"],
+    [antigua.replace("03-07", "02-07")],
+    [antigua.replace("03-07", "31-02")],
+    [reciente.replace("17-12", "24-12")],
     [reciente.replace("edition=44626", "edition=41798"), antigua],
-  ]) assert.throws(() => planificar({ ...plan, ediciones }, ahora));
+  ])
+    assert.throws(() => planificar({ ...plan, ediciones }, ahora));
   assert.throws(() => planificar({ ...plan, persona: "omitida" }, ahora));
 });
 
@@ -62,7 +83,10 @@ test("particiona el corpus, excluye titulares y reanuda sin volver a descargar",
   assert.equal(existsSync(join(ruta, "recientes.json")), false);
   assert.equal(existsSync(join(ruta, "pedimentos-utm.json")), false);
   const otra = await ejecutar(ruta, fuente(consultas, { falla: "41798" }));
-  assert.deepEqual(otra.resultados.map((x) => x.estado), ["reanudado", "reanudado"]);
+  assert.deepEqual(
+    otra.resultados.map((x) => x.estado),
+    ["reanudado", "reanudado"],
+  );
   assert.equal(consultas.length, 2);
   assert.equal(readFileSync(archivo(ruta, "2017-07-03", "41798"), "utf8"), previa);
 });
@@ -97,7 +121,9 @@ test("rechaza checkpoint alterado, duplicados entre meses y directorio diario", 
 test("no sigue enlaces ni inicia la red ante un plan inválido", async (t) => {
   const ruta = carpeta(t);
   const consultas = [];
-  await assert.rejects(ejecutar(ruta, fuente(consultas), { ...plan, ediciones: [antigua, "https://example.org"] }));
+  await assert.rejects(
+    ejecutar(ruta, fuente(consultas), { ...plan, ediciones: [antigua, "https://example.org"] }),
+  );
   symlinkSync(carpeta(t), join(ruta, "2017-07"));
   await assert.rejects(ejecutar(ruta, fuente(consultas)), /enlazado/);
   assert.equal(consultas.length, 0);

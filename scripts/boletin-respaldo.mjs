@@ -184,8 +184,10 @@ export function verificarCopiaEdicion(directorio, pedida, ahora = new Date()) {
   const texto = leer(join(archivo, pedida.date + "-" + pedida.edition + ".json"));
   if (texto === null) return null;
   const edicion = leerEdicion(texto, pedida.date, pedida.edition);
-  exigir(new Set(edicion.avisos.map((a) => a.cve)).size === edicion.avisos.length,
-    "CVE repetido en edición");
+  exigir(
+    new Set(edicion.avisos.map((a) => a.cve)).size === edicion.avisos.length,
+    "CVE repetido en edición",
+  );
   return edicion;
 }
 
@@ -303,4 +305,3 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exitCode = 1;
   }
 }
-
