@@ -169,6 +169,28 @@ function leerEdicion(texto, fecha, numero) {
   return edicion;
 }
 
+// Read-only validation for an isolated seed checkpoint. Reuse exactly the
+// same schema, URL and canonical-serialization checks as the daily archive.
+export function verificarCopiaEdicion(directorio, pedida, ahora = new Date()) {
+  const hoy = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Santiago" }).format(ahora);
+  comprobarEdicion(pedida.date, pedida.edition, hoy);
+  const raiz = resolve(directorio);
+  const archivo = join(raiz, "ediciones");
+  for (const ruta of [raiz, archivo]) {
+    const info = lstatSync(ruta, { throwIfNoEntry: false });
+    if (!info) return null;
+    exigir(info.isDirectory() && realpathSync(ruta) === ruta, "Directorio enlazado o inválido");
+  }
+  const texto = leer(join(archivo, pedida.date + "-" + pedida.edition + ".json"));
+  if (texto === null) return null;
+  const edicion = leerEdicion(texto, pedida.date, pedida.edition);
+  exigir(
+    new Set(edicion.avisos.map((a) => a.cve)).size === edicion.avisos.length,
+    "CVE repetido en edición",
+  );
+  return edicion;
+}
+
 function escribir(ruta, texto) {
   const temporal = ruta + "." + randomUUID() + ".tmp";
   try {
