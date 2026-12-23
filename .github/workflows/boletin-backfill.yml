@@ -1,0 +1,132 @@
+name: Archivo histórico incremental del Boletín
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/boletin-backfill.yml"
+      - "scripts/boletin-backfill.mjs"
+      - "scripts/boletin-archivo.mjs"
+      - "tests/boletin/comprobar-backfill.mjs"
+      - "tests/boletin/comprobar-consulta-archivo.mjs"
+      - "src/lib/boletinArchivo.server.ts"
+      - "src/lib/boletinAvisos.ts"
+      - "src/routes/api/public/boletin-avisos.ts"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/boletin-backfill.yml"
+  schedule:
+    - cron: "31 4 * * *"
+  workflow_dispatch:
+    inputs:
+      mes:
+        description: "Mes YYYY-MM para recuperar pendientes (vacío para selección automática)"
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: bom-backfill-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --experimental-strip-types --test tests/boletin/comprobar-archivo.mjs tests/boletin/comprobar-backfill.mjs tests/boletin/comprobar-consulta-archivo.mjs
+  capturar:
+    needs: probar
+    if: >-
+      github.repository == 'alvarocumora/prospecto-palmeritas' &&
+      github.ref == 'refs/heads/main' &&
+      github.event_name != 'pull_request' &&
+      (github.event_name == 'workflow_dispatch' ||
+       ((vars.BOM_GIT_ENABLED == '' || vars.BOM_GIT_ENABLED == 'true') &&
+        (vars.BOM_BACKFILL_ENABLED == '' || vars.BOM_BACKFILL_ENABLED == 'true')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      completas: ${{ steps.seed.outputs.completas }}
+      pendientes: ${{ steps.seed.outputs.pendientes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: data/boletin-cl
+          path: archivo
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Recuperar hasta un mes de ediciones aún no archivadas
+        id: seed
+        env:
+          MES: ${{ inputs.mes }}
+        run: |
+          set -o pipefail
+          node --experimental-strip-types scripts/boletin-backfill.mjs config/boletin-seed/catalogo-2026-12-23.csv archivo "$RUNNER_TEMP/backfill" "$MES" | tee "$RUNNER_TEMP/backfill-resumen.json"
+          node --input-type=module <<'JS'
+          import { readFileSync, appendFileSync } from "node:fs";
+          import { join } from "node:path";
+          const r = JSON.parse(readFileSync(join(process.env.RUNNER_TEMP, "backfill-resumen.json"), "utf8"));
+          if (!Number.isInteger(r.completas) || !Number.isInteger(r.pendientes))
+            throw new Error("Resumen inválido");
+          appendFileSync(process.env.GITHUB_OUTPUT, "completas=" + r.completas + "\npendientes=" + r.pendientes + "\n");
+          JS
+      - uses: actions/upload-artifact@v4
+        if: steps.seed.outputs.completas != '0'
+        with:
+          name: backfill-publico
+          path: ${{ runner.temp }}/backfill/
+          retention-days: 1
+          if-no-files-found: error
+  archivar:
+    needs: capturar
+    if: needs.capturar.outputs.completas != '0' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: publicar-boletin-cl
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: data/boletin-cl
+          path: archivo
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: backfill-publico
+          path: ${{ runner.temp }}/backfill
+      - name: Consolidar sólo ediciones nuevas y publicar sin forzar
+        run: |
+          node --experimental-strip-types scripts/boletin-archivo.mjs archivo "$RUNNER_TEMP/backfill"
+          git -C archivo add -- ediciones catalogo.json recientes.json
+          if git -C archivo diff --cached --quiet; then exit 0; fi
+          git -C archivo diff --cached --name-only | while IFS= read -r path; do
+            [[ $path == recientes.json || $path == catalogo.json || $path =~ ^ediciones/[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{5,6}\.json$ ]] || exit 1
+          done
+          git -C archivo -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Boletín Oficial de Minería · backfill incremental"
+          git -C archivo push origin HEAD:refs/heads/data/boletin-cl
+  pendientes:
+    needs: [capturar, archivar]
+    if: always() && needs.capturar.result == 'success' && needs.capturar.outputs.pendientes != '0'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "Quedan ediciones oficiales pendientes. Las copias válidas se conservan; revisar el resumen."
+          exit 1

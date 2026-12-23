@@ -119,7 +119,7 @@ function desdeOficial(filas, hoy, pedida) {
 }
 
 // El índice conserva agrupación por edición y es reproducible sin la hora de ejecución.
-function serializar(ediciones) {
+export function serializar(ediciones) {
   const orden = [...ediciones].sort(
     (a, b) => b.fecha.localeCompare(a.fecha) || Number(b.numero) - Number(a.numero),
   );
@@ -139,6 +139,31 @@ function serializar(ediciones) {
     }) + "\n";
   exigir(Buffer.byteLength(texto) <= MAX_BYTES, "El índice supera 6 MiB");
   return texto;
+}
+
+// In archive mode the compact client index is bounded, not the permanent corpus.
+// Keep a contiguous prefix of whole editions, never partial notices from one issue.
+export function serializarVentana(ediciones) {
+  const orden = [...ediciones].sort(
+    (a, b) => b.fecha.localeCompare(a.fecha) || Number(b.numero) - Number(a.numero),
+  );
+  let mejor = serializar(orden.slice(0, 1));
+  let inicio = 2;
+  let fin = orden.length;
+  while (inicio <= fin) {
+    const medio = Math.floor((inicio + fin) / 2);
+    try {
+      mejor = serializar(orden.slice(0, medio));
+      inicio = medio + 1;
+    } catch (error) {
+      if (
+        !["Cantidad de avisos fuera de límites", "El índice supera 6 MiB"].includes(error.message)
+      )
+        throw error;
+      fin = medio - 1;
+    }
+  }
+  return mejor;
 }
 
 function carpeta(ruta) {
@@ -201,10 +226,24 @@ function escribir(ruta, texto) {
   }
 }
 
-export async function respaldar(directorio, pedida, { read = fetch, ahora = new Date() } = {}) {
+export async function respaldar(
+  directorio,
+  pedida,
+  { read = fetch, ahora = new Date(), permanente = false } = {},
+) {
   const hoy = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Santiago" }).format(ahora);
   const desde = new Date(Date.parse(hoy) - 89 * DIA_MS).toISOString().slice(0, 10);
   if (pedida) comprobarEdicion(pedida.date, pedida.edition, hoy);
+  if (permanente && pedida) {
+    const previa = verificarCopiaEdicion(directorio, pedida, ahora);
+    if (previa)
+      return {
+        fecha: previa.fecha,
+        numero: previa.numero,
+        cantidad: previa.avisos.length,
+        archivada: true,
+      };
+  }
   const nueva = desdeOficial(await fetchOfficialIndex(read, pedida), hoy, pedida);
   const raiz = resolve(directorio);
   const archivo = join(raiz, "ediciones");
@@ -239,6 +278,8 @@ export async function respaldar(directorio, pedida, { read = fetch, ahora = new 
     if (nombre === clave) {
       original = texto;
       if (anterior) {
+        if (permanente)
+          exigir(serializar([nueva]) === texto, "Edición inmutable: requiere revisión");
         const porCve = new Map(nueva.avisos.map((a) => [a.cve, JSON.stringify(a)]));
         exigir(
           anterior.avisos.every((a) => porCve.get(a.cve) === JSON.stringify(a)),
@@ -254,7 +295,7 @@ export async function respaldar(directorio, pedida, { read = fetch, ahora = new 
     }
     if (fecha >= desde) {
       total += edicion.avisos.length;
-      exigir(total <= MAX_AVISOS, "La ventana de 90 días supera 12.000 avisos");
+      if (!permanente) exigir(total <= MAX_AVISOS, "La ventana de 90 días supera 12.000 avisos");
       vigentes.push(edicion);
     }
   }
@@ -265,7 +306,11 @@ export async function respaldar(directorio, pedida, { read = fetch, ahora = new 
   if (previo !== null)
     exigir(serializar(anteriores) === previo, "Índice previo inconsistente con el histórico");
   const contenido = serializar([nueva]);
-  const recientes = vigentes.length ? serializar(vigentes) : previo;
+  const recientes = vigentes.length
+    ? permanente
+      ? serializarVentana(vigentes)
+      : serializar(vigentes)
+    : previo;
   const destino = join(archivo, clave);
   if (contenido !== original) escribir(destino, contenido);
   try {
@@ -281,7 +326,7 @@ export async function respaldar(directorio, pedida, { read = fetch, ahora = new 
     fecha: nueva.fecha,
     numero: nueva.numero,
     cantidad: nueva.avisos.length,
-    recientes: total,
+    recientes: permanente && recientes ? JSON.parse(recientes).avisos.length : total,
   };
 }
 
@@ -294,7 +339,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     );
     console.log(
       JSON.stringify(
-        await respaldar(directorio, date === undefined ? undefined : { date, edition }),
+        await respaldar(directorio, date === undefined ? undefined : { date, edition }, {
+          permanente: process.env.BOM_ARCHIVO_PERMANENTE === "true",
+        }),
       ),
     );
   } catch {

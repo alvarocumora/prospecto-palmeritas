@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import test from "node:test";
+import { consultarArchivoBoletin } from "../../src/lib/boletinArchivo.server.ts";
+
+const fecha = "2026-12-23",
+  numero = "44631",
+  archivo = "ediciones/" + fecha + "-" + numero + ".json";
+const datos = {
+  version: 1,
+  fuente: "bom-cl",
+  actualizado: fecha,
+  ediciones: [{ fecha, numero, cantidad: 2 }],
+  avisos: [
+    {
+      cve: "100002",
+      fecha,
+      tipo: "pedimento",
+      nombre: "DELTA",
+      region: "REGIÓN DE ÑUBLE",
+      provincia: "",
+      pdf: "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/23/44631/07/100002.pdf",
+    },
+    {
+      cve: "100001",
+      fecha,
+      tipo: "manifestacion",
+      nombre: "ALFA",
+      region: "REGIÓN DE COQUIMBO",
+      provincia: "",
+      pdf: "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/23/44631/07/100001.pdf",
+    },
+  ],
+};
+const texto = JSON.stringify(datos) + "\n";
+const c = {
+  version: 1,
+  fuente: "bom-cl",
+  primera: fecha,
+  actualizado: fecha,
+  totalEdiciones: 1,
+  totalAvisos: 2,
+  ediciones: [
+    {
+      fecha,
+      numero,
+      cantidad: 2,
+      archivo,
+      sha256: createHash("sha256").update(texto).digest("hex"),
+    },
+  ],
+};
+const q = { desde: fecha, hasta: fecha, limite: 1 };
+function fuente(catalogo = c, edicion = texto) {
+  return async (url) =>
+    new Response(url.endsWith("catalogo.json") ? JSON.stringify(catalogo) : edicion);
+}
+test("consulta histórica sin DB, filtro regional, orden y truncado", async () => {
+  const r = await consultarArchivoBoletin(q, fuente());
+  assert.equal(r.fuente, "archivo");
+  assert.equal(r.truncado, true);
+  assert.equal(r.avisos[0].cve, "100001");
+  assert.equal(r.avisos[0].candidato, null);
+  const f = await consultarArchivoBoletin({ ...q, region: "Nuble" }, fuente());
+  assert.equal(f.avisos[0].cve, "100002");
+  assert.equal(f.truncado, false);
+});
+test("no confunde archivo alterado o caído con cero avisos y no sigue rutas arbitrarias", async () => {
+  await assert.rejects(consultarArchivoBoletin(q, fuente(c, texto + " ")), /no coincide/);
+  await assert.rejects(
+    consultarArchivoBoletin(
+      q,
+      fuente({ ...c, ediciones: [{ ...c.ediciones[0], archivo: "https://example.org" }] }),
+    ),
+    /Entrada inválida/,
+  );
+  await assert.rejects(
+    consultarArchivoBoletin(q, async () => new Response("", { status: 503 })),
+    /no disponible/,
+  );
+});
