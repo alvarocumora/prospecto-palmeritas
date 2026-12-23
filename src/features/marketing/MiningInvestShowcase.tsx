@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { getPublicRounds, type PublicRound } from "@/lib/wallet.functions";
 import { RoundProgress } from "@/features/investor/RoundProgress";
-import { ArrowRight, Calculator, Check } from "lucide-react";
+import { ArrowRight, Calculator, Check, FileText } from "lucide-react";
 import { getTerminalProject } from "@/features/terminal/terminalProjects";
 import { Eyebrow } from "@/components/brand";
 import { ROUND } from "@/features/investor/pendingTicket";
@@ -15,9 +15,12 @@ import {
   pctOfSpvCapital,
 } from "@/features/investor/projectTerms";
 
+import cadastreCholqui from "@/assets/cholqui-cadastre-thumbnail.svg";
+import cadastreLosVerdes from "@/assets/losverdes-cadastre-thumbnail.svg";
+
 const PROJECTS = [
-  { slug: "cholqui" as const, name: "Cholqui", region: "Región Metropolitana · Cu–Au" },
-  { slug: "losverdes" as const, name: "Los Verdes–Tilama", region: "Región de Coquimbo · Cu–Au" },
+  { slug: "cholqui" as const, name: "Cholqui", image: cadastreCholqui },
+  { slug: "losverdes" as const, name: "Los Verdes–Tilama", image: cadastreLosVerdes },
 ];
 
 const STEPS = [
@@ -66,16 +69,23 @@ export function MiningInvestShowcase() {
         initialAmount={amount}
       />
       <div className="max-w-6xl mx-auto px-5 py-16 sm:py-20">
-        <Eyebrow className="mb-3">Proyectos en explotación</Eyebrow>
+        <Eyebrow className="mb-3">
+          Inversión minera · antecedentes y condiciones referenciales
+        </Eyebrow>
         <h2 className="font-serif text-3xl md:text-4xl leading-tight max-w-2xl">
-          Dos proyectos mineros, una ronda por proyecto.
+          Conoce el activo antes de invertir.
         </h2>
         <p className="mt-3 text-content-muted max-w-2xl text-sm">
-          Explotación declarada por el titular de 5.000 a 15.000 t/mes en cada proyecto. Ronda de{" "}
+          Explora el mapa, las evidencias y el data room de cada proyecto. El volumen de 5.000 a
+          15.000 t/mes es declarado por el titular, no producción verificada. Ronda de{" "}
           {usd(ROUND.target)} en {ROUND.shares.toLocaleString("es-CL")} acciones a{" "}
           {usd(ROUND.sharePrice)}.
         </p>
 
+        <p className="mt-3 max-w-2xl text-xs leading-relaxed text-content-muted">
+          No constituye oferta pública ni garantía de rentabilidad. La inversión minera implica
+          riesgo de pérdida del capital y está sujeta a verificación y contrato.
+        </p>
         <dl
           className="mt-8 grid gap-px border border-hairline bg-hairline sm:grid-cols-3"
           aria-label="Condiciones referenciales de la ronda"
@@ -108,93 +118,127 @@ export function MiningInvestShowcase() {
             </div>
           ))}
         </dl>
-        <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_1fr]">
-          <div className="grid gap-4">
+        <div className="mt-8 grid gap-6">
+          <div className="grid gap-4 lg:grid-cols-2">
             {PROJECTS.map((p) => (
               <article
                 key={p.slug}
-                className={`relative border bg-surface p-5 text-left transition-[border-color,box-shadow] sm:p-6 ${
+                className={`relative overflow-hidden border bg-surface text-left transition-[border-color,box-shadow] ${
                   slug === p.slug
                     ? "border-accent-brand shadow-[inset_3px_0_0_var(--accent-brand)]"
                     : "border-hairline hover:border-accent-brand"
                 }`}
               >
-                <button
-                  type="button"
-                  onClick={() => setSlug(p.slug)}
-                  disabled={!hydrated}
-                  aria-pressed={slug === p.slug}
-                  aria-label={`Seleccionar ${p.name} para simular inversión`}
-                  className="flex min-h-11 w-full flex-wrap items-center justify-between gap-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand"
-                >
-                  <span className="font-serif text-[1.7rem] leading-tight tracking-tight">
-                    {p.name}
-                  </span>
-                  <span className="border border-accent-brand px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-accent-brand">
-                    Ronda {usd(rounds.find((r) => r.slug === p.slug)?.target ?? ROUND.target)}
-                  </span>
-                </button>
-                <div className="mt-2 text-sm text-content-muted">
-                  {getTerminalProject(p.slug)?.ficha.region ?? "Ubicación por verificar"}
-                </div>
-                <div className="mt-3 font-mono text-[11px] uppercase tracking-[0.15em]">
-                  Explotación · 5.000–15.000 t/mes
-                </div>
-                <dl className="mt-3 grid grid-cols-2 gap-px border border-hairline bg-hairline text-left sm:grid-cols-3">
-                  <div className="bg-surface p-2">
-                    <dt className="text-[10px] text-content-muted">Hectáreas directas</dt>
-                    <dd className="font-mono text-sm">
-                      {PROJECT_TERMS[p.slug].hectares.direct.toLocaleString("es-CL")} ha
-                    </dd>
+                <figure className="bg-[#101d2b]">
+                  <img
+                    src={p.image}
+                    alt={`Contornos catastrales archivados del área de ${p.name}`}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[5/2] w-full object-contain"
+                  />
+                  <figcaption className="flex flex-wrap justify-between gap-2 px-4 py-2 text-[11px] text-[#c4ced8]">
+                    <span>SERNAGEOMIN / SIGEX · registro catastral archivado</span>
+                    <span className="font-mono text-[#e7ac82]">{p.name}</span>
+                    <span className="basis-full">
+                      Contexto visual, no acreditación de pertenencia o dominio. Fecha de
+                      actualización no informada.
+                    </span>
+                  </figcaption>
+                </figure>
+                <div className="p-5 sm:p-6">
+                  <button
+                    type="button"
+                    onClick={() => setSlug(p.slug)}
+                    disabled={!hydrated}
+                    aria-pressed={slug === p.slug}
+                    aria-label={`Seleccionar ${p.name} para simular inversión`}
+                    className="flex min-h-11 w-full flex-wrap items-center justify-between gap-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand"
+                  >
+                    <span className="font-serif text-[1.7rem] leading-tight tracking-tight">
+                      {p.name}
+                    </span>
+                    <span className="border border-accent-brand px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-accent-brand">
+                      Ronda {usd(rounds.find((r) => r.slug === p.slug)?.target ?? ROUND.target)}
+                    </span>
+                  </button>
+                  <div className="mt-2 text-sm text-content-muted">
+                    {getTerminalProject(p.slug)?.ficha.region ?? "Ubicación por verificar"}
                   </div>
-                  <div className="bg-surface p-2">
-                    <dt className="text-[10px] text-content-muted">Valuación ref.</dt>
-                    <dd className="font-mono text-sm">{usd(REFERENCE_VALUATION_USD)}</dd>
+                  <div className="mt-3 font-mono text-[11px] uppercase tracking-[0.15em]">
+                    Volumen declarado · 5.000–15.000 t/mes
                   </div>
-                  <div className="col-span-2 bg-surface p-2 sm:col-span-1">
-                    <dt className="text-[11px] text-content-muted">Entrega</dt>
-                    <dd className="text-[11px] leading-tight">
-                      {PROJECT_TERMS[p.slug].delivery[0]}
-                    </dd>
+                  <p className="mt-3 text-xs leading-relaxed text-content-muted">
+                    {getTerminalProject(p.slug)?.ficha.stageDetail}
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Link
+                      to="/terminal/$slug"
+                      params={{ slug: p.slug }}
+                      search={{ tab: "mapa" }}
+                      className="inline-flex min-h-11 items-center gap-2 bg-accent-brand px-4 text-sm font-semibold text-accent-brand-contrast hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand"
+                    >
+                      Ver ficha y visor 3D <ArrowRight className="size-4" aria-hidden="true" />
+                    </Link>
+                    <Link
+                      to="/terminal/$slug"
+                      params={{ slug: p.slug }}
+                      search={{ tab: "dataroom" }}
+                      className="inline-flex min-h-11 items-center gap-2 border border-hairline px-3 text-sm font-medium hover:border-accent-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand"
+                    >
+                      Antecedentes y data room <FileText className="size-4" aria-hidden="true" />
+                    </Link>
                   </div>
-                </dl>
-                <div className="mt-1 text-[10px] text-content-muted">
-                  {PROJECT_TERMS[p.slug].hectares.detail} · distrito ~
-                  {PROJECT_TERMS[p.slug].hectares.district.toLocaleString("es-CL")} ha · cifras
-                  declaradas por el titular
-                </div>
-                {(() => {
-                  const r = rounds.find((x) => x.slug === p.slug);
-                  return r ? <RoundProgress round={r} compact /> : null;
-                })()}
-                <button
-                  type="button"
-                  disabled={!hydrated}
-                  onClick={() => {
-                    setSlug(p.slug);
-                    if (amount < minTicket) setAmount(ROUND.minTicket);
-                    setCheckout(true);
-                  }}
-                  className="mt-4 mr-4 inline-flex min-h-11 items-center gap-2 bg-accent-brand px-4 text-sm font-semibold text-accent-brand-contrast hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand disabled:opacity-40"
-                >
-                  Invertir en {p.name} <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-                <Link
-                  to="/terminal/$slug"
-                  params={{ slug: p.slug }}
-                  search={{ tab: "mapa" }}
-                  className="mt-4 inline-flex min-h-11 items-center gap-1 text-sm text-accent-brand hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand"
-                >
-                  Ver ficha y visor 3D <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-                <div className="mt-3">
-                  <BookMeetingButton topic={p.slug === "losverdes" ? "losverdes" : "cholqui"} />
+                  <div className="mt-3">
+                    <BookMeetingButton topic={p.slug === "losverdes" ? "losverdes" : "cholqui"}>
+                      Consultar inversión
+                    </BookMeetingButton>
+                  </div>
+                  <dl className="mt-5 grid grid-cols-2 gap-px border border-hairline bg-hairline text-left sm:grid-cols-3">
+                    <div className="bg-surface p-2">
+                      <dt className="text-[10px] text-content-muted">Hectáreas directas</dt>
+                      <dd className="font-mono text-sm">
+                        {PROJECT_TERMS[p.slug].hectares.direct.toLocaleString("es-CL")} ha
+                      </dd>
+                    </div>
+                    <div className="bg-surface p-2">
+                      <dt className="text-[10px] text-content-muted">Valuación ref.</dt>
+                      <dd className="font-mono text-sm">{usd(REFERENCE_VALUATION_USD)}</dd>
+                    </div>
+                    <div className="col-span-2 bg-surface p-2 sm:col-span-1">
+                      <dt className="text-[11px] text-content-muted">Entrega</dt>
+                      <dd className="text-[11px] leading-tight">
+                        {PROJECT_TERMS[p.slug].delivery[0]}
+                      </dd>
+                    </div>
+                  </dl>
+                  <div className="mt-1 text-[10px] text-content-muted">
+                    {PROJECT_TERMS[p.slug].hectares.detail} · distrito ~
+                    {PROJECT_TERMS[p.slug].hectares.district.toLocaleString("es-CL")} ha · cifras
+                    declaradas por el titular
+                  </div>
+                  {(() => {
+                    const r = rounds.find((x) => x.slug === p.slug);
+                    return r ? <RoundProgress round={r} compact /> : null;
+                  })()}
+                  <button
+                    type="button"
+                    disabled={!hydrated}
+                    onClick={() => {
+                      setSlug(p.slug);
+                      if (amount < minTicket) setAmount(ROUND.minTicket);
+                      setCheckout(true);
+                    }}
+                    className="mt-4 inline-flex min-h-11 items-center gap-2 border border-hairline px-4 text-sm font-medium text-content hover:border-accent-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand disabled:opacity-40"
+                  >
+                    Invertir en {p.name} <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </article>
             ))}
           </div>
 
-          <div className="border border-hairline bg-surface-2 p-5 shadow-[0_16px_40px_-36px_rgba(17,29,53,0.5)] sm:p-7">
+          <div className="mx-auto w-full max-w-4xl border border-hairline bg-surface-2 p-5 shadow-[0_16px_40px_-36px_rgba(17,29,53,0.5)] sm:p-7">
             <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-content-muted">
               <Calculator className="w-3.5 h-3.5" /> Simulación ·{" "}
               {PROJECTS.find((p) => p.slug === slug)?.name}
@@ -249,7 +293,7 @@ export function MiningInvestShowcase() {
             </p>
             <div className="mt-5 border-t border-hairline pt-4">
               <div className="flex items-center justify-between text-xs text-content-muted">
-                <span>Escenario objetivo anual (UF +)</span>
+                <span>Escenario hipotético anual (UF +)</span>
                 <span className="font-mono">{rate} %</span>
               </div>
               <input

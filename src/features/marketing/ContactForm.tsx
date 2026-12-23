@@ -27,6 +27,7 @@ export function ContactForm({
   defaultMessage?: string;
 }) {
   const field = source === pilotoField;
+  const catastro = source === "veta-catastro-piloto";
   const [otroMensaje, guardarBorrador] = useState("");
   const [soporte, cambiar] = useState(false);
   const [tema, setTema] = useState<string>(temas[0]);
@@ -62,7 +63,7 @@ export function ContactForm({
         <div>
           <div className="font-display text-lg text-content">Mensaje recibido</div>
           <p className="text-sm text-content-subtle mt-1">
-            {field
+            {field || catastro
               ? "El equipo de GeoCapitals revisará tu mensaje."
               : "Nuestro equipo te responde en menos de 24 horas hábiles."}
           </p>
@@ -82,6 +83,7 @@ export function ContactForm({
       {field && (
         <Field label="Motivo de contacto">
           <select
+            aria-label="Motivo de contacto"
             className="brand-input"
             disabled={mut.isPending}
             value={soporte ? "soporte" : "piloto"}
@@ -191,6 +193,7 @@ export function ContactForm({
       )}
       <Field label="Mensaje">
         <textarea
+          aria-label="Mensaje"
           required
           minLength={5}
           maxLength={soporte ? 3850 : 4000}
@@ -214,7 +217,9 @@ export function ContactForm({
 
       <div className="flex items-center justify-between gap-3">
         <p className="text-[11px] font-mono text-content-subtle">
-          Tus datos se procesan bajo NDA implícito.
+          {catastro || field
+            ? "Usaremos tus datos para responder esta consulta."
+            : "Tus datos se procesan bajo NDA implícito."}
         </p>
         <BrandButton type="submit" size="sm" disabled={mut.isPending}>
           {mut.isPending ? (

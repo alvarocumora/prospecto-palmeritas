@@ -15,6 +15,7 @@ import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { chromium } from "playwright";
 import { withGlobalCadastreFixture } from "./globalCadastreFixture.mjs";
+import { verifyMarketingConversion } from "./marketingConversion.mjs";
 
 const root = process.env.E2E_BASE_URL || "http://127.0.0.1:4173";
 const output = process.env.E2E_OUTPUT || "artifacts/chromium-customer-journeys";
@@ -286,6 +287,8 @@ for (const width of [390, 1440]) {
       await detail.getByRole("heading", { name: "Mina Sur (prueba)" }).waitFor();
     });
   });
+
+  await verifyMarketingConversion({ page, root, prefix, scenario, snapshot, startAt });
 
   await scenario(page, prefix + "-pwa-identity-multi-role", async () => {
     const response = await page.request.get(root + "/manifest.webmanifest");

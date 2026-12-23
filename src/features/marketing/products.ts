@@ -3,11 +3,11 @@ import faena from "@/assets/hero-mining.jpg";
 
 export const products = {
   veta: {
-    name: "Veta",
-    title: "Veta · Geología y catastro móvil | GeoCapitals",
-    status: "App móvil de exploración",
+    name: "Veta Catastro",
+    title: "Veta Catastro · Geología y catastro móvil | GeoCapitals",
+    status: "Beta privada de exploración",
     description:
-      "Consulta concesiones en el mapa, registra estaciones geológicas con GPS y comparte la libreta de terreno con tu equipo.",
+      "Consulta concesiones en el mapa, registra estaciones geológicas con GPS y comparte la libreta de terreno con tu equipo. Disponibilidad pública por confirmar.",
     image: catastro,
     heading: "Del mapa a la libreta de terreno",
     steps: [
