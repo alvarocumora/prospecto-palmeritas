@@ -42,10 +42,15 @@ export async function verifyMarketingConversion({
       assert.equal(await form.getAttribute("id"), "piloto");
       await form.getByLabel("Nombre", { exact: true }).waitFor();
       assert.ok(await form.getByLabel("Email", { exact: true }).isVisible());
-      assert.ok(await form.getByLabel("Mensaje", { exact: true }).isVisible());
+      assert.ok(await form.getByRole("textbox", { name: "Mensaje", exact: true }).isVisible());
       assert.ok(await form.getByRole("button", { name: "Enviar mensaje" }).isVisible());
       if (product.path === "/faena") {
-        assert.equal(await form.getByLabel("Motivo de contacto").inputValue(), "piloto");
+        assert.equal(
+          await form
+            .getByRole("combobox", { name: "Motivo de contacto", exact: true })
+            .inputValue(),
+          "piloto",
+        );
         assert.ok(
           await form.getByRole("link", { name: /Aviso de privacidad de Veta Field/ }).isVisible(),
         );
@@ -55,6 +60,8 @@ export async function verifyMarketingConversion({
         clientWidth: document.documentElement.clientWidth,
       }));
       assert.ok(scrollWidth <= clientWidth + 2, "product route must not overflow");
+      // Return to page top so the sticky navigation is not painted halfway through the screenshot.
+      await page.evaluate(() => window.scrollTo(0, 0));
       // No form data (even synthetic data) is sent.
       await snapshot(page, prefix + "-conversion-" + product.path.slice(1));
     });
@@ -82,7 +89,7 @@ export async function verifyMarketingConversion({
       await thumbnail.evaluate((img) => img.decode());
       assert.ok(await thumbnail.evaluate((img) => img.complete && img.naturalWidth > 0));
     }
-    await section.scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollTo(0, 0));
     await snapshot(page, prefix + "-conversion-investor");
   });
 }

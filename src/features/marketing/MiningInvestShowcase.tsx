@@ -118,8 +118,8 @@ export function MiningInvestShowcase() {
             </div>
           ))}
         </dl>
-        <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_1fr]">
-          <div className="grid gap-4">
+        <div className="mt-8 grid gap-6">
+          <div className="grid gap-4 lg:grid-cols-2">
             {PROJECTS.map((p) => (
               <article
                 key={p.slug}
@@ -238,7 +238,7 @@ export function MiningInvestShowcase() {
             ))}
           </div>
 
-          <div className="border border-hairline bg-surface-2 p-5 shadow-[0_16px_40px_-36px_rgba(17,29,53,0.5)] sm:p-7">
+          <div className="mx-auto w-full max-w-4xl border border-hairline bg-surface-2 p-5 shadow-[0_16px_40px_-36px_rgba(17,29,53,0.5)] sm:p-7">
             <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-content-muted">
               <Calculator className="w-3.5 h-3.5" /> Simulación ·{" "}
               {PROJECTS.find((p) => p.slug === slug)?.name}

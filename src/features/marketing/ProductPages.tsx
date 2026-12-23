@@ -70,9 +70,7 @@ export function VetaPage() {
               Solicitar acceso al piloto <ArrowDown aria-hidden="true" />
             </a>
           </BrandButton>
-          <p className="mt-3 text-sm text-[#c4ced8]">
-            Disponibilidad pública por confirmar. ¿Ya tienes la app instalada?
-          </p>
+          <p className="mt-3 text-sm text-[#c4ced8]">¿Ya tienes la app instalada?</p>
           {/* Registered URL scheme in geominera-explorer/expo/app.json. */}
           <a
             href="p62694717221643de913019e7018fdbc3://"

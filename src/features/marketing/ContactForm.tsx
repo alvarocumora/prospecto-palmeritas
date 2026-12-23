@@ -83,6 +83,7 @@ export function ContactForm({
       {field && (
         <Field label="Motivo de contacto">
           <select
+            aria-label="Motivo de contacto"
             className="brand-input"
             disabled={mut.isPending}
             value={soporte ? "soporte" : "piloto"}
@@ -192,6 +193,7 @@ export function ContactForm({
       )}
       <Field label="Mensaje">
         <textarea
+          aria-label="Mensaje"
           required
           minLength={5}
           maxLength={soporte ? 3850 : 4000}
