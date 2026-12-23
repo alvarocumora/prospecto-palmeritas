@@ -61,18 +61,18 @@ export function MiningInvestShowcase() {
   };
 
   return (
-    <section id="invertir" className="border-b border-hairline">
+    <section id="invertir" className="scroll-mt-8 bg-[#f7f4eb]">
       <InvestmentCheckout
         open={checkout}
         onOpenChange={setCheckout}
         initialSlug={slug}
         initialAmount={amount}
       />
-      <div className="max-w-6xl mx-auto px-5 py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-24">
         <Eyebrow className="mb-3">
           Inversión minera · antecedentes y condiciones referenciales
         </Eyebrow>
-        <h2 className="font-serif text-3xl md:text-4xl leading-tight max-w-2xl">
+        <h2 className="max-w-4xl font-serif text-[clamp(3rem,6vw,6rem)] leading-[0.94] tracking-[-0.05em]">
           Conoce el activo antes de invertir.
         </h2>
         <p className="mt-3 text-content-muted max-w-2xl text-sm">
@@ -87,7 +87,7 @@ export function MiningInvestShowcase() {
           riesgo de pérdida del capital y está sujeta a verificación y contrato.
         </p>
         <dl
-          className="mt-8 grid gap-px border border-hairline bg-hairline sm:grid-cols-3"
+          className="mt-10 grid gap-y-5 border-y border-[#b7b6a9] py-5 sm:grid-cols-3 sm:gap-8"
           aria-label="Condiciones referenciales de la ronda"
         >
           {[
@@ -107,7 +107,10 @@ export function MiningInvestShowcase() {
               note: "Verificar mínimo por proyecto",
             },
           ].map((metric) => (
-            <div key={metric.label} className="bg-surface px-5 py-5">
+            <div
+              key={metric.label}
+              className="border-b border-[#b7b6a9] pb-4 last:border-b-0 sm:border-b-0 sm:pb-0"
+            >
               <dt className="font-mono text-[11px] uppercase tracking-wider text-content-muted">
                 {metric.label}
               </dt>
@@ -118,26 +121,24 @@ export function MiningInvestShowcase() {
             </div>
           ))}
         </dl>
-        <div className="mt-8 grid gap-6">
-          <div className="grid gap-4 lg:grid-cols-2">
-            {PROJECTS.map((p) => (
+        <div className="mt-10 space-y-16">
+          <div className="space-y-0">
+            {PROJECTS.map((p, index) => (
               <article
                 key={p.slug}
-                className={`relative overflow-hidden border bg-surface text-left transition-[border-color,box-shadow] ${
-                  slug === p.slug
-                    ? "border-accent-brand shadow-[inset_3px_0_0_var(--accent-brand)]"
-                    : "border-hairline hover:border-accent-brand"
-                }`}
+                className={`relative grid items-center gap-8 border-b border-[#b7b6a9] py-10 text-left lg:gap-14 ${index === 1 ? "lg:grid-cols-[0.88fr_1.12fr]" : "lg:grid-cols-[1.12fr_0.88fr]"}`}
               >
-                <figure className="bg-[#101d2b]">
+                <figure
+                  className={`relative min-w-0 overflow-hidden rounded-[2rem] bg-[#101d2b] ${index === 1 ? "lg:order-2" : ""}`}
+                >
                   <img
                     src={p.image}
                     alt={`Contornos catastrales archivados del área de ${p.name}`}
                     loading="lazy"
                     decoding="async"
-                    className="aspect-[5/2] w-full object-contain"
+                    className="aspect-[5/3] w-full object-contain"
                   />
-                  <figcaption className="flex flex-wrap justify-between gap-2 px-4 py-2 text-[11px] text-[#c4ced8]">
+                  <figcaption className="flex flex-wrap justify-between gap-2 px-5 py-4 text-[11px] text-[#c4ced8]">
                     <span>SERNAGEOMIN / SIGEX · registro catastral archivado</span>
                     <span className="font-mono text-[#e7ac82]">{p.name}</span>
                     <span className="basis-full">
@@ -146,7 +147,11 @@ export function MiningInvestShowcase() {
                     </span>
                   </figcaption>
                 </figure>
-                <div className="p-5 sm:p-6">
+                <div className="min-w-0">
+                  <p className="mb-3 font-mono text-xs uppercase tracking-widest text-[#965b36]">
+                    0{index + 1} / Proyecto ·{" "}
+                    {slug === p.slug ? "Seleccionado para simular" : "Ver antecedentes"}
+                  </p>
                   <button
                     type="button"
                     onClick={() => setSlug(p.slug)}
@@ -155,10 +160,10 @@ export function MiningInvestShowcase() {
                     aria-label={`Seleccionar ${p.name} para simular inversión`}
                     className="flex min-h-11 w-full flex-wrap items-center justify-between gap-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand"
                   >
-                    <span className="font-serif text-[1.7rem] leading-tight tracking-tight">
+                    <span className="font-serif text-[clamp(2.75rem,5vw,5rem)] leading-[0.95] tracking-[-0.05em]">
                       {p.name}
                     </span>
-                    <span className="border border-accent-brand px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-accent-brand">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#965b36]">
                       Ronda {usd(rounds.find((r) => r.slug === p.slug)?.target ?? ROUND.target)}
                     </span>
                   </button>
@@ -168,7 +173,7 @@ export function MiningInvestShowcase() {
                   <div className="mt-3 font-mono text-[11px] uppercase tracking-[0.15em]">
                     Volumen declarado · 5.000–15.000 t/mes
                   </div>
-                  <p className="mt-3 text-xs leading-relaxed text-content-muted">
+                  <p className="mt-3 text-sm leading-relaxed text-content-muted">
                     {getTerminalProject(p.slug)?.ficha.stageDetail}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
@@ -176,7 +181,7 @@ export function MiningInvestShowcase() {
                       to="/terminal/$slug"
                       params={{ slug: p.slug }}
                       search={{ tab: "mapa" }}
-                      className="inline-flex min-h-11 items-center gap-2 bg-accent-brand px-4 text-sm font-semibold text-accent-brand-contrast hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#10262b] px-5 text-sm font-semibold text-white hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand"
                     >
                       Ver ficha y visor 3D <ArrowRight className="size-4" aria-hidden="true" />
                     </Link>
@@ -184,7 +189,7 @@ export function MiningInvestShowcase() {
                       to="/terminal/$slug"
                       params={{ slug: p.slug }}
                       search={{ tab: "dataroom" }}
-                      className="inline-flex min-h-11 items-center gap-2 border border-hairline px-3 text-sm font-medium hover:border-accent-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand"
+                      className="inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4 hover:text-accent-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand"
                     >
                       Antecedentes y data room <FileText className="size-4" aria-hidden="true" />
                     </Link>
@@ -194,18 +199,18 @@ export function MiningInvestShowcase() {
                       Consultar inversión
                     </BookMeetingButton>
                   </div>
-                  <dl className="mt-5 grid grid-cols-2 gap-px border border-hairline bg-hairline text-left sm:grid-cols-3">
-                    <div className="bg-surface p-2">
+                  <dl className="mt-5 grid grid-cols-2 gap-4 border-y border-[#b7b6a9] py-4 text-left sm:grid-cols-3">
+                    <div>
                       <dt className="text-[10px] text-content-muted">Hectáreas directas</dt>
                       <dd className="font-mono text-sm">
                         {PROJECT_TERMS[p.slug].hectares.direct.toLocaleString("es-CL")} ha
                       </dd>
                     </div>
-                    <div className="bg-surface p-2">
+                    <div className="">
                       <dt className="text-[10px] text-content-muted">Valuación ref.</dt>
                       <dd className="font-mono text-sm">{usd(REFERENCE_VALUATION_USD)}</dd>
                     </div>
-                    <div className="col-span-2 bg-surface p-2 sm:col-span-1">
+                    <div className="col-span-2 sm:col-span-1">
                       <dt className="text-[11px] text-content-muted">Entrega</dt>
                       <dd className="text-[11px] leading-tight">
                         {PROJECT_TERMS[p.slug].delivery[0]}
@@ -238,7 +243,7 @@ export function MiningInvestShowcase() {
             ))}
           </div>
 
-          <div className="mx-auto w-full max-w-4xl border border-hairline bg-surface-2 p-5 shadow-[0_16px_40px_-36px_rgba(17,29,53,0.5)] sm:p-7">
+          <div className="mx-auto w-full max-w-4xl rounded-[2rem] bg-[#e7e1d3] p-6 sm:p-10">
             <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-content-muted">
               <Calculator className="w-3.5 h-3.5" /> Simulación ·{" "}
               {PROJECTS.find((p) => p.slug === slug)?.name}
@@ -254,7 +259,7 @@ export function MiningInvestShowcase() {
               step={sharePrice}
               value={amount}
               onChange={(e) => setAmount(Number(e.target.value) || 0)}
-              className="mt-2 min-h-12 w-full border border-hairline bg-surface px-3 py-2 font-mono text-lg tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand"
+              className="mt-2 min-h-12 w-full rounded-full border border-hairline bg-surface px-5 py-2 font-mono text-lg tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand"
             />
             <p id="mining-invest-help" className="mt-2 text-xs text-content-muted">
               Simulación de acciones, no orden de compra ni confirmación de disponibilidad.
@@ -265,7 +270,7 @@ export function MiningInvestShowcase() {
                   key={v}
                   type="button"
                   onClick={() => setAmount(v)}
-                  className="min-h-10 border border-hairline px-3 py-1.5 text-xs font-mono hover:border-accent-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-brand"
+                  className="min-h-10 rounded-full border border-hairline px-3 py-1.5 text-xs font-mono hover:border-accent-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-brand"
                 >
                   {usd(v)}
                 </button>
@@ -326,7 +331,7 @@ export function MiningInvestShowcase() {
               type="button"
               disabled={!valid || !hydrated}
               onClick={emit}
-              className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 bg-accent-brand px-4 py-3 text-sm font-semibold text-accent-brand-contrast transition-colors hover:bg-im-cobalt-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand disabled:cursor-not-allowed disabled:opacity-40"
+              className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent-brand px-4 py-3 text-sm font-semibold text-accent-brand-contrast transition-colors hover:bg-im-cobalt-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-brand disabled:cursor-not-allowed disabled:opacity-40"
             >
               Invertir ahora <ArrowRight className="w-4 h-4" />
             </button>
@@ -338,9 +343,9 @@ export function MiningInvestShowcase() {
           </div>
         </div>
 
-        <ol className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-hairline border border-hairline">
+        <ol className="mt-12 grid gap-5 border-t border-[#b7b6a9] pt-7 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s) => (
-            <li key={s.n} className="bg-surface p-5">
+            <li key={s.n} className="border-b border-[#b7b6a9] pb-4">
               <div className="font-mono text-[10px] tracking-[0.2em] text-accent-brand">{s.n}</div>
               <div className="mt-2 font-serif text-lg flex items-center gap-2">
                 <Check className="w-4 h-4 text-accent-brand" /> {s.t}

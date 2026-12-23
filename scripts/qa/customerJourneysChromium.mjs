@@ -92,7 +92,7 @@ for (const width of [390, 1440]) {
   await scenario(page, prefix + "-landing-shows-entry-points", async () => {
     await startAt(page, "/");
     await page
-      .getByRole("heading", { level: 1, name: /Catastro minero e inversión/i })
+      .getByRole("heading", { level: 1, name: /El territorio,/i })
       .waitFor({ timeout: 15000 });
     const hero = page.getByRole("link", {
       name: /Ver proyectos en explotación/i,
@@ -136,10 +136,19 @@ for (const width of [390, 1440]) {
     await initial.evaluate((img) => img.decode());
     const box = await initial.boundingBox();
     const viewport = page.viewportSize();
+    assert.ok(box && viewport, "map image and viewport must exist");
+    const visible = Math.max(0, Math.min(box.y + box.height, viewport.height) - Math.max(box.y, 0));
     assert.ok(
-      box && viewport && box.y < viewport.height - 80,
-      "real map preview is above the fold",
+      visible >= viewport.height * 0.55,
+      `map fills ${Math.round((visible / viewport.height) * 100)}% of first fold`,
     );
+    for (const entry of [cadastre, hero]) {
+      const bounds = await entry.boundingBox();
+      assert.ok(
+        bounds && bounds.y >= 0 && bounds.y + bounds.height <= viewport.height,
+        "primary actions are above the fold",
+      );
+    }
     assert.ok(await mapPreview.getByText(/MUESTRA CATASTRAL ARCHIVADA/).isVisible());
     await mapPreview.getByRole("button", { name: "Los Verdes", exact: true }).click();
     await mapPreview
@@ -151,7 +160,13 @@ for (const width of [390, 1440]) {
     );
     assert.equal(area.pathname, "/catastro/mapa");
     assert.equal(area.searchParams.get("lat"), "-32.032");
-    await mapPreview.getByRole("button", { name: "Cholqui", exact: true }).click();
+    const cholqui = mapPreview.getByRole("button", { name: "Cholqui", exact: true });
+    await cholqui.focus();
+    await cholqui.press("Enter");
+    await mapPreview
+      .getByRole("img", { name: /Contornos catastrales archivados de Cholqui/ })
+      .waitFor();
+    assert.equal(await cholqui.getAttribute("aria-pressed"), "true");
     for (const name of ["Veta Catastro", "Veta Field"]) {
       const logo = apps.getByRole("img", { name: "Logo oficial de " + name });
       await logo.scrollIntoViewIfNeeded();
@@ -165,6 +180,11 @@ for (const width of [390, 1440]) {
     assert.equal(new URL(await sat.getAttribute("href"), root).pathname, "/satelital");
     const analysis = page.getByRole("link", { name: /Análisis de datos/i }).first();
     assert.equal(new URL(await analysis.getAttribute("href"), root).pathname, "/terminal");
+    await page.screenshot({
+      path: path.join(output, prefix + "-atlas-fallback-viewport.png"),
+      fullPage: false,
+      animations: "disabled",
+    });
     await snapshot(page, prefix + "-landing");
   });
 
@@ -181,6 +201,12 @@ for (const width of [390, 1440]) {
           .waitFor({ timeout: 25000 }),
       ]);
       assert.ok(await preview.getByText(/MUESTRA CATASTRAL ARCHIVADA/).isVisible());
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({
+        path: path.join(output, prefix + "-atlas-interactive-viewport.png"),
+        fullPage: false,
+        animations: "disabled",
+      });
       await snapshot(page, prefix + "-landing-interactive-archive");
       await preview.getByRole("button", { name: "Vista estática", exact: true }).click();
       assert.equal(await preview.locator("canvas").count(), 0);
@@ -353,7 +379,7 @@ for (const width of [390, 1440]) {
   await scenario(page, prefix + "-no-horizontal-overflow", async () => {
     await startAt(page, "/");
     await page
-      .getByRole("heading", { level: 1, name: /Catastro minero e inversión/i })
+      .getByRole("heading", { level: 1, name: /El territorio,/i })
       .waitFor({ timeout: 15000 });
     const info = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

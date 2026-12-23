@@ -159,41 +159,78 @@ export function LangToggle({ tone = "light" }: { tone?: "light" | "dark" }) {
 
 /* -------------------- Marketing variant -------------------- */
 
-export function MarketingHeader() {
+export function MarketingHeader({ atlas = false }: { atlas?: boolean } = {}) {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-hairline">
-      <div className="mx-auto flex h-16 max-w-[100rem] items-center gap-2 px-3 sm:gap-4 sm:px-5">
+    <header
+      className={
+        atlas
+          ? "absolute inset-x-0 top-0 z-40 px-3 pt-3 sm:px-8 sm:pt-5"
+          : "sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-hairline"
+      }
+    >
+      <div
+        className={`mx-auto flex h-16 max-w-[100rem] items-center gap-2 px-3 sm:gap-4 sm:px-5 ${atlas ? "rounded-full bg-[#f7f2e8]/95 shadow-[0_9px_32px_rgba(0,0,0,0.26)] backdrop-blur-md" : ""}`}
+      >
         <BrandMark className="shrink-0 [&>span]:text-[14px] min-[400px]:[&>span]:text-[19px]" />
         <nav
           aria-label="Navegación principal"
-          className="ml-2 hidden items-center gap-1 text-sm text-content/80 min-[1440px]:flex"
+          className={
+            atlas
+              ? "ml-5 hidden items-center gap-6 text-sm font-medium text-content min-[1100px]:flex"
+              : "ml-2 hidden items-center gap-1 text-sm text-content/80 min-[1440px]:flex"
+          }
         >
-          {PILLARS.map((p) => (
-            <div key={p.label} className="relative group">
-              <button
-                type="button"
-                className="px-2 2xl:px-3 py-2 hover:text-accent-brand transition-colors whitespace-nowrap"
+          {atlas ? (
+            <>
+              <Link
+                to="/catastro/mapa"
+                className="inline-flex min-h-11 items-center hover:text-accent-brand"
               >
-                {p.label}
-              </button>
-              <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition absolute left-0 top-full pt-2 z-50">
-                <div className="w-80 bg-white border border-hairline shadow-lg p-2">
-                  {p.items.map((n) => (
-                    <Link key={n.to} to={n.to} className="block px-3 py-2.5 hover:bg-surface">
-                      <div className="text-sm text-content font-medium">{n.label}</div>
-                      <div className="text-xs text-content-subtle">{n.desc}</div>
-                    </Link>
-                  ))}
+                Catastro
+              </Link>
+              <Link
+                to="/"
+                hash="invertir"
+                className="inline-flex min-h-11 items-center hover:text-accent-brand"
+              >
+                Inversiones
+              </Link>
+              <Link
+                to="/"
+                hash="apps"
+                className="inline-flex min-h-11 items-center hover:text-accent-brand"
+              >
+                Apps
+              </Link>
+            </>
+          ) : (
+            PILLARS.map((p) => (
+              <div key={p.label} className="relative group">
+                <button
+                  type="button"
+                  className="px-2 2xl:px-3 py-2 hover:text-accent-brand transition-colors whitespace-nowrap"
+                >
+                  {p.label}
+                </button>
+                <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition absolute left-0 top-full pt-2 z-50">
+                  <div className="w-80 bg-white border border-hairline shadow-lg p-2">
+                    {p.items.map((n) => (
+                      <Link key={n.to} to={n.to} className="block px-3 py-2.5 hover:bg-surface">
+                        <div className="text-sm text-content font-medium">{n.label}</div>
+                        <div className="text-xs text-content-subtle">{n.desc}</div>
+                      </Link>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </nav>
         <div className="flex-1" />
         <Link
           to="/catastro/mapa"
-          className="hidden min-[350px]:inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-content hover:text-accent-brand"
+          className={`hidden min-[350px]:inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-content hover:text-accent-brand ${atlas ? "min-[1100px]:hidden" : ""}`}
         >
           Catastro
         </Link>
@@ -216,13 +253,15 @@ export function MarketingHeader() {
           onClick={() => setMenuOpen((v) => !v)}
           aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
           aria-expanded={menuOpen}
-          className="min-[1440px]:hidden inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-hairline text-content hover:border-accent-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-brand"
+          className={`inline-flex min-h-11 min-w-11 items-center justify-center border border-hairline text-content hover:border-accent-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-brand ${atlas ? "rounded-full" : "min-[1440px]:hidden rounded-md"}`}
         >
           {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
         </button>
       </div>
       {menuOpen && (
-        <div className="min-[1440px]:hidden border-t border-hairline bg-white max-h-[80vh] overflow-y-auto">
+        <div
+          className={`border-t border-hairline bg-white max-h-[80vh] overflow-y-auto ${atlas ? "mt-2 rounded-2xl shadow-xl" : "min-[1440px]:hidden"}`}
+        >
           <nav
             aria-label="Navegación móvil"
             className="max-w-7xl mx-auto px-5 py-3 flex flex-col text-sm"

@@ -28,7 +28,13 @@ function sourceFor(area: PreviewArea) {
   return { data, bounds };
 }
 
-export default function HeroCadastreMap({ area }: { area: PreviewArea }) {
+export default function HeroCadastreMap({
+  area,
+  atlas = false,
+}: {
+  area: PreviewArea;
+  atlas?: boolean;
+}) {
   const container = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
 
@@ -86,7 +92,19 @@ export default function HeroCadastreMap({ area }: { area: PreviewArea }) {
           container: container.current,
           style,
           bounds,
-          fitBoundsOptions: { padding: 35, duration: 0, maxZoom: 13 },
+          fitBoundsOptions: {
+            padding:
+              atlas && container.current.clientWidth >= 1024
+                ? {
+                    top: 105,
+                    bottom: 145,
+                    left: Math.round(container.current.clientWidth * 0.42),
+                    right: 64,
+                  }
+                : 35,
+            duration: 0,
+            maxZoom: 13,
+          },
           cooperativeGestures: true,
           pitchWithRotate: false,
           dragRotate: false,
@@ -114,7 +132,7 @@ export default function HeroCadastreMap({ area }: { area: PreviewArea }) {
       window.clearTimeout(timer);
       map?.remove();
     };
-  }, [area]);
+  }, [area, atlas]);
 
   return (
     <>
@@ -124,12 +142,12 @@ export default function HeroCadastreMap({ area }: { area: PreviewArea }) {
         aria-label="Mapa interactivo de contornos archivados"
         inert={state !== "ready"}
         aria-hidden={state !== "ready"}
-        className={`absolute inset-0 ${state === "ready" ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`absolute inset-0 ${atlas ? "lg:[&_.maplibregl-ctrl-top-right]:top-24 lg:[&_.maplibregl-ctrl-bottom-right]:bottom-32" : ""} ${state === "ready" ? "opacity-100" : "pointer-events-none opacity-0"}`}
       />
       {state !== "ready" && (
         <p
           role="status"
-          className="pointer-events-none absolute bottom-3 left-3 z-10 max-w-[50%] rounded-sm border border-slate-600 bg-[#080e17]/95 px-2 py-1.5 text-[11px] text-slate-200"
+          className="pointer-events-none absolute right-4 top-3 z-10 max-w-[50%] rounded-full bg-[#08151b]/90 px-3 py-2 text-[11px] text-slate-200 lg:top-24"
         >
           {state === "loading"
             ? "Cargando mapa interactivo…"

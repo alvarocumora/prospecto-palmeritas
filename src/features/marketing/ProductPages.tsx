@@ -33,11 +33,19 @@ function ProductPage({
         <section
           className={
             field
-              ? "border-b border-[#37646a] bg-[#063e40] text-[#ffefd5]"
-              : "border-b border-[#72503a] bg-[#211b16] text-[#f7e9d7]"
+              ? "relative isolate overflow-hidden bg-[#063e40] text-[#ffefd5]"
+              : "relative isolate overflow-hidden bg-[#211b16] text-[#f7e9d7]"
           }
         >
-          <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 py-9 md:grid-cols-[0.86fr_1.14fr] lg:gap-16 lg:py-16">
+          <div
+            aria-hidden="true"
+            className={
+              field
+                ? "pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_45%,#12605f_0%,#063e40_68%)]"
+                : "pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_45%,#503620_0%,#211b16_68%)]"
+            }
+          />
+          <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 md:grid-cols-[0.84fr_1.16fr] lg:gap-16 lg:py-24">
             <div className="min-w-0">
               <div className="flex items-center gap-4">
                 <img
@@ -52,7 +60,7 @@ function ProductPage({
                   {status} · TestFlight por invitación
                 </Eyebrow>
               </div>
-              <h1 className="mt-5 font-serif text-[clamp(2.8rem,6.2vw,5.4rem)] leading-[0.98] tracking-tight">
+              <h1 className="mt-7 font-serif text-[clamp(3.7rem,7.6vw,7.8rem)] leading-[0.86] tracking-[-0.06em]">
                 {name}
               </h1>
               <p
@@ -78,12 +86,12 @@ function ProductPage({
               {action}
             </div>
             {field ? (
-              <figure className="relative border border-[#56858a] bg-[#092c30] p-5 sm:p-8">
-                <figcaption className="mb-5 flex items-center gap-2 border-b border-[#56858a] pb-3 font-mono text-xs uppercase tracking-wider text-[#70e4db]">
+              <figure className="relative px-1 py-4 sm:px-8">
+                <figcaption className="mb-7 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#70e4db]">
                   <ClipboardList className="size-4" aria-hidden="true" /> Flujo funcional · esquema
                   del piloto
                 </figcaption>
-                <ol className="relative space-y-0 border-l border-[#56858a] pl-5">
+                <ol className="relative space-y-1 border-l border-[#70e4db]/50 pl-7">
                   {[
                     {
                       icon: HardHat,
@@ -106,20 +114,17 @@ function ProductPage({
                       desc: "Identificación QR donde el piloto esté habilitado",
                     },
                   ].map(({ icon: Icon, title, desc }, index) => (
-                    <li
-                      key={title}
-                      className="relative flex items-center gap-4 border-b border-[#37646a] py-4 last:border-b-0"
-                    >
+                    <li key={title} className="relative flex items-center gap-5 py-4">
                       <span
-                        className="absolute -left-[25px] size-2.5 rounded-full bg-[#70e4db]"
+                        className="absolute -left-[33px] size-2.5 rounded-full bg-[#70e4db]"
                         aria-hidden="true"
                       />
-                      <span className="flex size-11 shrink-0 items-center justify-center border border-[#56858a] text-[#70e4db]">
-                        <Icon className="size-5" aria-hidden="true" />
+                      <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-[#0b5352] text-[#70e4db] ring-1 ring-[#70e4db]/60">
+                        <Icon className="size-7" aria-hidden="true" />
                       </span>
                       <div>
                         <p className="font-mono text-[10px] text-[#70e4db]">0{index + 1}</p>
-                        <p className="text-base font-semibold">{title}</p>
+                        <p className="font-serif text-2xl font-medium">{title}</p>
                         <p className="mt-1 text-xs leading-relaxed text-[#d5eeeb]">{desc}</p>
                       </div>
                     </li>
@@ -131,8 +136,8 @@ function ProductPage({
                 </p>
               </figure>
             ) : (
-              <figure className="overflow-hidden border border-[#72503a] bg-[#101c29]">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#72503a] px-4 py-3 font-mono text-xs uppercase text-[#edb68e]">
+              <figure className="overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#72503a] py-3 font-mono text-xs uppercase text-[#edb68e]">
                   <span className="flex items-center gap-2">
                     <MapPin className="size-4" aria-hidden="true" /> Catastro web · Cholqui
                   </span>
@@ -141,9 +146,9 @@ function ProductPage({
                 <img
                   src={catastroPreview}
                   alt="Contornos catastrales archivados de Cholqui"
-                  className="w-full object-contain"
+                  className="mt-3 w-full rounded-[2rem] object-contain"
                 />
-                <figcaption className="border-t border-[#72503a] px-4 py-3 text-xs leading-relaxed text-slate-300">
+                <figcaption className="mt-3 text-xs leading-relaxed text-[#e2d2c1]">
                   SERNAGEOMIN / SIGEX · registro archivado, no captura de la app ni acreditación de
                   dominio. Fecha no informada.
                   <Link
@@ -157,11 +162,13 @@ function ProductPage({
             )}
           </div>
         </section>
-        <div className="mx-auto max-w-7xl px-5 py-10 lg:py-14">
+        <div className="mx-auto max-w-7xl px-5 py-14 lg:py-20">
           <div className="grid gap-6 md:grid-cols-[0.65fr_1fr]">
             <div>
               <Eyebrow>{field ? "Operación" : "Exploración"}</Eyebrow>
-              <h2 className="brand-display mt-3 text-3xl md:text-4xl">{heading}</h2>
+              <h2 className="mt-3 font-serif text-[clamp(2.7rem,5vw,5rem)] leading-[0.94] tracking-[-0.05em]">
+                {heading}
+              </h2>
               <p className="mt-3 text-sm text-content-muted">
                 Funciones para conocer durante el piloto, según las condiciones de acceso y
                 conectividad.
@@ -217,7 +224,7 @@ export function VetaPage() {
       product="veta"
       action={
         <>
-          <BrandButton asChild>
+          <BrandButton asChild className="rounded-full">
             <a href="#piloto">
               Solicitar acceso al piloto <ArrowDown aria-hidden="true" />
             </a>
@@ -297,7 +304,7 @@ export function FaenaPage() {
         <>
           <a
             href="#piloto"
-            className="inline-flex min-h-12 items-center gap-2 rounded-sm bg-[#70e4db] px-5 py-3 text-sm font-semibold text-[#063e40] hover:bg-[#b3f2ed]"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#70e4db] px-6 py-3 text-sm font-semibold text-[#063e40] hover:bg-[#b3f2ed]"
           >
             Solicitar acceso al piloto <ArrowDown className="size-4" aria-hidden="true" />
           </a>
