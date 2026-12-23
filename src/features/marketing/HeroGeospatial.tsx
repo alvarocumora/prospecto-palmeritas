@@ -1,34 +1,27 @@
-import { Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  Layers,
-  Crosshair,
-  Compass,
-  Satellite,
-  BarChart3,
-  ClipboardCheck,
-} from "lucide-react";
-import { lazy, Suspense, useEffect, useState } from "react";
-import { ClientOnly } from "@tanstack/react-router";
+import { ClientOnly, Link } from "@tanstack/react-router";
+import { ArrowDown, ArrowRight, Layers, Satellite, BarChart3, ClipboardCheck } from "lucide-react";
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { PUBLIC_INTELLIGENCE_PATHS } from "./landingNavigation";
 import featureCatastro from "@/assets/feature-catastro.jpg";
 
 const HeroTerrain3D = lazy(() => import("./HeroTerrain3D"));
 
-const VALUES = [
-  { icon: Layers, label: "Datos geoespaciales", sub: "más ricos" },
-  { icon: Crosshair, label: "Análisis", sub: "más preciso" },
-  { icon: Compass, label: "Decisiones", sub: "mejor fundadas" },
-];
-
 const INTEL = [
-  { icon: Layers, label: "Capas geológicas", to: PUBLIC_INTELLIGENCE_PATHS.geologicalLayers },
+  {
+    icon: Layers,
+    label: "Capas geológicas",
+    to: PUBLIC_INTELLIGENCE_PATHS.geologicalLayers,
+  },
   {
     icon: Satellite,
     label: "Imágenes satelitales",
     to: PUBLIC_INTELLIGENCE_PATHS.satelliteImagery,
   },
-  { icon: BarChart3, label: "Análisis de datos", to: PUBLIC_INTELLIGENCE_PATHS.dataAnalysis },
+  {
+    icon: BarChart3,
+    label: "Análisis de datos",
+    to: PUBLIC_INTELLIGENCE_PATHS.dataAnalysis,
+  },
   {
     icon: ClipboardCheck,
     label: "Evaluación de proyectos",
@@ -36,21 +29,26 @@ const INTEL = [
   },
 ];
 
-const LEGEND = [
-  { label: "Cobre", cls: "bg-copper" },
-  { label: "Litio", cls: "bg-signal-cyan" },
-  { label: "Oro", cls: "bg-signal-amber" },
-  { label: "Otros", cls: "bg-muted-foreground" },
-];
+// Failure of a decorative WebGL preview must never take down the public landing.
+class TerrainPreviewBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 export function HeroGeospatial() {
-  // Marketing is a customer entry point: avoid loading heavyweight WebGL / DEM
-  // during mobile hydration and respect reduced-motion preferences everywhere.
-  // The bundled thematic image remains a deterministic fallback.
+  // The real terrain is progressively enhanced for large displays. Mobile and
+  // users who prefer reduced motion keep the deterministic contextual image.
   const [enableDesktopTerrain, setEnableDesktopTerrain] = useState(false);
   useEffect(() => {
     const media = window.matchMedia(
-      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
     );
     const update = () => setEnableDesktopTerrain(media.matches);
     update();
@@ -59,111 +57,134 @@ export function HeroGeospatial() {
   }, []);
 
   return (
-    <section className="relative overflow-hidden border-b border-border bg-background text-foreground min-h-[680px]">
-      <div className="absolute inset-y-0 right-0 w-full md:w-[62%]">
-        {/* Bundled imagery remains visible when WebGL, remote DEM or SSR is unavailable.
-            This is decorative context, NOT a georeferenced analytical layer. */}
-        <img
-          src={featureCatastro}
-          alt=""
-          aria-hidden="true"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover opacity-25 saturate-75"
-        />
-        {enableDesktopTerrain && (
-          <ClientOnly fallback={null}>
-            <Suspense fallback={null}>
-              <HeroTerrain3D />
-            </Suspense>
-          </ClientOnly>
-        )}
-      </div>
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent md:via-background/40" />
+    <section className="relative overflow-hidden border-b border-[#263444] bg-[#080e17] text-slate-100">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_20%,#24394b_0%,transparent_52%)] opacity-60"
+      />
+      <div className="relative mx-auto max-w-7xl px-5 pb-8 pt-12 sm:px-8 sm:pt-16 lg:pb-12 lg:pt-20">
+        <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+          <div className="min-w-0">
+            <p className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.23em] text-[#e0aa82]">
+              <span aria-hidden="true" className="h-px w-7 bg-[#e0aa82]" />
+              GeoCapitals · Inteligencia minera
+            </p>
+            <h1 className="mt-5 max-w-2xl font-serif text-[clamp(2.65rem,5.9vw,5.2rem)] leading-[0.99] tracking-tight">
+              De la geología
+              <span className="block text-[#edb68e]">a la oportunidad.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+              Catastro, imágenes satelitales y análisis de terreno. Explora la evidencia de un
+              proyecto minero, desde el mapa hasta la decisión de inversión.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 min-[400px]:flex-row min-[400px]:flex-wrap">
+              <Link
+                to="/catastro/mapa"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-[#e4a77c] px-5 py-3 text-sm font-semibold text-[#080e17] transition-colors hover:bg-[#f8c9a9] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
+              >
+                Explorar catastro en vivo{" "}
+                <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+              </Link>
+              <a
+                href="#apps"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-slate-500 px-5 py-3 text-sm font-medium hover:border-[#e4a77c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                Conocer las apps <ArrowDown aria-hidden="true" className="h-4 w-4" />
+              </a>
+            </div>
+            <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-700 pt-4 text-sm text-slate-200">
+              <a
+                href="#invertir"
+                className="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
+              >
+                Ver proyectos en explotación{" "}
+                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+              </a>
+              <Link
+                to="/proyectos"
+                className="inline-flex min-h-11 items-center underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
+              >
+                Catálogo de proyectos
+              </Link>
+              <Link
+                to="/inversion-colateral"
+                className="inline-flex min-h-11 items-center text-slate-300 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
+              >
+                Alternativa con parcela en garantía
+              </Link>
+            </div>
+          </div>
 
-      <div className="pointer-events-none relative mx-auto grid max-w-7xl gap-10 px-5 pt-20 pb-16 lg:grid-cols-[1.2fr_1fr] lg:pt-28">
-        <div className="pointer-events-auto">
-          <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-            Geocapitals · Inteligencia minera geoespacial
-          </div>
-          <h1 className="mt-6 font-serif text-5xl leading-[1.02] sm:text-7xl">
-            De la geología
-            <span className="block bg-gradient-to-r from-copper via-signal-amber to-copper bg-clip-text text-transparent">
-              a la oportunidad
-            </span>
-          </h1>
-          <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-            Explora proyectos mineros de Chile con catastro oficial, satélite real y relieve 3D en
-            una sola plataforma.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a
-              href="#invertir"
-              className="inline-flex items-center gap-2 rounded-sm bg-copper px-6 py-3 text-sm font-medium text-background transition hover:opacity-90"
-            >
-              Ver proyectos en explotación <ArrowRight className="h-4 w-4" />
-            </a>
-            <Link
-              to="/proyectos"
-              className="inline-flex items-center gap-2 rounded-sm border border-border px-6 py-3 text-sm transition hover:border-signal-cyan"
-            >
-              Catálogo de proyectos
-            </Link>
-          </div>
-          <Link
-            to="/inversion-colateral"
-            className="mt-3 inline-block text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground"
-          >
-            Alternativa: renta fija con parcela en garantía →
-          </Link>
-          <div className="mt-10 flex flex-wrap gap-6">
-            {VALUES.map(({ icon: I, label, sub }) => (
-              <div key={label} className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-sm border border-border text-signal-cyan">
-                  <I className="h-4 w-4" />
+          <figure className="min-w-0 rounded-sm border border-[#425264] bg-[#101c29] shadow-[0_18px_70px_rgba(0,0,0,0.28)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#425264] px-4 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-300">
+              <span>
+                <span aria-hidden="true" className="mr-2 text-[#e4a77c]">
+                  ◎
                 </span>
-                <div className="font-mono text-[10px] uppercase tracking-widest leading-tight">
-                  {label}
-                  <div className="text-muted-foreground">{sub}</div>
-                </div>
-              </div>
-            ))}
-          </div>
+                Exploración geoespacial
+              </span>
+              <span className="text-[#edb68e]">Relieve de referencia</span>
+            </div>
+            <div className="relative h-60 overflow-hidden bg-[#162435] sm:h-80 lg:h-[27rem]">
+              <img
+                src={featureCatastro}
+                alt=""
+                aria-hidden="true"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover opacity-60 saturate-75"
+              />
+              {/* The label persists when 3D cannot load: the background is context,
+                  never presented as a georeferenced mineral or geological layer. */}
+              <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-sm bg-[#080e17]/95 px-2.5 py-1.5 font-mono text-[10px] leading-relaxed text-slate-100">
+                Imagen de contexto · no analítica
+              </span>
+              {enableDesktopTerrain && (
+                <ClientOnly fallback={null}>
+                  <TerrainPreviewBoundary>
+                    <Suspense fallback={null}>
+                      <HeroTerrain3D />
+                    </Suspense>
+                  </TerrainPreviewBoundary>
+                </ClientOnly>
+              )}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 top-3 h-5 w-5 border-r border-t border-[#e4a77c]"
+              />
+            </div>
+            <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-[#425264] px-4 py-3">
+              <span className="max-w-[18rem] text-xs leading-relaxed text-slate-300">
+                Consulta las fuentes, el catastro y las capas disponibles por proyecto.
+              </span>
+              <Link
+                to="/visor-3d"
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#edb68e] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
+              >
+                Abrir visor 3D <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+            </figcaption>
+          </figure>
         </div>
 
-        <div className="pointer-events-auto flex flex-col items-end gap-4 lg:justify-start">
-          <div className="w-full max-w-xs rounded-sm border border-border bg-background/70 p-4 backdrop-blur-md">
-            <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-              Potencial mineral
-            </div>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              {LEGEND.map((l) => (
-                <div key={l.label} className="flex items-center gap-2 text-xs">
-                  <span className={`h-2 w-2 rounded-full ${l.cls}`} /> {l.label}
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="w-full max-w-xs rounded-sm border border-border bg-background/70 p-4 backdrop-blur-md">
-            <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-              Geo-inteligencia
-            </div>
-            <ul className="mt-3 divide-y divide-border">
-              {INTEL.map(({ icon: I, label, to }) => (
-                <li key={label}>
-                  <Link
-                    to={to}
-                    className="flex items-center justify-between py-2 text-sm transition hover:text-signal-cyan"
-                  >
-                    <span className="flex items-center gap-2">
-                      <I className="h-4 w-4 text-signal-cyan" /> {label}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5 opacity-50" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        <nav
+          aria-label="Herramientas de geo-inteligencia"
+          className="mt-10 grid grid-cols-2 gap-px border border-[#425264] bg-[#425264] lg:grid-cols-4"
+        >
+          {INTEL.map(({ icon: Icon, label, to }) => (
+            <Link
+              key={label}
+              to={to}
+              className="group flex min-h-16 min-w-0 items-center gap-2 bg-[#101c29] px-3 py-3 text-xs leading-snug text-slate-100 transition-colors hover:bg-[#1e3144] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white motion-reduce:transition-none sm:gap-3 sm:px-5 sm:text-sm"
+            >
+              <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-[#edb68e]" />
+              <span className="min-w-0 flex-1">{label}</span>
+              <ArrowRight
+                aria-hidden="true"
+                className="hidden h-4 w-4 shrink-0 text-slate-300 sm:block"
+              />
+            </Link>
+          ))}
+        </nav>
       </div>
     </section>
   );

@@ -26,14 +26,23 @@ await fs.mkdir(output, { recursive: true });
 const sanitize = (value) => value.replace(/[^a-z0-9-]+/gi, "-").slice(0, 100);
 async function snapshot(page, label) {
   const file = path.join(output, sanitize(label) + ".png");
-  await page.screenshot({ path: file, fullPage: true, animations: "disabled", timeout: 15000 });
+  await page.screenshot({
+    path: file,
+    fullPage: true,
+    animations: "disabled",
+    timeout: 15000,
+  });
   return file;
 }
 async function scenario(page, label, fn) {
   const started = performance.now();
   try {
     await fn();
-    results.push({ label, result: "passed", durationMs: Math.round(performance.now() - started) });
+    results.push({
+      label,
+      result: "passed",
+      durationMs: Math.round(performance.now() - started),
+    });
     console.log("PASS", label);
   } catch (error) {
     failures++;
@@ -59,7 +68,10 @@ function contextFor(width) {
   });
 }
 async function startAt(page, route) {
-  const response = await page.goto(root + route, { waitUntil: "domcontentloaded", timeout: 30000 });
+  const response = await page.goto(root + route, {
+    waitUntil: "domcontentloaded",
+    timeout: 30000,
+  });
   assert.ok(response && response.status() < 500, "server response must be < 500");
   await page.locator("body").waitFor({ state: "visible" });
 }
@@ -80,8 +92,43 @@ for (const width of [390, 1440]) {
     await page
       .getByRole("heading", { level: 1, name: /De la geología/i })
       .waitFor({ timeout: 15000 });
-    const hero = page.getByRole("link", { name: /Ver proyectos en explotación/i });
+    const hero = page.getByRole("link", {
+      name: /Ver proyectos en explotación/i,
+    });
     assert.ok(await hero.count(), "investment CTA must be discoverable");
+    const cadastre = page.getByRole("link", {
+      name: "Explorar catastro en vivo",
+      exact: true,
+    });
+    assert.equal(new URL(await cadastre.getAttribute("href"), root).pathname, "/catastro/mapa");
+    const apps = page.getByRole("region", {
+      name: /Dos apps. Una visión minera./i,
+    });
+    assert.equal(
+      new URL(
+        await apps.getByRole("link", { name: "Conocer Veta Catastro" }).getAttribute("href"),
+        root,
+      ).pathname,
+      "/veta",
+    );
+    assert.equal(
+      new URL(
+        await apps.getByRole("link", { name: "Conocer Veta Field" }).getAttribute("href"),
+        root,
+      ).pathname,
+      "/faena",
+    );
+    assert.ok(await apps.getByText(/pruebas mediante TestFlight/).isVisible());
+    assert.equal(
+      await apps
+        .locator(
+          'a[href*="apps.apple.com"], a[href*="play.google.com"], a[href*="testflight.apple.com"]',
+        )
+        .count(),
+      0,
+    );
+    // Reduced-motion must not instantiate the heavyweight 3D landing preview.
+    assert.equal(await page.locator("canvas").count(), 0);
     const sat = page.getByRole("link", { name: /Imágenes satelitales/i }).first();
     assert.equal(new URL(await sat.getAttribute("href"), root).pathname, "/satelital");
     const analysis = page.getByRole("link", { name: /Análisis de datos/i }).first();
@@ -93,7 +140,9 @@ for (const width of [390, 1440]) {
     // Follow the actual visitor CTA instead of reloading /#invertir and aborting active SSR requests.
     await page.getByRole("link", { name: /Ver proyectos en explotación/i }).click();
     await page.locator("section#invertir").scrollIntoViewIfNeeded();
-    const selection = page.getByRole("button", { name: /Seleccionar Los Verdes/i });
+    const selection = page.getByRole("button", {
+      name: /Seleccionar Los Verdes/i,
+    });
     await selection.waitFor({ timeout: 15000 });
     await selection.click();
     assert.equal(await selection.getAttribute("aria-pressed"), "true");
@@ -121,14 +170,18 @@ for (const width of [390, 1440]) {
       await page.getByRole("link", { name: "Inicio", exact: true }).isVisible(),
       "breadcrumb to landing",
     );
-    const tabs = page.getByRole("navigation", { name: "Secciones del proyecto" });
+    const tabs = page.getByRole("navigation", {
+      name: "Secciones del proyecto",
+    });
     await tabs.getByRole("link", { name: /Satelital|Análisis satelital/i }).click();
     await page.waitForURL(/tab=satelital/, { timeout: 20000 });
     await snapshot(page, prefix + "-satellite-tab");
   });
 
   await scenario(page, prefix + "-project-map-perspective", async () => {
-    const tabs = page.getByRole("navigation", { name: "Secciones del proyecto" });
+    const tabs = page.getByRole("navigation", {
+      name: "Secciones del proyecto",
+    });
     await tabs.getByRole("link", { name: "Geología y evidencias" }).click();
     await page.waitForURL(/tab=mapa/, { timeout: 20000 });
     const perspective = page.getByRole("button", { name: /Perspectiva/i }).first();
@@ -215,6 +268,17 @@ for (const width of [390, 1440]) {
       clientWidth: document.documentElement.clientWidth,
     }));
     assert.ok(info.scrollWidth <= info.clientWidth + 2, JSON.stringify(info));
+    if (width === 1440) {
+      // Live desktop audit reproduced header overflow at 1348 CSS px.
+      await page.setViewportSize({ width: 1348, height: 900 });
+      const mid = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      assert.ok(mid.scrollWidth <= mid.clientWidth + 2, JSON.stringify(mid));
+      assert.ok(await page.getByRole("button", { name: "Abrir menú" }).isVisible());
+      await snapshot(page, prefix + "-landing-1348");
+    }
   });
 
   await fs.writeFile(
@@ -228,5 +292,11 @@ await fs.writeFile(
   path.join(output, "results.json"),
   JSON.stringify({ baseUrl: root, failures, results }, null, 2),
 );
-console.log(JSON.stringify({ failures, passed: results.length - failures, total: results.length }));
+console.log(
+  JSON.stringify({
+    failures,
+    passed: results.length - failures,
+    total: results.length,
+  }),
+);
 if (failures) process.exitCode = 1;

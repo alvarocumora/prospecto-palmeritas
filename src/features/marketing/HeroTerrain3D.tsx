@@ -19,7 +19,7 @@ type ProjectKey = "cholqui" | "losverdes";
 
 const NOTES: Record<ProjectKey, string> = {
   cholqui:
-    "Cholqui · relieve DERIVADO de curvas CAD del titular (DECLARADO) · imagen Esri World Imagery · exageración vertical 1,5×",
+    "Cholqui · relieve derivado de curvas CAD del titular (declarado) · exageración vertical 1,5×",
   losverdes:
     "Los Verdes · relieve Copernicus GLO-30 · color por altura · exageración vertical 1,5×",
 };
@@ -89,10 +89,13 @@ export default function HeroTerrain3D() {
         },
       }),
     staleTime: Infinity,
+    // Do not fetch a second project until the visitor explicitly selects it.
+    enabled: project === "losverdes",
   });
 
   useEffect(() => {
     let cancelled = false;
+    let loadedTexture: THREE.Texture | null = null;
     loadImageDrape(
       {
         url: satelliteAsset.url,
@@ -102,10 +105,17 @@ export default function HeroTerrain3D() {
       },
       cholquiCadTerrain,
     )
-      .then((t) => !cancelled && setTexture(t))
+      .then((t) => {
+        if (cancelled) t.dispose();
+        else {
+          loadedTexture = t;
+          setTexture(t);
+        }
+      })
       .catch(() => undefined);
     return () => {
       cancelled = true;
+      loadedTexture?.dispose();
     };
   }, []);
 
@@ -120,6 +130,7 @@ export default function HeroTerrain3D() {
         <Canvas
           key={project}
           dpr={[1, 1.5]}
+          frameloop="demand"
           camera={{
             position: [extent * 0.55, extent * 0.42, extent * 0.62],
             fov: 40,
@@ -127,36 +138,35 @@ export default function HeroTerrain3D() {
             far: extent * 6,
           }}
         >
-          <ambientLight intensity={0.7} />
+          <ambientLight intensity={1.1} />
           <directionalLight position={[extent, extent, extent * 0.3]} intensity={1.6} />
           <TerrainMesh tile={tile} texture={project === "cholqui" ? texture : null} />
-          <OrbitControls
-            autoRotate
-            autoRotateSpeed={0.4}
-            enableZoom={false}
-            enablePan={false}
-            maxPolarAngle={Math.PI / 2.3}
-          />
+          <OrbitControls enableZoom={false} enablePan={false} maxPolarAngle={Math.PI / 2.3} />
         </Canvas>
       ) : (
-        <div className="flex h-full items-center justify-center font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+        <div className="flex h-full items-center justify-center bg-[#101c29]/85 px-5 pb-24 text-center font-mono text-xs uppercase tracking-widest text-slate-100">
           {losVerdes.isError || losVerdes.data
             ? "Relieve de Los Verdes no disponible ahora"
             : "Cargando relieve…"}
         </div>
       )}
-      <div className="absolute bottom-4 right-4 left-4 flex flex-wrap items-end justify-between gap-3 pointer-events-none">
-        <p className="max-w-md font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
-          {NOTES[project]}
-          {project === "cholqui" && " · Source: Esri"}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col items-start gap-3 bg-[#080e17]/95 p-3 sm:p-4">
+        <p className="max-w-lg font-mono text-[11px] leading-relaxed text-slate-200">
+          {tile ? NOTES[project] : "Relieve no disponible · se muestra una imagen de contexto."}
+          {tile && project === "cholqui" && texture && " · imagen Esri World Imagery"}
         </p>
-        <div className="pointer-events-auto flex rounded-sm border border-border bg-background/80 backdrop-blur">
+        <div
+          role="group"
+          aria-label="Relieve por proyecto"
+          className="pointer-events-auto flex rounded-sm border border-slate-600 bg-[#080e17]"
+        >
           {(["cholqui", "losverdes"] as const).map((k) => (
             <button
               key={k}
               type="button"
               onClick={() => setProject(k)}
-              className={`px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest transition ${project === k ? "bg-copper text-background" : "text-muted-foreground hover:text-foreground"}`}
+              aria-pressed={project === k}
+              className={`min-h-11 px-4 font-mono text-xs uppercase tracking-wider focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-white ${project === k ? "bg-[#e4a77c] text-[#080e17]" : "text-slate-200 hover:text-white"}`}
             >
               {k === "cholqui" ? "Cholqui" : "Los Verdes"}
             </button>
