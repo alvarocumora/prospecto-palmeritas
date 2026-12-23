@@ -62,3 +62,19 @@ El resumen de la ejecución agrupa los motivos de revisión sin publicar datos d
 Cada PDF pendiente cuenta una vez, por el primer control que falló. El lector comprueba primero el punto medio, luego los lados y la superficie y por último la referencia UTM. Un aviso «Sin huso reconocible» ya pasó el control de medidas. Una coordenada ilegible impide llegar a ese control. Los motivos describen lo que pudo leer el programa y se deben contrastar con el original. Nunca se deduce el datum ni el huso de la provincia o de otros pedimentos.
 
 En algunas publicaciones el punto medio UTM indica metros solo después del norte. Para el par con separadores de miles y dos decimales cero, seguido de «POR LO TANTO», la revisión local conserva la cifra este con la marca `east_unit_unconfirmed`. Se comprueban ambos lados y la superficie. Aunque se encuentre una referencia UTM, esta lectura permanece en revisión y queda fuera del índice de polígonos. Para inspeccionar un original local se puede ejecutar `python3 scripts/review_bom_pdf.py archivo.pdf CVE`.
+
+## Cotejo de pendientes con SERNAGEOMIN
+
+El flujo **Cruce de pedimentos con SERNAGEOMIN** lee los dos índices de la rama de datos a las 23:15 UTC, también al incorporarse el flujo a main y en la prueba de un PR interno. Se puede reintentar desde Actions. El informe de revisión se conserva 14 días como artefacto de la ejecución. No se escriben polígonos ni se modifican índices o tablas. Para pausar la tarea programada, fija BOM_CRUCE_ENABLED en false. También respeta la pausa de la captura o la extracción.
+
+Cada ejecución revisa hasta 64 pedimentos sin trazado. Si hay más, reserva 32 cupos para los más recientes y rota los restantes por fecha y CVE. Cada PDF debe repetir el CVE correcto y superar los controles de punto medio, dimensiones y superficie. Sólo se intenta completar una referencia cuando faltan ambos campos y no hay señales de otra referencia. La marca de unidad este pendiente se conserva incluso si hay coincidencia.
+
+Se comparan los atributos de [PSAD56 19](https://arcgisawa.sernageomin.cl/server/rest/services/VIEW_PSAD56_19/FeatureServer/2) y [WGS84](https://arcgisawa.sernageomin.cl/server/rest/services/VIEW_WGS84/FeatureServer/2), dos vistas del mismo catastro. Se busca por nombre y también por año y número de inscripción. Si coinciden comuna, año, fojas y número bajo otro nombre, se avisa para cotejo manual. Sólo se corrobora con el nombre exacto y único. La causa se guarda con juzgado y sede para revisar el [Rol de Exploración](https://appsngmaz.sernageomin.cl/rebpatente21649/resumen/RolesExplora) manualmente. No equivale al rol nacional. La comuna se toma de los terrenos y el año del Registro de Descubrimientos. Se conserva la indicación de vuelta para revisión porque la vista sólo ofrece el número de fojas.
+
+- El resultado «referencia_corroborada» exige coincidencia de rol e identificador en ambas vistas, exploración en estado admitido, comuna, fojas, número y año registral, hectáreas y cuatro esquinas en la vista métrica con tolerancia de un metro. Por ahora el cotejo se limita a PSAD56 y huso 19 explícitos en la concesión. Una capa EPSG 24879 con DATUM igual a 0 queda pendiente.
+- «sin_coincidencia» indica que ni el nombre ni el asiento completo coincidieron en ese corte. «sin_nombre_exacto» indica que faltaban datos para buscar por inscripción. Los homónimos, diferencias de inscripción o geometría y otras referencias requieren cotejar el original y el plano. Una respuesta truncada, errónea o incompleta se registra como fallo de fuente y se reintenta en las siguientes rondas.
+- Para ejecutar localmente, instala la misma versión de pypdf del respaldo y usa la orden siguiente con una copia de los dos índices. La salida sólo contiene claves de revisión, estados y recuentos. No contiene texto del PDF, titulares ni coordenadas.
+
+~~~sh
+python3 scripts/boletin_catastro.py DIRECTORIO revision-catastro.json
+~~~
