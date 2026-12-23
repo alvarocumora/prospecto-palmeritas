@@ -32,7 +32,7 @@ const first: CanonicalConcession = {
   statusNormalized: "active",
   type: "Explotación",
   commodity: "Cobre",
-  expiresAt: null,
+  expiresAt: "1798761600000",
   location: "Los Vilos",
   source: "SERNAGEOMIN",
   sourceUrl: null,
@@ -48,6 +48,7 @@ const second: CanonicalConcession = {
   type: null,
   commodity: null,
   location: null,
+  expiresAt: null,
 };
 
 afterEach(() => {
@@ -85,6 +86,17 @@ it("explores a selected real record by default and retains all analyst rows and 
   expect(within(detail).getByRole("heading", { name: "Mina Norte" })).toBeVisible();
   expect(within(detail).getByText("Titular de prueba")).toBeVisible();
   expect(within(detail).getByText("Los Vilos")).toBeVisible();
+  expect(
+    within(detail).getByText(
+      new Intl.DateTimeFormat("es-CL", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      }).format(new Date("2027-01-01T00:00:00Z")),
+    ),
+  ).toBeVisible();
+  expect(within(detail).queryByText("1798761600000")).not.toBeInTheDocument();
   expect(within(detail).getByRole("link", { name: "Ver ficha" })).toHaveAttribute(
     "href",
     "/catastro/c/TEST-01",
@@ -118,6 +130,7 @@ it("resets the selection for a new country and keeps the exact official link", a
                 name: "Mina Perú",
                 source: "INGEMMET",
                 sourceUrl: "https://example.org/official",
+                expiresAt: "2028-12-31",
               },
             ],
             institution: "INGEMMET",
@@ -135,6 +148,7 @@ it("resets the selection for a new country and keeps the exact official link", a
   expect(link).toHaveAttribute("href", "https://example.org/official");
   expect(link).toHaveAttribute("rel", "noopener noreferrer");
   expect(screen.getByRole("heading", { name: "Mina Perú" })).toBeVisible();
+  expect(screen.getByText("Dec 31, 2028")).toBeVisible();
   expect(screen.queryByRole("heading", { name: "Mina Sur" })).not.toBeInTheDocument();
 });
 
@@ -164,4 +178,14 @@ it("reports an unavailable source instead of an empty result and retries", async
   expect(screen.queryByRole("article")).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
   expect(await screen.findByRole("heading", { name: "Mina Norte" })).toBeVisible();
+});
+
+it("preserves source text when the expiry is not a valid date", async () => {
+  search.mockResolvedValue({
+    results: [{ ...first, expiresAt: "Fecha pendiente de confirmación" }],
+    institution: "SERNAGEOMIN",
+    total: 1,
+  });
+  open();
+  expect(await screen.findByText("Fecha pendiente de confirmación")).toBeVisible();
 });

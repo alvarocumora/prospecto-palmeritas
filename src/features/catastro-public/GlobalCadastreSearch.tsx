@@ -13,7 +13,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { searchGlobalCadastre } from "@/lib/cadastre.functions";
-import { useLocale, fill, type StringKey } from "@/features/marketing/i18n";
+import { useLocale, fill, type Locale, type StringKey } from "@/features/marketing/i18n";
 import type { CadastreCountry, CanonicalConcession, NormalizedStatus } from "@/lib/cadastre/types";
 
 const COUNTRY_TABS: Array<{
@@ -172,7 +172,7 @@ export function GlobalCadastreSearch({
 }
 
 function CadastreResults({ results }: { results: CanonicalConcession[] }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [mode, setMode] = useState<"explore" | "table">("explore");
   const [selectedCode, setSelectedCode] = useState(results[0]?.code);
   const selected = results.find((r) => r.code === selectedCode) ?? results[0];
@@ -284,7 +284,7 @@ function CadastreResults({ results }: { results: CanonicalConcession[] }) {
               <DetailRow label={t("cad_type")}>{selected.type ?? "—"}</DetailRow>
               <DetailRow label={t("cad_commodity")}>{selected.commodity ?? "—"}</DetailRow>
               <DetailRow label={t("cad_raw_status")}>{selected.status ?? "—"}</DetailRow>
-              <DetailRow label={t("cad_expires")}>{selected.expiresAt ?? "—"}</DetailRow>
+              <DetailRow label={t("cad_expires")}>{formatExpiry(selected, locale)}</DetailRow>
             </dl>
             <div className="mt-5 border-t border-hairline pt-4">
               {selected.country === "CL" ? (
@@ -313,6 +313,27 @@ function CadastreResults({ results }: { results: CanonicalConcession[] }) {
       )}
     </section>
   );
+}
+
+const DATE_LOCALE: Record<Locale, string> = { es: "es-CL", en: "en-US", pt: "pt-BR" };
+
+function formatExpiry(record: CanonicalConcession, locale: Locale) {
+  const raw = record.expiresAt?.trim();
+  if (!raw) return "—";
+  // Chile exposes epoch milliseconds; Landfolio gives ISO. Preserve other source text.
+  const value =
+    record.country === "CL" && /^-?\d+$/.test(raw)
+      ? new Date(Number(raw))
+      : /^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(raw)
+        ? new Date(raw)
+        : null;
+  if (!value || Number.isNaN(value.getTime())) return raw;
+  return new Intl.DateTimeFormat(DATE_LOCALE[locale], {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(value);
 }
 
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
