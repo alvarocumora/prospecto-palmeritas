@@ -128,6 +128,11 @@ def review(text: str, cve: str) -> dict:
         out["reason"] = "Dimensiones o superficie fuera del rango de publicación"
         return out
     out.update(area_ha=ha, width_m=w, height_m=h)
+    # A separate, read-only check may compare these numbers with the cadastre.
+    # A partial, unsupported or contradictory reference is not an omission.
+    if not re.search(r"\b(?:DATUM|HUSO|ZONA|HEMISFERIO|EPSG|CANOA|SIRGAS|PSAD|WGS|SAD|NAD|"
+                     r"ITRF|CHUA|P\. *S\. *A\. *D|W\. *G\. *S|UTM[ (:°=-]*1[89]\b|1[89] *°? *(?:S|SUR|N|NORTE)\b)", s):
+        out["missing_crs"] = True
     if shared_unit:
         if re.search(r"\b(?:DATUM|PSAD56|WGS84|HUSO|ZONA|SIRGAS|SAD69)\b", s):
             out["reason"] = "Verificar unidad de la coordenada este"

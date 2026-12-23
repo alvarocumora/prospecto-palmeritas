@@ -1,0 +1,68 @@
+name: Cruce de pedimentos con SERNAGEOMIN
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/boletin-catastro.yml"
+      - "scripts/boletin_*.py"
+      - "scripts/*bom*.py"
+      - "tests/boletin/test_boletin_*.py"
+  push:
+    branches: [main]
+    paths: [".github/workflows/boletin-catastro.yml"]
+  schedule:
+    - cron: "15 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.repository == 'alvarocumora/prospecto-palmeritas' && github.ref == 'refs/heads/main' &&
+       (github.event_name == 'workflow_dispatch' ||
+        (vars.BOM_GIT_ENABLED != 'false' && vars.BOM_GIT_UTM_ENABLED != 'false' &&
+         vars.BOM_CRUCE_ENABLED != 'false')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verificar el cruce sin red
+        run: |
+          python3 -m unittest discover -s tests/boletin -p test_boletin_utm.py
+          python3 -m unittest discover -s tests/boletin -p test_boletin_inscripcion.py
+          python3 -m unittest discover -s tests/boletin -p test_boletin_catastro.py
+          python3 -m unittest discover -s tests/boletin -p test_review_bom_pdf.py
+      - uses: actions/checkout@v4
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        with:
+          ref: data/boletin-cl
+          path: archivo
+          persist-credentials: false
+          sparse-checkout: |
+            /recientes.json
+            /pedimentos-utm.json
+          sparse-checkout-cone-mode: false
+      - name: Cotejar las inscripciones y los rectángulos pendientes
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          python3 -m pip install pypdf==6.21.4
+          ulimit -v 786432
+          python3 scripts/boletin_catastro.py archivo "$RUNNER_TEMP/revision-catastro.json"
+          git -C archivo diff --exit-code --quiet
+      - uses: actions/upload-artifact@v4
+        if: >-
+          !cancelled() &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        with:
+          name: revision-catastro
+          path: ${{ runner.temp }}/revision-catastro.json
+          retention-days: 14
+          if-no-files-found: warn
