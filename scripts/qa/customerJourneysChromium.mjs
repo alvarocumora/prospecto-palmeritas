@@ -92,7 +92,7 @@ for (const width of [390, 1440]) {
   await scenario(page, prefix + "-landing-shows-entry-points", async () => {
     await startAt(page, "/");
     await page
-      .getByRole("heading", { level: 1, name: /De la geología/i })
+      .getByRole("heading", { level: 1, name: /Catastro minero e inversión/i })
       .waitFor({ timeout: 15000 });
     const hero = page.getByRole("link", {
       name: /Ver proyectos en explotación/i,
@@ -129,7 +129,37 @@ for (const width of [390, 1440]) {
         .count(),
       0,
     );
-    // Reduced-motion must not instantiate the heavyweight 3D landing preview.
+    const mapPreview = page.getByRole("figure", { name: "Vista previa cartográfica del catastro" });
+    const initial = mapPreview.getByRole("img", {
+      name: /Contornos catastrales archivados de Cholqui/,
+    });
+    await initial.evaluate((img) => img.decode());
+    const box = await initial.boundingBox();
+    const viewport = page.viewportSize();
+    assert.ok(
+      box && viewport && box.y < viewport.height - 80,
+      "real map preview is above the fold",
+    );
+    assert.ok(await mapPreview.getByText(/MUESTRA CATASTRAL ARCHIVADA/).isVisible());
+    await mapPreview.getByRole("button", { name: "Los Verdes", exact: true }).click();
+    await mapPreview
+      .getByRole("img", { name: /Contornos catastrales archivados de Los Verdes/ })
+      .waitFor();
+    const area = new URL(
+      await mapPreview.getByRole("link", { name: "Abrir esta zona" }).getAttribute("href"),
+      root,
+    );
+    assert.equal(area.pathname, "/catastro/mapa");
+    assert.equal(area.searchParams.get("lat"), "-32.032");
+    await mapPreview.getByRole("button", { name: "Cholqui", exact: true }).click();
+    for (const name of ["Veta Catastro", "Veta Field"]) {
+      const logo = apps.getByRole("img", { name: "Logo oficial de " + name });
+      await logo.scrollIntoViewIfNeeded();
+      await logo.evaluate((img) => img.decode());
+      assert.ok(await logo.evaluate((img) => img.complete && img.naturalWidth > 0));
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    // Reduced-motion must not instantiate the heavyweight map preview automatically.
     assert.equal(await page.locator("canvas").count(), 0);
     const sat = page.getByRole("link", { name: /Imágenes satelitales/i }).first();
     assert.equal(new URL(await sat.getAttribute("href"), root).pathname, "/satelital");
@@ -137,6 +167,25 @@ for (const width of [390, 1440]) {
     assert.equal(new URL(await analysis.getAttribute("href"), root).pathname, "/terminal");
     await snapshot(page, prefix + "-landing");
   });
+
+  if (width === 1440) {
+    await scenario(page, prefix + "-landing-interactive-archive", async () => {
+      const preview = page.getByRole("figure", { name: "Vista previa cartográfica del catastro" });
+      await preview.getByRole("button", { name: "Activar mapa interactivo", exact: true }).click();
+      await Promise.race([
+        preview
+          .getByRole("region", { name: "Mapa interactivo de contornos archivados" })
+          .waitFor({ timeout: 25000 }),
+        preview
+          .getByText(/Mapa interactivo no disponible; vista de archivo/)
+          .waitFor({ timeout: 25000 }),
+      ]);
+      assert.ok(await preview.getByText(/MUESTRA CATASTRAL ARCHIVADA/).isVisible());
+      await snapshot(page, prefix + "-landing-interactive-archive");
+      await preview.getByRole("button", { name: "Vista estática", exact: true }).click();
+      assert.equal(await preview.locator("canvas").count(), 0);
+    });
+  }
 
   await scenario(page, prefix + "-investment-project-selection", async () => {
     // Follow the actual visitor CTA instead of reloading /#invertir and aborting active SSR requests.
@@ -304,7 +353,7 @@ for (const width of [390, 1440]) {
   await scenario(page, prefix + "-no-horizontal-overflow", async () => {
     await startAt(page, "/");
     await page
-      .getByRole("heading", { level: 1, name: /De la geología/i })
+      .getByRole("heading", { level: 1, name: /Catastro minero e inversión/i })
       .waitFor({ timeout: 15000 });
     const info = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

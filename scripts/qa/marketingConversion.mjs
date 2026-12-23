@@ -21,6 +21,26 @@ export async function verifyMarketingConversion({
       await startAt(page, product.path);
       await page.getByRole("heading", { level: 1, name: product.name, exact: true }).waitFor();
       assert.ok(await page.getByText(/TestFlight por invitación/).isVisible());
+      const icon = page.getByRole("img", { name: "Logo oficial de " + product.name });
+      await icon.evaluate((img) => img.decode());
+      assert.ok(await icon.evaluate((img) => img.complete && img.naturalWidth > 0));
+      const services = page.getByRole("navigation", { name: "Servicios GeoCapitals" });
+      assert.equal(
+        new URL(
+          await services
+            .getByRole("link", { name: "Catastro web", exact: true })
+            .getAttribute("href"),
+          root,
+        ).pathname,
+        "/catastro/mapa",
+      );
+      assert.equal(
+        new URL(
+          await services.getByRole("link", { name: "Inversiones" }).getAttribute("href"),
+          root,
+        ).pathname,
+        "/inversion/terminal",
+      );
       const cta = page.getByRole("link", { name: "Solicitar acceso al piloto", exact: true });
       assert.equal(await cta.getAttribute("href"), "#piloto");
       assert.equal(
@@ -36,6 +56,15 @@ export async function verifyMarketingConversion({
           await page.getByRole("link", { name: /Abrir Veta en mi teléfono/ }).getAttribute("href"),
           "p62694717221643de913019e7018fdbc3://",
         );
+      }
+      if (product.path === "/faena") {
+        assert.equal(
+          await page
+            .getByRole("link", { name: "Abrir Veta Field en mi teléfono" })
+            .getAttribute("href"),
+          "p238564150f1447c5a3d9f3439c755cfd://",
+        );
+        assert.ok(await page.getByText(/Esquema ilustrativo de funciones/).isVisible());
       }
       await cta.click();
       const form = page.getByRole("region", { name: product.title, exact: true });
@@ -89,6 +118,14 @@ export async function verifyMarketingConversion({
       await thumbnail.evaluate((img) => img.decode());
       assert.ok(await thumbnail.evaluate((img) => img.complete && img.naturalWidth > 0));
     }
+    const deck = page.getByRole("region", { name: "Vista previa del deck de inversión" });
+    assert.ok(await deck.getByRole("link", { name: /Ver deck de inversión/ }).isVisible());
+    for (const archive of await deck.locator("img[data-archive]").all()) {
+      await archive.scrollIntoViewIfNeeded();
+      await archive.evaluate((img) => img.decode());
+      assert.ok(await archive.evaluate((img) => img.complete && img.naturalWidth > 0));
+    }
+    assert.equal(await deck.locator("img[data-archive]").count(), 2);
     await page.evaluate(() => window.scrollTo(0, 0));
     await snapshot(page, prefix + "-conversion-investor");
   });

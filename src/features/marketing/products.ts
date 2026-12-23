@@ -1,5 +1,5 @@
-import catastro from "@/assets/feature-catastro.jpg";
-import faena from "@/assets/hero-mining.jpg";
+import vetaLogo from "@/assets/veta-catastro-app-icon.png";
+import fieldLogo from "@/assets/veta-field-app-icon.png";
 
 export const products = {
   veta: {
@@ -8,7 +8,8 @@ export const products = {
     status: "Beta privada de exploración",
     description:
       "Consulta concesiones en el mapa, registra estaciones geológicas con GPS y comparte la libreta de terreno con tu equipo. Disponibilidad pública por confirmar.",
-    image: catastro,
+    image: vetaLogo,
+    logo: vetaLogo,
     heading: "Del mapa a la libreta de terreno",
     steps: [
       [
@@ -30,21 +31,22 @@ export const products = {
     title: "Veta Field · Piloto en preparación | GeoCapitals",
     status: "Piloto privado",
     description:
-      "Veta Field permite registrar turnos, producción y hallazgos desde el teléfono. Aún no está disponible para descarga pública.",
-    image: faena,
-    heading: "Cómo sería un turno con Veta Field",
+      "Veta Field permite registrar turnos, producción, hallazgos y despachos desde el teléfono. Aún no está disponible para descarga pública.",
+    image: fieldLogo,
+    logo: fieldLogo,
+    heading: "Del turno a la recepción del mineral",
     steps: [
       [
         "Inicio del turno",
-        "La propuesta es identificar al equipo y revisar las tareas que dejó pendientes el turno anterior.",
+        "Identifica al equipo, registra el inicio de turno y revisa las tareas pendientes.",
       ],
       [
         "Actividad y producción",
-        "Durante la jornada, el equipo anotaría qué labores realizó, en qué frente trabajó y cuánto produjo.",
+        "Registra labores y producción. Consulta la última ubicación reportada de equipos o viajes, no seguimiento GPS continuo.",
       ],
       [
-        "Hallazgos y seguimiento",
-        "Al cierre, cada hallazgo quedaría asociado a una acción y a un responsable para que el siguiente turno pueda revisar su avance.",
+        "Despacho y recepción",
+        "Prueba el registro de un despacho y la recepción con QR donde el piloto esté habilitado; los hallazgos y acciones siguen asociados al turno.",
       ],
     ],
   },

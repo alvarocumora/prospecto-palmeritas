@@ -1,0 +1,141 @@
+import { useEffect, useRef, useState } from "react";
+import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
+import type { Map as MapLibreMap, StyleSpecification } from "maplibre-gl";
+import cholqui from "@/data/geo/cholqui_catastro_sngm.geojson?raw";
+import losverdes from "@/data/geo/losverdes_catastro_sngm.geojson?raw";
+import type { PreviewArea } from "./HeroGeospatial";
+
+/** Same local archived polygons as the static preview, with no titular or RUT exposed. */
+function sourceFor(area: PreviewArea) {
+  const original = JSON.parse(area === "cholqui" ? cholqui : losverdes) as FeatureCollection<
+    Polygon | MultiPolygon
+  >;
+  const data: FeatureCollection<Polygon | MultiPolygon> = {
+    type: "FeatureCollection",
+    features: original.features.map(({ geometry }) => ({
+      type: "Feature",
+      geometry,
+      properties: {},
+    })),
+  };
+  const positions = data.features.flatMap(({ geometry }) =>
+    geometry.type === "Polygon" ? geometry.coordinates.flat() : geometry.coordinates.flat(2),
+  );
+  const bounds: [[number, number], [number, number]] = [
+    [Math.min(...positions.map((p) => p[0])), Math.min(...positions.map((p) => p[1]))],
+    [Math.max(...positions.map((p) => p[0])), Math.max(...positions.map((p) => p[1]))],
+  ];
+  return { data, bounds };
+}
+
+export default function HeroCadastreMap({ area }: { area: PreviewArea }) {
+  const container = useRef<HTMLDivElement>(null);
+  const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+
+  useEffect(() => {
+    let cancelled = false;
+    let map: MapLibreMap | undefined;
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      cancelled = true;
+      map?.remove();
+      map = undefined;
+      setState("failed");
+    }, 12000);
+
+    const init = async () => {
+      try {
+        const [module] = await Promise.all([
+          import("maplibre-gl"),
+          import("maplibre-gl/dist/maplibre-gl.css"),
+        ]);
+        if (cancelled || !container.current) return;
+        const ml = module.default ?? module;
+        const { data, bounds } = sourceFor(area);
+        const style: StyleSpecification = {
+          version: 8,
+          sources: {
+            basemap: {
+              type: "raster",
+              tiles: [
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+              ],
+              tileSize: 256,
+              attribution: "Esri World Imagery",
+            },
+            archive: { type: "geojson", data },
+          },
+          layers: [
+            { id: "background", type: "background", paint: { "background-color": "#0d1824" } },
+            { id: "imagery", type: "raster", source: "basemap", paint: { "raster-opacity": 0.75 } },
+            {
+              id: "archive-fill",
+              type: "fill",
+              source: "archive",
+              paint: { "fill-color": "#e4a77c", "fill-opacity": 0.12 },
+            },
+            {
+              id: "archive-line",
+              type: "line",
+              source: "archive",
+              paint: { "line-color": "#f0bb8f", "line-width": 1.6 },
+            },
+          ],
+        };
+        map = new ml.Map({
+          container: container.current,
+          style,
+          bounds,
+          fitBoundsOptions: { padding: 35, duration: 0, maxZoom: 13 },
+          cooperativeGestures: true,
+          pitchWithRotate: false,
+          dragRotate: false,
+          scrollZoom: false,
+          attributionControl: { compact: true },
+        });
+        map.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
+        map.once("load", () => {
+          if (cancelled) return;
+          window.clearTimeout(timer);
+          setState("ready");
+        });
+      } catch {
+        if (!cancelled) {
+          window.clearTimeout(timer);
+          map?.remove();
+          map = undefined;
+          setState("failed");
+        }
+      }
+    };
+    void init();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      map?.remove();
+    };
+  }, [area]);
+
+  return (
+    <>
+      <div
+        ref={container}
+        role="region"
+        aria-label="Mapa interactivo de contornos archivados"
+        inert={state !== "ready"}
+        aria-hidden={state !== "ready"}
+        className={`absolute inset-0 ${state === "ready" ? "opacity-100" : "pointer-events-none opacity-0"}`}
+      />
+      {state !== "ready" && (
+        <p
+          role="status"
+          className="pointer-events-none absolute bottom-3 left-3 z-10 max-w-[50%] rounded-sm border border-slate-600 bg-[#080e17]/95 px-2 py-1.5 text-[11px] text-slate-200"
+        >
+          {state === "loading"
+            ? "Cargando mapa interactivo…"
+            : "Mapa interactivo no disponible; vista de archivo."}
+        </p>
+      )}
+    </>
+  );
+}

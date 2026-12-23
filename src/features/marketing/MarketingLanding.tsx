@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { ArrowRight, Search, Building2, FileText, Check, Compass, Truck } from "lucide-react";
+import { ArrowRight, Search, Building2, FileText, Check } from "lucide-react";
 import { searchConcessions } from "@/lib/catastroPublic.functions";
 import { MarketingHeader, MarketingFooter } from "@/features/marketing/MarketingShell";
 import { Eyebrow } from "@/components/brand";
@@ -45,7 +45,66 @@ export function MarketingLanding() {
         </div>
       </section>
 
-      <AppLaunchSection />
+      {/* 3. CATASTRO */}
+      <section id="catastro" className="border-b border-hairline">
+        <div className="max-w-6xl mx-auto px-5 py-10 sm:py-12">
+          <Eyebrow className="mb-3">Catastro</Eyebrow>
+          <h2 className="font-serif text-3xl md:text-4xl leading-tight max-w-3xl">
+            Catastro como servicio: busca, consulta y monitorea.
+          </h2>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-content-muted">
+            Busca por titular, RUT, nombre o comuna. Abre el mapa nacional para investigar
+            concesiones y acceder a sus fichas.
+          </p>
+          <CatastroQuickSearch />
+
+          <div className="mt-7 grid md:grid-cols-3 gap-px bg-hairline border border-hairline">
+            {[
+              {
+                n: "Gratis",
+                d: "Búsqueda y ficha básica",
+                f: ["Titular y estado", "Mapa nacional", "Superficie y comuna"],
+              },
+              {
+                n: "Pro",
+                d: "Para operadores y abogados",
+                f: ["Alertas de vencimiento", "Fichas PDF", "Capas satelitales"],
+              },
+              {
+                n: "Empresa",
+                d: "Due diligence y equipos",
+                f: ["Terreno 3D y geofísica", "Informes técnicos", "Usuarios múltiples"],
+              },
+            ].map((p) => (
+              <div key={p.n} className="bg-surface p-6">
+                <div className="font-serif text-2xl">{p.n}</div>
+                <div className="text-xs text-content-muted mt-1">{p.d}</div>
+                <ul className="mt-4 space-y-2 text-sm">
+                  {p.f.map((x) => (
+                    <li key={x} className="flex gap-2">
+                      <Check className="w-4 h-4 text-accent-brand mt-0.5" /> {x}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              to="/catastro/precios"
+              className="inline-flex items-center gap-2 h-11 px-5 bg-content text-surface text-[11px] font-semibold uppercase tracking-[0.2em] rounded-sm hover:bg-accent-brand transition-colors"
+            >
+              Ver planes <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              to="/contacto"
+              className="inline-flex items-center gap-2 h-11 px-5 border border-hairline text-[11px] font-semibold uppercase tracking-[0.2em] rounded-sm hover:border-accent-brand"
+            >
+              Solicitar demo
+            </Link>
+          </div>
+        </div>
+      </section>
 
       <section className="mineral-texture bg-surface-inverse text-accent-brand-contrast">
         <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-10 md:flex-row md:items-center md:justify-between">
@@ -76,6 +135,8 @@ export function MarketingLanding() {
 
       <MiningInvestShowcase />
       <InvestorDeckEntry />
+
+      <AppLaunchSection />
 
       {/* 2. INVERSIONISTAS */}
       <section id="colateral" className="border-b border-hairline">
@@ -157,63 +218,6 @@ export function MarketingLanding() {
         </div>
       </section>
 
-      {/* 3. CATASTRO */}
-      <section id="catastro" className="border-b border-hairline">
-        <div className="max-w-6xl mx-auto px-5 py-16 sm:py-20">
-          <Eyebrow className="mb-3">Catastro</Eyebrow>
-          <h2 className="font-serif text-3xl md:text-4xl leading-tight max-w-3xl">
-            Pruébalo ahora: busca por titular, RUT, nombre o comuna.
-          </h2>
-          <CatastroQuickSearch />
-
-          <div className="mt-12 grid md:grid-cols-3 gap-px bg-hairline border border-hairline">
-            {[
-              {
-                n: "Gratis",
-                d: "Búsqueda y ficha básica",
-                f: ["Titular y estado", "Mapa nacional", "Superficie y comuna"],
-              },
-              {
-                n: "Pro",
-                d: "Para operadores y abogados",
-                f: ["Alertas de vencimiento", "Fichas PDF", "Capas satelitales"],
-              },
-              {
-                n: "Empresa",
-                d: "Due diligence y equipos",
-                f: ["Terreno 3D y geofísica", "Informes técnicos", "Usuarios múltiples"],
-              },
-            ].map((p) => (
-              <div key={p.n} className="bg-surface p-6">
-                <div className="font-serif text-2xl">{p.n}</div>
-                <div className="text-xs text-content-muted mt-1">{p.d}</div>
-                <ul className="mt-4 space-y-2 text-sm">
-                  {p.f.map((x) => (
-                    <li key={x} className="flex gap-2">
-                      <Check className="w-4 h-4 text-accent-brand mt-0.5" /> {x}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              to="/catastro/precios"
-              className="inline-flex items-center gap-2 h-11 px-5 bg-content text-surface text-[11px] font-semibold uppercase tracking-[0.2em] rounded-sm hover:bg-accent-brand transition-colors"
-            >
-              Ver planes <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              to="/contacto"
-              className="inline-flex items-center gap-2 h-11 px-5 border border-hairline text-[11px] font-semibold uppercase tracking-[0.2em] rounded-sm hover:border-accent-brand"
-            >
-              Solicitar demo
-            </Link>
-          </div>
-        </div>
-      </section>
-
       <LegalMiningServices />
 
       {/* 4. CIERRE */}
@@ -244,106 +248,83 @@ export function MarketingLanding() {
  * store availability nor directs visitors to private TestFlight invite links.
  */
 function AppLaunchSection() {
-  const apps = [
-    {
-      key: "veta",
-      name: "Veta Catastro",
-      to: "/veta",
-      icon: Compass,
-      number: "01 / EXPLORACIÓN",
-      line: "Del mapa a la libreta.",
-      copy: "Concesiones, ubicación y estaciones geológicas para preparar y registrar la visita al terreno.",
-      accent: "text-[#e4a77c]",
-    },
-    {
-      key: "faena",
-      name: "Veta Field",
-      to: "/faena",
-      icon: Truck,
-      number: "02 / OPERACIÓN",
-      line: "Del turno al despacho.",
-      copy: "Pruebas de registro de faena, producción, despacho y recepción con QR; sin prometer GPS continuo.",
-      accent: "text-[#8ed6df]",
-    },
-  ] as const;
-
   return (
     <section
       id="apps"
       aria-labelledby="apps-heading"
-      className="scroll-mt-20 border-b border-hairline bg-[#f2efe9] text-[#10202f]"
+      className="scroll-mt-20 border-y border-hairline bg-[#f2efe9] text-[#10202f]"
     >
-      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
-        <div className="grid items-end gap-4 lg:grid-cols-[1fr_0.65fr] lg:gap-12">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#89563b]">
-              Ecosistema Veta · Lanzamiento en preparación
-            </p>
-            <h2
-              id="apps-heading"
-              className="mt-3 font-serif text-4xl leading-[1.05] tracking-tight sm:text-5xl"
-            >
-              Dos apps. Una visión minera.
-            </h2>
-          </div>
-          <p className="max-w-xl text-sm leading-relaxed text-[#425263] sm:text-base">
-            Aplicaciones móviles separadas, especializadas en exploración y operación. Ambas están
-            en pruebas mediante TestFlight con acceso por invitación. La disponibilidad pública está
-            por confirmar.
+      <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:py-16">
+        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#89563b]">
+          Ecosistema Veta · Lanzamiento en preparación
+        </p>
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+          <h2 id="apps-heading" className="font-serif text-4xl tracking-tight sm:text-5xl">
+            Dos apps. Una visión minera.
+          </h2>
+          <p className="max-w-lg text-sm leading-relaxed text-[#425263]">
+            Aplicaciones separadas, en pruebas mediante TestFlight por invitación. Disponibilidad
+            pública por confirmar.
           </p>
         </div>
-        <div className="mt-9 grid gap-3 md:grid-cols-2">
-          {apps.map(({ key, name, to, icon: Icon, number, line, copy, accent }) => {
-            const product = products[key];
-            return (
-              <article
-                key={key}
-                className="group relative min-w-0 overflow-hidden border border-[#2d3e4d] bg-[#101c29] text-slate-100"
-              >
-                <figure className="relative h-36 overflow-hidden sm:h-44">
-                  <img
-                    src={product.image}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover opacity-80 motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.025]"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#101c29] to-transparent"
-                  />
-                  <figcaption className="absolute bottom-3 right-4 bg-[#101c29]/95 px-2 py-1 text-[10px] leading-relaxed text-slate-200">
-                    Imagen de contexto
-                  </figcaption>
-                </figure>
-                <div className="px-5 pb-7 pt-1 sm:px-8">
-                  <div
-                    className={`flex items-center gap-3 font-mono text-[11px] tracking-[0.16em] ${accent}`}
-                  >
-                    <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
-                    {number}
-                  </div>
-                  <h3 className="mt-3 font-serif text-4xl leading-tight">{name}</h3>
-                  <p className="mt-2 text-base font-medium">{line}</p>
-                  <p className="mt-3 min-h-[3rem] text-sm leading-relaxed text-slate-300">{copy}</p>
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-600 pt-4">
-                    <span className="text-xs leading-relaxed text-slate-300">
-                      Beta · Acceso coordinado
-                    </span>
-                    <Link
-                      to={to}
-                      className={`inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 ${accent}`}
-                    >
-                      Conocer {name} <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+        <div className="mt-8 overflow-hidden border border-[#684631]">
+          <article className="grid items-center gap-5 bg-[#f5e5d4] px-5 py-7 text-[#1f2529] sm:grid-cols-[8rem_1fr_auto] sm:px-8">
+            <img
+              src={products.veta.logo}
+              alt="Logo oficial de Veta Catastro"
+              width={128}
+              height={128}
+              loading="lazy"
+              decoding="async"
+              className="size-24 rounded-[22%] shadow-lg sm:size-28"
+            />
+            <div>
+              <p className="font-mono text-xs uppercase tracking-wider text-[#87471f]">
+                01 · Exploración y catastro
+              </p>
+              <h3 className="mt-2 font-serif text-3xl sm:text-4xl">Veta Catastro</h3>
+              <p className="mt-2 max-w-lg text-sm leading-relaxed">
+                Del mapa a la libreta. Concesiones, GPS puntual, estaciones geológicas y trabajo sin
+                señal dentro del área descargada.
+              </p>
+            </div>
+            <Link
+              to="/veta"
+              className="inline-flex min-h-12 items-center gap-2 rounded-sm bg-[#91491c] px-5 text-sm font-semibold text-white hover:bg-[#6e3518] focus-visible:outline-2 focus-visible:outline-offset-4"
+            >
+              Conocer Veta Catastro <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </article>
+          <article className="grid items-center gap-5 border-t border-[#37646a] bg-[#063e40] px-5 py-7 text-[#ffefd5] sm:grid-cols-[8rem_1fr_auto] sm:px-8">
+            <img
+              src={products.faena.logo}
+              alt="Logo oficial de Veta Field"
+              width={128}
+              height={128}
+              loading="lazy"
+              decoding="async"
+              className="size-24 rounded-[22%] border border-white/20 shadow-lg sm:size-28"
+            />
+            <div>
+              <p className="font-mono text-xs uppercase tracking-wider text-[#5ce0d7]">
+                02 · Operación y despacho
+              </p>
+              <h3 className="mt-2 font-serif text-3xl sm:text-4xl">Veta Field</h3>
+              <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#d5eeeb]">
+                Del turno a la planta. Registros de faena, producción y despacho; recepción QR según
+                piloto y última posición reportada.
+              </p>
+            </div>
+            <Link
+              to="/faena"
+              className="inline-flex min-h-12 items-center gap-2 rounded-sm bg-[#5ce0d7] px-5 text-sm font-semibold text-[#063e40] hover:bg-[#a4eee8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              Conocer Veta Field <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </article>
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-[#425263]">
-          <p>Solicita información o consulta el piloto desde la ficha de cada app.</p>
+          <p>Solicita acceso al piloto o un aviso de disponibilidad desde la ficha de cada app.</p>
           <Link
             to="/legal/privacidad"
             hash="veta-field"

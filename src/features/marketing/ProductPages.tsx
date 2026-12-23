@@ -1,5 +1,16 @@
 import type { ReactNode } from "react";
-import { ArrowDown, Smartphone, ArrowRight } from "lucide-react";
+import {
+  ArrowDown,
+  Smartphone,
+  ArrowRight,
+  MapPin,
+  HardHat,
+  Truck,
+  QrCode,
+  ClipboardList,
+} from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import catastroPreview from "@/assets/cholqui-cadastre-thumbnail.svg";
 import { AppShell } from "@/components/shell/AppShell";
 import { BrandButton, Eyebrow } from "@/components/brand";
 import { ContactForm } from "./ContactForm";
@@ -14,44 +25,185 @@ function ProductPage({
   action: ReactNode;
   children: ReactNode;
 }) {
-  const { name, status, description, image, heading, steps } = products[product];
+  const { name, status, description, logo, heading, steps } = products[product];
+  const field = product === "faena";
   return (
     <AppShell variant="marketing">
       <div className="text-content [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-4 [&_:focus-visible]:outline-accent-brand">
-        <div className="border-b border-[#273746] bg-[#0c1520] text-[#f1eee7]">
-          <div className="max-w-7xl mx-auto px-5 py-12 lg:py-20 grid md:grid-cols-2 gap-8 lg:gap-16 items-center">
-            <div>
-              <Eyebrow className="!text-[#e7ac82]">{status} · TestFlight por invitación</Eyebrow>
-              <h1 className="brand-display text-5xl lg:text-7xl mt-4">{name}</h1>
-              <p className="mt-5 mb-7 text-lg leading-relaxed text-[#c4ced8]">{description}</p>
+        <section
+          className={
+            field
+              ? "border-b border-[#37646a] bg-[#063e40] text-[#ffefd5]"
+              : "border-b border-[#72503a] bg-[#211b16] text-[#f7e9d7]"
+          }
+        >
+          <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 py-9 md:grid-cols-[0.86fr_1.14fr] lg:gap-16 lg:py-16">
+            <div className="min-w-0">
+              <div className="flex items-center gap-4">
+                <img
+                  src={logo}
+                  alt={`Logo oficial de ${name}`}
+                  width={96}
+                  height={96}
+                  decoding="async"
+                  className="size-20 shrink-0 rounded-[22%] border border-white/20 shadow-lg sm:size-24"
+                />
+                <Eyebrow className={field ? "!text-[#70e4db]" : "!text-[#edb68e]"}>
+                  {status} · TestFlight por invitación
+                </Eyebrow>
+              </div>
+              <h1 className="mt-5 font-serif text-[clamp(2.8rem,6.2vw,5.4rem)] leading-[0.98] tracking-tight">
+                {name}
+              </h1>
+              <p
+                className={
+                  field
+                    ? "mt-3 text-lg font-medium text-[#70e4db]"
+                    : "mt-3 text-lg font-medium text-[#edb68e]"
+                }
+              >
+                {field
+                  ? "El control de faena, del turno a la planta."
+                  : "Tu libreta geológica, desde el mapa."}
+              </p>
+              <p
+                className={
+                  field
+                    ? "mb-6 mt-4 text-base leading-relaxed text-[#d5eeeb]"
+                    : "mb-6 mt-4 text-base leading-relaxed text-[#e2d2c1]"
+                }
+              >
+                {description}
+              </p>
               {action}
             </div>
-            <figure className="relative overflow-hidden border border-[#586674] bg-[#101d2b]">
-              <img
-                src={image}
-                alt=""
-                className="w-full aspect-video md:aspect-[4/3] object-cover"
-              />
-              <figcaption className="flex flex-wrap justify-between gap-2 border-t border-[#586674] px-4 py-3 text-xs text-[#c4ced8]">
-                <span>Imagen de contexto · no captura de la app</span>
-                <span className="font-mono text-[#e7ac82]">GeoCapitals / Veta</span>
-              </figcaption>
-            </figure>
+            {field ? (
+              <figure className="relative border border-[#56858a] bg-[#092c30] p-5 sm:p-8">
+                <figcaption className="mb-5 flex items-center gap-2 border-b border-[#56858a] pb-3 font-mono text-xs uppercase tracking-wider text-[#70e4db]">
+                  <ClipboardList className="size-4" aria-hidden="true" /> Flujo funcional · esquema
+                  del piloto
+                </figcaption>
+                <ol className="relative space-y-0 border-l border-[#56858a] pl-5">
+                  {[
+                    {
+                      icon: HardHat,
+                      title: "Turno / equipo",
+                      desc: "Registros y hallazgos de la jornada",
+                    },
+                    {
+                      icon: ClipboardList,
+                      title: "Producción",
+                      desc: "Labores y cantidad declarada",
+                    },
+                    {
+                      icon: Truck,
+                      title: "Despacho",
+                      desc: "Camión, viaje, última posición reportada",
+                    },
+                    {
+                      icon: QrCode,
+                      title: "Recepción en planta",
+                      desc: "Identificación QR donde el piloto esté habilitado",
+                    },
+                  ].map(({ icon: Icon, title, desc }, index) => (
+                    <li
+                      key={title}
+                      className="relative flex items-center gap-4 border-b border-[#37646a] py-4 last:border-b-0"
+                    >
+                      <span
+                        className="absolute -left-[25px] size-2.5 rounded-full bg-[#70e4db]"
+                        aria-hidden="true"
+                      />
+                      <span className="flex size-11 shrink-0 items-center justify-center border border-[#56858a] text-[#70e4db]">
+                        <Icon className="size-5" aria-hidden="true" />
+                      </span>
+                      <div>
+                        <p className="font-mono text-[10px] text-[#70e4db]">0{index + 1}</p>
+                        <p className="text-base font-semibold">{title}</p>
+                        <p className="mt-1 text-xs leading-relaxed text-[#d5eeeb]">{desc}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-4 text-xs text-[#b5d4d2]">
+                  Esquema ilustrativo de funciones, no captura ni datos de una faena real. Sin
+                  seguimiento GPS continuo.
+                </p>
+              </figure>
+            ) : (
+              <figure className="overflow-hidden border border-[#72503a] bg-[#101c29]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#72503a] px-4 py-3 font-mono text-xs uppercase text-[#edb68e]">
+                  <span className="flex items-center gap-2">
+                    <MapPin className="size-4" aria-hidden="true" /> Catastro web · Cholqui
+                  </span>
+                  <span>Mapa de referencia</span>
+                </div>
+                <img
+                  src={catastroPreview}
+                  alt="Contornos catastrales archivados de Cholqui"
+                  className="w-full object-contain"
+                />
+                <figcaption className="border-t border-[#72503a] px-4 py-3 text-xs leading-relaxed text-slate-300">
+                  SERNAGEOMIN / SIGEX · registro archivado, no captura de la app ni acreditación de
+                  dominio. Fecha no informada.
+                  <Link
+                    to="/catastro/mapa"
+                    className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#edb68e] hover:underline"
+                  >
+                    Probar el catastro web <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
+                </figcaption>
+              </figure>
+            )}
           </div>
-        </div>
-        <div className="max-w-7xl mx-auto px-5 py-12 lg:py-16">
-          <h2 className="brand-display text-3xl md:text-4xl">{heading}</h2>
-          <ol className="grid md:grid-cols-3 gap-px mt-8 mb-12 border border-hairline bg-hairline">
-            {steps.map(([title, body], index) => (
-              <li key={title} className="bg-surface p-6">
-                <span aria-hidden="true" className="text-accent-brand font-mono text-sm">
-                  0{index + 1}
-                </span>
-                <h3 className="mt-2 mb-3 text-xl font-medium">{title}</h3>
-                <p className="leading-relaxed">{body}</p>
-              </li>
-            ))}
-          </ol>
+        </section>
+        <div className="mx-auto max-w-7xl px-5 py-10 lg:py-14">
+          <div className="grid gap-6 md:grid-cols-[0.65fr_1fr]">
+            <div>
+              <Eyebrow>{field ? "Operación" : "Exploración"}</Eyebrow>
+              <h2 className="brand-display mt-3 text-3xl md:text-4xl">{heading}</h2>
+              <p className="mt-3 text-sm text-content-muted">
+                Funciones para conocer durante el piloto, según las condiciones de acceso y
+                conectividad.
+              </p>
+            </div>
+            <ol className="mb-10 divide-y divide-hairline border-y border-hairline">
+              {steps.map(([title, body], index) => (
+                <li key={title} className="flex items-start gap-5 py-5">
+                  <span aria-hidden="true" className="font-mono text-sm text-accent-brand">
+                    0{index + 1}
+                  </span>
+                  <div>
+                    <h3 className="text-xl font-medium">{title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed">{body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <nav
+            aria-label="Servicios GeoCapitals"
+            className="mb-7 flex flex-wrap gap-4 border-t border-hairline pt-3 text-sm font-medium"
+          >
+            <Link
+              to="/catastro/mapa"
+              className="inline-flex min-h-11 items-center gap-2 hover:underline"
+            >
+              Catastro web <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/catastro/precios"
+              className="inline-flex min-h-11 items-center gap-2 hover:underline"
+            >
+              Planes y servicios <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/inversion/terminal"
+              className="inline-flex min-h-11 items-center gap-2 hover:underline"
+            >
+              Inversiones <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </nav>
           {children}
         </div>
       </div>
@@ -70,7 +222,7 @@ export function VetaPage() {
               Solicitar acceso al piloto <ArrowDown aria-hidden="true" />
             </a>
           </BrandButton>
-          <p className="mt-3 text-sm text-[#c4ced8]">¿Ya tienes la app instalada?</p>
+          <p className="mt-3 text-sm text-[#e2d2c1]">¿Ya tienes la app instalada?</p>
           {/* Registered URL scheme in geominera-explorer/expo/app.json. */}
           <a
             href="p62694717221643de913019e7018fdbc3://"
@@ -142,11 +294,21 @@ export function FaenaPage() {
     <ProductPage
       product="faena"
       action={
-        <BrandButton asChild>
-          <a href="#piloto">
-            Solicitar acceso al piloto <ArrowDown aria-hidden="true" />
+        <>
+          <a
+            href="#piloto"
+            className="inline-flex min-h-12 items-center gap-2 rounded-sm bg-[#70e4db] px-5 py-3 text-sm font-semibold text-[#063e40] hover:bg-[#b3f2ed]"
+          >
+            Solicitar acceso al piloto <ArrowDown className="size-4" aria-hidden="true" />
           </a>
-        </BrandButton>
+          <p className="mt-3 text-sm text-[#d5eeeb]">¿Ya tienes Veta Field instalada?</p>
+          <a
+            href="p238564150f1447c5a3d9f3439c755cfd://"
+            className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#70e4db] underline underline-offset-4"
+          >
+            <Smartphone className="size-4" aria-hidden="true" /> Abrir Veta Field en mi teléfono
+          </a>
+        </>
       }
     >
       <section
