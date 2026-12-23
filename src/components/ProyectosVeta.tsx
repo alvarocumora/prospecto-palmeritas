@@ -1,3 +1,4 @@
+import { EstadoDispositivos } from "./EstadoDispositivos";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AccesoVeta,
@@ -224,6 +225,7 @@ export function ProyectosVeta() {
           </div>
           {!lista.length && <p>Esta cuenta no tiene proyectos visibles en Veta.</p>}
           {detalle && <ResumenVeta detalle={detalle} />}
+          {detalle?.diagnostico !== undefined && <EstadoDispositivos datos={detalle.diagnostico} />}
         </>
       )}
       {ocupado && <p role="status">Consultando Veta…</p>}

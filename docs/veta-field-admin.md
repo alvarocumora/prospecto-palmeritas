@@ -20,3 +20,11 @@ Para ensayar con dos proyectos autorizados, cambiar rápidamente entre ambos y v
 2. Comprobar que los visitantes y las cuentas de cliente no acceden a la bandeja. Validar el acceso de un superadministrador y la separación de las consultas de otros productos.
 3. Enviar una solicitud de acceso y un reporte de mapa desde /faena. Filtrar por plataforma, versión y estado. Confirmar que el estado se conserva tras recargar.
 4. Acordar con Veta un contrato de lectura de métricas agregadas y autorizadas antes de incorporar cuentas activas, incidentes automáticos o última sincronización. No vincular personas por coincidencia de correo.
+
+## Diagnóstico opcional de instalaciones
+
+En Proyectos y consumo, la selección de un proyecto consulta diagnósticos solo si Veta devuelve el rol de dueño para la sesión. El servidor debe comprobar de nuevo ese permiso. Actualizar consulta renueva la lectura. La ausencia del servicio aparece como dato no disponible y la lista vacía como ausencia de reportes.
+
+Se muestran hasta 200 últimas muestras, una por instalación participante, con fecha de recepción y última sincronización indicadas por separado. Se alerta por corte detectado, más de 24 horas sin reporte, problemas de imagen o guardado, cola y rechazos. La alerta de actualización solo aparece si Veta configura una versión mínima por sistema. No se puede concluir que un equipo esté desconectado ni que un turno se haya detenido por falta de informes.
+
+Contrato propuesto en mobile-app-builder/docs/diagnostico-field.md. Pendiente habilitar y probar las funciones en el backend compartido de Veta.

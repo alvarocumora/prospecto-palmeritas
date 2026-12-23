@@ -83,11 +83,10 @@ export function BandejaField({ filas }: { filas: ContactMessageRow[] }) {
       <div className="flex gap-3 rounded-lg bg-muted/40 p-4 text-sm">
         <Smartphone className="shrink-0 text-gold" size={18} />
         <div>
-          <strong>Estado de dispositivos · Sin telemetría</strong>
+          <strong>Reportes de soporte</strong>
           <p className="mt-1 text-muted-foreground">
-            La web no recibe actividad en vivo, última sincronización ni errores automáticos. Para
-            investigar, pide al usuario revisar Cuenta → Diagnóstico de terreno si su versión lo
-            incluye.
+            Los mensajes se muestran por separado de los diagnósticos de proyecto. Para investigar,
+            pide al usuario revisar Cuenta → Diagnóstico de terreno si su versión lo incluye.
           </p>
         </div>
       </div>

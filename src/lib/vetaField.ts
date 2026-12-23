@@ -1,3 +1,4 @@
+import { estadoField, type EstadoField } from "./diagnosticoVeta";
 import { z } from "zod";
 // Identificadores públicos compartidos con Veta Field. La autorización la da la sesión personal.
 const VETA_URL = "https://c--6f0103b5-b7ba-4c7c-aae3-2b03113bcbe2-prod.lovable.cloud";
@@ -34,6 +35,7 @@ const plan = z.discriminatedUnion("activo", [
 ]);
 export type ProyectoField = { id: string; nombre: string; pais: string; rol: z.infer<typeof rol> };
 export type DetalleProyecto = {
+  diagnostico?: EstadoField | null;
   personas: z.infer<typeof miembros>;
   consumo: z.infer<typeof plan> | null;
 };
@@ -132,7 +134,15 @@ function sesionField(uid: string, token: string, segundos: number) {
       ]);
       verificar();
       if (!personas.some((p) => p.user_id === uid)) throw new AccesoVeta();
-      return { personas, consumo };
+      if (personas.find((p) => p.user_id === uid)?.rol !== "dueno") return { personas, consumo };
+      const diagnostico = await solicitar("/rest/v1/rpc/diagnosticos_field", signal, token, body)
+        .then((v) => estadoField.parse(v))
+        .catch((e) => {
+          if (e instanceof AccesoVeta || signal.aborted) throw e;
+          return null;
+        });
+      verificar();
+      return { personas, consumo, diagnostico };
     },
   };
 }
