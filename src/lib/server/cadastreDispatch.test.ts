@@ -26,7 +26,12 @@ describe("canonical cadastre dispatch", () => {
       ranges.push([from, to]);
       return rows.slice(from, to + 1);
     }, 2);
-    expect(ranges).toEqual([[0, 1], [2, 3], [4, 5], [6, 7]]);
+    expect(ranges).toEqual([
+      [0, 1],
+      [2, 3],
+      [4, 5],
+      [6, 7],
+    ]);
     expect(ids).toEqual(["a", "b", "c"]);
     const legacy = new Set(
       rows.flatMap((row) =>
@@ -111,8 +116,11 @@ describe("canonical cadastre dispatch", () => {
       Response.json(goodReport.body),
     );
     expect(valid).toEqual(goodReport);
-    const invalid = await fetchCadastreReport("https://example.invalid", {}, 1000, async () =>
-      new Response("not json"),
+    const invalid = await fetchCadastreReport(
+      "https://example.invalid",
+      {},
+      1000,
+      async () => new Response("not json"),
     );
     expect(invalid).toEqual({ ok: true, status: 200, body: null });
   });
