@@ -49,11 +49,11 @@ it("presenta Faena en preparación y envía el interés mediante el contacto exi
     </QueryClientProvider>,
   );
   expect(screen.getByText(/Aún no está disponible/)).toBeVisible();
-  expect(screen.getByRole("link", { name: /Me interesa el piloto/ })).toHaveAttribute(
-    "href",
-    "#piloto",
+  expect(screen.getByRole("link", { name: /Piloto y soporte/ })).toHaveAttribute("href", "#piloto");
+  expect(screen.getByRole("region", { name: /soporte del piloto/ })).toHaveAttribute(
+    "id",
+    "piloto",
   );
-  expect(screen.getByRole("region", { name: /definir el piloto/ })).toHaveAttribute("id", "piloto");
   fireEvent.change(screen.getByLabelText("Nombre"), { target: { value: "Prueba" } });
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: "test@example.org" } });
   fireEvent.click(screen.getByRole("button", { name: /Enviar mensaje/ }));
@@ -62,7 +62,35 @@ it("presenta Faena en preparación y envía el interés mediante el contacto exi
       data: expect.objectContaining({
         source: "veta-faena-piloto",
         role: "other",
-        message: expect.stringContaining("piloto de Veta Faena"),
+        message: expect.stringContaining("piloto de Veta Field"),
+      }),
+    }),
+  );
+});
+
+it("envía un reporte de soporte sin mezclarlo con la solicitud de acceso", async () => {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <FaenaPage />
+    </QueryClientProvider>,
+  );
+  fireEvent.change(screen.getByLabelText("Motivo de contacto"), { target: { value: "soporte" } });
+  expect(screen.getByLabelText("Mensaje")).toHaveValue("");
+  for (const [campo, value] of [
+    ["Nombre", "Prueba"],
+    ["Email", "a@example.org"],
+    ["Problema", "Mapa y GPS"],
+    ["Sistema", "iOS"],
+    ["Versión de la app", "1.0"],
+    ["Mensaje", "El mapa se queda oscuro"],
+  ])
+    fireEvent.change(screen.getByLabelText(campo), { target: { value } });
+  fireEvent.click(screen.getByRole("button", { name: /Enviar mensaje/ }));
+  await waitFor(() =>
+    expect(submit).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        source: "veta-field-soporte",
+        message: "Veta Field · Mapa y GPS · iOS · 1.0\nEl mapa se queda oscuro",
       }),
     }),
   );

@@ -1,3 +1,4 @@
+import { temas, sistemas, mensajeField, pilotoField, soporteField } from "@/lib/vfAdminModel";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
@@ -25,6 +26,12 @@ export function ContactForm({
   defaultRole?: Role;
   defaultMessage?: string;
 }) {
+  const field = source === pilotoField;
+  const [otroMensaje, guardarBorrador] = useState("");
+  const [soporte, cambiar] = useState(false);
+  const [tema, setTema] = useState<string>(temas[0]);
+  const [sistema, setSistema] = useState<string>("Sin identificar");
+  const [version, setVersion] = useState("");
   const submit = useServerFn(submitContactMessage);
   const [form, setForm] = useState({
     name: "",
@@ -34,7 +41,18 @@ export function ContactForm({
     message: defaultMessage,
   });
   const mut = useMutation({
-    mutationFn: () => submit({ data: { ...form, source } }),
+    mutationFn: () =>
+      submit({
+        data:
+          soporte && field
+            ? {
+                ...form,
+                source: soporteField,
+                role: "other",
+                message: mensajeField(tema, sistema, version, form.message),
+              }
+            : { ...form, source },
+      }),
   });
 
   if (mut.isSuccess) {
@@ -44,7 +62,9 @@ export function ContactForm({
         <div>
           <div className="font-display text-lg text-content">Mensaje recibido</div>
           <p className="text-sm text-content-subtle mt-1">
-            Nuestro equipo te responde en menos de 24 horas hábiles.
+            {field
+              ? "El equipo de GeoCapitals revisará tu mensaje."
+              : "Nuestro equipo te responde en menos de 24 horas hábiles."}
           </p>
         </div>
       </div>
@@ -59,6 +79,27 @@ export function ContactForm({
       }}
       className="rounded-xl border border-hairline bg-white p-5 md:p-6 space-y-4"
     >
+      {field && (
+        <Field label="Motivo de contacto">
+          <select
+            className="brand-input"
+            disabled={mut.isPending}
+            value={soporte ? "soporte" : "piloto"}
+            onChange={(e) => {
+              const activo = e.target.value === "soporte";
+              guardarBorrador(form.message);
+              cambiar(activo);
+              setForm({
+                ...form,
+                message: otroMensaje,
+              });
+            }}
+          >
+            <option value="piloto">Solicitar acceso al piloto</option>
+            <option value="soporte">Reportar un problema</option>
+          </select>
+        </Field>
+      )}
       <div className={compact ? "grid sm:grid-cols-2 gap-3" : "grid sm:grid-cols-2 gap-4"}>
         <Field label="Nombre">
           <input
@@ -91,30 +132,77 @@ export function ContactForm({
             placeholder="(opcional)"
           />
         </Field>
-        <Field label="Perfil">
-          <select
-            value={form.role}
-            onChange={(e) => setForm({ ...form, role: e.target.value as Role })}
-            className="brand-input"
-          >
-            {ROLES.map((r) => (
-              <option key={r.v} value={r.v}>
-                {r.label}
-              </option>
-            ))}
-          </select>
-        </Field>
+        {!soporte && (
+          <Field label="Perfil">
+            <select
+              value={form.role}
+              onChange={(e) => setForm({ ...form, role: e.target.value as Role })}
+              className="brand-input"
+            >
+              {ROLES.map((r) => (
+                <option key={r.v} value={r.v}>
+                  {r.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+        {soporte && (
+          <>
+            <Field label="Problema">
+              <select
+                className="brand-input"
+                value={tema}
+                onChange={(e) => setTema(e.target.value)}
+              >
+                {temas.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Sistema">
+              <select
+                className="brand-input"
+                value={sistema}
+                onChange={(e) => setSistema(e.target.value)}
+              >
+                {sistemas.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Versión de la app">
+              <input
+                className="brand-input"
+                maxLength={32}
+                value={version}
+                placeholder="Opcional"
+                onChange={(e) => setVersion(e.target.value.replace(/·/g, ""))}
+              />
+            </Field>
+          </>
+        )}
       </div>
+      {soporte && (
+        <p className="text-sm text-content-subtle">
+          Describe qué pasó y cuándo. Omite contraseñas, coordenadas y datos de producción. El
+          equipo de GeoCapitals recibirá tu reporte y correo.
+        </p>
+      )}
       <Field label="Mensaje">
         <textarea
           required
           minLength={5}
-          maxLength={4000}
+          maxLength={soporte ? 3850 : 4000}
           rows={compact ? 3 : 5}
           value={form.message}
           onChange={(e) => setForm({ ...form, message: e.target.value })}
           className="brand-input resize-y"
-          placeholder="Cuéntanos sobre tu proyecto o necesidad."
+          placeholder={
+            soporte
+              ? "¿Qué estabas haciendo cuando ocurrió?"
+              : "Cuéntanos sobre tu proyecto o necesidad."
+          }
         />
       </Field>
 
