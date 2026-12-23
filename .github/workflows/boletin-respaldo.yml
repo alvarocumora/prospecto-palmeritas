@@ -98,26 +98,43 @@ jobs:
           ref: data/boletin-cl
           path: publicados
           persist-credentials: false
-          sparse-checkout: pedimentos-utm.json
+          sparse-checkout: |
+            pedimentos-utm.json
+            recientes.json
           sparse-checkout-cone-mode: false
       - name: Contrastar los rectángulos de la edición con los ya publicados
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         run: |
           python3 - <<'PY'
-          import json, os
+          import json, os, shutil, subprocess, sys
           from pathlib import Path
-          muestra = Path(os.environ["RUNNER_TEMP"]) / "prueba-bom"
+          temporal = Path(os.environ["RUNNER_TEMP"])
+          publicados = Path("publicados")
           def leer(raiz, nombre):
               return json.loads((raiz / nombre).read_text(encoding="utf-8"))
-          indice = leer(muestra, "recientes.json")
-          actuales = {a["cve"]: a for a in leer(muestra, "pedimentos-utm.json")["candidatos"]}
-          previos = leer(Path("publicados"), "pedimentos-utm.json")["candidatos"]
-          objetivo = {a["cve"] for a in indice["avisos"] if a["tipo"] == "pedimento"}
-          comunes = [a for a in previos if a["cve"] in objetivo]
-          cambios = sum(actuales.get(a["cve"]) != a for a in comunes)
-          print(dict(pedimentos=len(objetivo), anteriores=len(comunes), cambios=cambios, extraidos=len(actuales)))
-          if cambios:
-              raise SystemExit("Revisar geometrías ausentes o diferentes. La copia publicada se conserva.")
+          previos = leer(publicados, "pedimentos-utm.json")["candidatos"]
+          def contrastar(muestra):
+              indice = leer(muestra, "recientes.json")
+              fecha = indice["actualizado"]
+              actuales = {a["cve"]: a for a in leer(muestra, "pedimentos-utm.json")["candidatos"]}
+              objetivo = {a["cve"] for a in indice["avisos"] if a["tipo"] == "pedimento" and a["fecha"] == fecha}
+              comunes = [a for a in previos if a["cve"] in objetivo]
+              cambios = sum(actuales.get(a["cve"]) != a for a in comunes)
+              print(dict(fecha=fecha, ediciones=[e["numero"] for e in indice["ediciones"] if e["fecha"] == fecha],
+                         pedimentos=len(objetivo), anteriores=len(comunes), cambios=cambios, extraidos=len(actuales)),
+                    flush=True)
+              if cambios:
+                  raise SystemExit("Revisar geometrías ausentes o diferentes. La copia publicada se conserva.")
+              return fecha
+          fecha = contrastar(temporal / "prueba-bom")
+          # When a new edition has arrived, also reproduce the latest archived
+          # edition from scratch; otherwise the comparison can be vacuous.
+          if leer(publicados, "recientes.json")["actualizado"] != fecha:
+              anterior = temporal / "prueba-bom-anterior"
+              anterior.mkdir()
+              shutil.copyfile(publicados / "recientes.json", anterior / "recientes.json")
+              subprocess.run([sys.executable, "scripts/boletin_utm.py", str(anterior)], check=True)
+              contrastar(anterior)
           PY
 
   publicar:
@@ -219,3 +236,4 @@ jobs:
           git add -- pedimentos-utm.json
           git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Pedimentos del Boletín · rectángulos referenciales" -- pedimentos-utm.json
           git push origin HEAD:refs/heads/data/boletin-cl
+

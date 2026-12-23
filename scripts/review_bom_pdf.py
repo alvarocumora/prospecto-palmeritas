@@ -47,9 +47,8 @@ def side(s, axis):
     return one(
         s,
         axis + r"(?: UTM)? (?:MEDIRAN|MIDEN|DE) " + NUMBER + r" METROS\b",
-        NUMBER + r" METROS (?:DE LARGO )?(?:EN EL SENTIDO|(?:EN|DE) ORIENTACION(?: UTM)?|LOS LADOS ORIENTADOS DE) " + axis,
-        # Unidad seguida de sujeto y rumbo, con el eje declarado.
-        NUMBER + r" METROS (?:LOS LADOS |LADOS )(?:ORIENTADOS DE |ORIENTADOS |DE )" + axis,
+        NUMBER + r" METROS (?:DE LARGO )?(?:EN EL SENTIDO|(?:EN|DE) ORIENTACION(?: UTM)?|"
+        r"(?:LOS )?LADOS (?:ORIENTADOS(?: DE)?|DE)) " + axis,
     )
 
 
@@ -79,9 +78,10 @@ def normalize(s):
     # Only the two explicit side lengths in words, never dates or coordinates.
     s = re.sub(r"\bMEDIRAN (DOS )?MIL METROS\b",
                lambda m: "MEDIRAN 2000 METROS" if m[1] else "MEDIRAN 1000 METROS", s)
-    # Medidas literales con unidad explícita; no completar unidades ausentes.
-    s = re.sub(r"\b(?:DOS MIL|MIL) METROS\b",
-               lambda m: "2000 METROS" if m[0].startswith("DOS") else "1000 METROS", s)
+    # Expand only complete, axis-qualified word lengths. Never turn e.g.
+    # TRES MIL METROS into TRES 1000 METROS, or touch coordinate tokens.
+    s = re.sub(r"(" + NS + r"|" + EW + r")((?: UTM)? (?:MIDEN|DE) )(DOS )?MIL METROS\b",
+               lambda m: m[1] + m[2] + ("2000" if m[3] else "1000") + " METROS", s)
     # One metric unit shared by a matched pair of cardinal directions.
     paired = r"(" + NS + r" MEDIRAN [0-9.]{1,12})(?= Y DE " + EW + r" MEDIRAN [0-9.]{1,12} METROS\b)"
     s = re.sub(paired, r"\1 METROS", s)
@@ -192,3 +192,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

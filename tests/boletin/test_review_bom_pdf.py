@@ -267,8 +267,17 @@ class FormatosTests(unittest.TestCase):
         row = review(muestra, "2921999")
         self.assertEqual((row["height_m"], row["width_m"], row["area_ha"]), (2000, 1000, 200))
         self.assertEqual(row["status"], "candidato_para_revision")
+        for variant in ("lados orientados de", "los lados orientados", "lados de"):
+            with self.subTest(variant=variant):
+                self.assertEqual(review(muestra.replace("los lados orientados de", variant),
+                                        "2921999")["ring_utm_m"], row["ring_utm_m"])
         for irregular in [
             muestra.replace("1.000 metros", "1.000"),
+            muestra.replace("1.000 metros", "tres mil metros"),
+            muestra.replace("dos mil metros", "tres mil metros"),
+            muestra.replace("dos mil metros", "veintidós mil metros"),
+            muestra.replace("dos mil metros", "dos mil"),
+            muestra + " 1.000 metros lados de Este a Oeste.",
             muestra.replace("200 hectáreas", "201 hectáreas"),
             muestra + " 3.000 metros los lados orientados de Este a Oeste.",
             muestra.replace("PSAD56 Huso 19 Sur", "PSAD56"),
@@ -276,3 +285,4 @@ class FormatosTests(unittest.TestCase):
         ]:
             with self.subTest(irregular=irregular):
                 self.assertIsNone(review(irregular, "2921999")["ring_utm_m"])
+
