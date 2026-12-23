@@ -1,8 +1,8 @@
 /**
  * GeoCapitals public customer journeys in Chromium.
  *
- * Runs against the REAL TanStack server under test. Does not mock responses,
- * use privileged credentials, issue tickets, accept contracts or submit KYC.
+ * Runs public journeys against the REAL TanStack server under test, plus a clearly
+ * identified isolated UI fixture for the external-source explorer. Does not use privileged credentials, issue tickets, accept contracts or submit KYC.
  * Failures write screenshots and diagnostics to the GitHub Actions artifact.
  *
  * Local:
@@ -14,6 +14,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { chromium } from "playwright";
+import { withGlobalCadastreFixture } from "./globalCadastreFixture.mjs";
 
 const root = process.env.E2E_BASE_URL || "http://127.0.0.1:4173";
 const output = process.env.E2E_OUTPUT || "artifacts/chromium-customer-journeys";
@@ -245,6 +246,45 @@ for (const width of [390, 1440]) {
     assert.ok(await page.getByRole("button", { name: "Buscar", exact: true }).isEnabled());
     // Avoid executing live search or modifying customer data in smoke checks.
     await snapshot(page, prefix + "-prospecting");
+  });
+
+  await scenario(page, prefix + "-global-cadastre-explorer-fixture", async () => {
+    await withGlobalCadastreFixture(async (fixtureUrl) => {
+      await page.goto(fixtureUrl, { waitUntil: "domcontentloaded", timeout: 30000 });
+      const search = page.getByRole("textbox", { name: "Buscar" });
+      await search.fill("Mina");
+      await page.getByRole("button", { name: "Buscar", exact: true }).click();
+      const detail = page.getByRole("article", { name: "Concesión seleccionada" });
+      await detail.getByRole("heading", { name: "Mina Norte (prueba)" }).waitFor();
+      assert.equal(
+        await detail.getByRole("link", { name: "Ver ficha" }).getAttribute("href"),
+        "/catastro/c/FIXTURE-01",
+      );
+      assert.ok(await detail.getByText("Titular ficticio").isVisible());
+      assert.equal(await page.getByRole("table").count(), 0, "explorer is the default");
+      const assertNoPageOverflow = async () => {
+        const dimensions = await page.evaluate(() => ({
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth,
+        }));
+        assert.ok(dimensions.scrollWidth <= dimensions.clientWidth + 2, JSON.stringify(dimensions));
+      };
+      await assertNoPageOverflow();
+      await snapshot(page, prefix + "-global-cadastre-explorer-fixture");
+      await page.getByRole("button", { name: /Mina Sur/ }).click();
+      await detail.getByRole("heading", { name: "Mina Sur (prueba)" }).waitFor();
+      assert.ok(await detail.getByText("No informado").isVisible());
+      assert.equal(
+        await detail.getByRole("link", { name: "Ver ficha" }).getAttribute("href"),
+        "/catastro/c/FIXTURE-02",
+      );
+      await page.getByRole("button", { name: "Tabla", exact: true }).click();
+      assert.equal(await page.getByRole("row").count(), 3);
+      await assertNoPageOverflow();
+      await snapshot(page, prefix + "-global-cadastre-table-fixture");
+      await page.getByRole("button", { name: "Explorar", exact: true }).click();
+      await detail.getByRole("heading", { name: "Mina Sur (prueba)" }).waitFor();
+    });
   });
 
   await scenario(page, prefix + "-pwa-identity-multi-role", async () => {
