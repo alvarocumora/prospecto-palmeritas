@@ -38,7 +38,18 @@ export const Route = createFileRoute("/api/public/boletin-avisos")({
           return json({ error: parsed.error.issues[0]?.message ?? "Parámetros inválidos." }, 400);
         }
 
-        const { desde, hasta, region, tipo, limite } = parsed.data;
+        const { desde, hasta, region, tipo, limite, fuente } = parsed.data;
+        const consultarRespaldo = async () => {
+          const { consultarArchivoBoletin } = await import("@/lib/boletinArchivo.server");
+          return json(await consultarArchivoBoletin({ desde, hasta, region, tipo, limite }));
+        };
+        if (fuente === "archivo") {
+          try {
+            return await consultarRespaldo();
+          } catch {
+            return json({ error: "No se pudo consultar el archivo público del Boletín." }, 503);
+          }
+        }
         try {
           // Cliente privilegiado confinado al servidor; la selección explícita evita
           // leer titulares, RUT, cargas internas, identificadores o datos de proyectos.
@@ -107,7 +118,11 @@ export const Route = createFileRoute("/api/public/boletin-avisos")({
             actualizado: latest?.scraped_at ?? null,
           });
         } catch {
-          return json({ error: "No se pudieron consultar los avisos del Boletín Oficial." }, 503);
+          try {
+            return await consultarRespaldo();
+          } catch {
+            return json({ error: "No se pudieron consultar los avisos del Boletín Oficial." }, 503);
+          }
         }
       },
     },

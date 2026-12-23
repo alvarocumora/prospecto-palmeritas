@@ -8,6 +8,67 @@ La rama pública `data/boletin-cl` tiene su propio historial. Cada archivo `edic
 
 El índice contiene fecha, número de edición, sección, CVE, nombre de la concesión cuando se puede separar, región, provincia y enlace al PDF del Diario Oficial. Los nombres dudosos se sustituyen por el CVE. Se excluyen campos de titulares, identificadores personales, HTML original, PDF binarios, geometrías y datos de usuarios de Veta. El índice permite buscar documentos. Para comprobar un aviso hay que consultar el original y su CVE.
 
+## Archivo permanente para ambas plataformas
+
+Desde el 23 de diciembre de 2026, la misma rama de datos contiene
+`catalogo.json` con fecha, edición, número de avisos, ruta inmutable y SHA-256
+de cada edición archivada. El primer lote consolidado contiene 49 ediciones
+(4.986 avisos distintos, desde 2026-09-28 hasta 2026-12-23). No depende de que
+un artefacto de Actions siga vigente. Se conserva la geometría existente.
+
+- [Catálogo permanente](https://raw.githubusercontent.com/alvarocumora/prospecto-palmeritas/refs/heads/data/boletin-cl/catalogo.json):
+  lista de archivos por fecha; sólo incluye ediciones realmente recuperadas.
+- [Índice móvil](https://raw.githubusercontent.com/alvarocumora/prospecto-palmeritas/refs/heads/data/boletin-cl/recientes.json):
+  respuesta acotada compatible con Veta; no sustituye el histórico.
+- Cada documento se consulta desde la ruta relativa `archivo` del catálogo
+  bajo el mismo origen y rama de datos. El índice no almacena PDF binarios.
+  La UI debe presentar la fecha y fuente de los datos, y no inferir vigencia
+  o ausencia jurídica por un día faltante.
+
+El flujo diario publica el catálogo junto con la nueva edición en un mismo
+commit. Las ediciones archivadas no se sustituyen automáticamente: si el
+origen cambia una edición (incluso si agrega CVE), se requiere reconciliación
+explícita. Una solicitud manual de una edición ya archivada no descarga
+de nuevo sus avisos. Cuando la ventana excede 12.000 avisos o 6 MiB, conserva
+un prefijo de las ediciones más recientes completas; todas las demás siguen
+accesibles desde el catálogo. No recorta una edición ni borra archivos.
+
+El importador de un seed validado hace la unión con los archivos existentes,
+verifica el catálogo anterior, la identidad de cada CVE, las huellas y la
+unicidad global, y rechaza conflictos antes de publicar. Ejecutarlo siempre
+en una copia de trabajo aislada, sin modificar `pedimentos-utm.json`:
+
+~~~sh
+node --experimental-strip-types scripts/boletin-archivo.mjs DIRECTORIO_DATOS DIRECTORIO_SEED
+~~~
+
+El flujo **Archivo histórico incremental del Boletín** compara diariamente el
+catálogo oficial de 1.907 ediciones del 23-12-2026 con el archivo permanente.
+Selecciona hasta un mes de ediciones ausentes, prioriza los meses recientes
+sustancialmente incompletos y reintenta cada pendiente de forma acotada.
+Una edición presente no se vuelve a descargar. Publica las copias válidas
+aunque otra falle; señala los pendientes en un trabajo separado. Las
+ediciones incompletas siguen pendientes y se pueden seleccionar por mes
+mediante la ejecución manual. Se puede pausar este backfill con
+`BOM_BACKFILL_ENABLED=false` o `BOM_GIT_ENABLED=false`.
+El mismo grupo de concurrencia serializa la escritura con la captura diaria
+y las geometrías; sólo se publica mediante avance normal de la rama.
+
+El archivo histórico público es compartido; la tabla de GeoCapitals y las
+alertas privadas siguen siendo independientes. La ruta
+`/api/public/boletin-avisos?fuente=archivo&desde=2026-09-28&hasta=2026-12-23&limite=2000`
+permite consultar explícitamente el archivo sin Supabase y sirve de respaldo
+automático si falla la consulta principal. Verifica el SHA-256 de cada
+edición leída, evita cargar todo el corpus, conserva filtros y límites
+existentes y devuelve `fuente: archivo`, `cobertura: ediciones-archivadas`.
+La geometría, comuna y hectáreas no inferidas son nulas en este modo; las
+56 geometrías del respaldo separado siguen accesibles por su archivo. Si
+la fuente falla, la respuesta es 503 y no un cero engañoso. La API de base
+conserva su comportamiento cuando está operativa. Ambos clientes pueden
+usar la consulta histórica a través de la misma API una vez desplegada;
+la selección explícita en las interfaces y la importación a la base aún
+requieren integración.
+
 ## Validar antes de publicar
 
 Desde la raíz, con Node 22 actualizado o 24, sin credenciales de base de datos, se puede generar una copia local e inspeccionar las filas. La primera orden solo utiliza pruebas sintéticas.
@@ -30,7 +91,7 @@ Comparar los recuentos por subsección y los enlaces con la edición oficial. Re
 
 ## Fallos y recuperación de una versión anterior
 
-Si la edición pierde avisos, contradice un registro, supera 12.000 filas o 6 MiB en el índice móvil, o aparece un CVE duplicado entre ediciones, el trabajo falla antes de publicar el lote. Ante una falla de red, repetir la edición exacta. Si se ha modificado el formato de origen, comparar los encabezados y corregir el lector antes de reanudar. Ante una corrección oficial, verificar el PDF y documentar la rectificación en un commit revisado. No forzar la rama.
+Si la edición pierde avisos, contradice un registro, supera por sí sola 12.000 filas o 6 MiB, o aparece un CVE duplicado entre ediciones, el trabajo falla antes de publicar el lote. El límite combinado del índice móvil no impide archivar una edición válida. Ante una falla de red, repetir la edición exacta. Si se ha modificado el formato de origen, comparar los encabezados y corregir el lector antes de reanudar. Ante una corrección oficial, verificar el PDF y documentar la rectificación en un commit revisado. No forzar la rama.
 
 Para recuperar el histórico desde un clon de solo lectura, identificar el último commit revisado y extraer sus archivos a una carpeta aparte. Sustituir el valor de REV por el identificador comprobado.
 
@@ -78,4 +139,3 @@ Se comparan los atributos de [PSAD56 19](https://arcgisawa.sernageomin.cl/server
 ~~~sh
 python3 scripts/boletin_catastro.py DIRECTORIO revision-catastro.json
 ~~~
-

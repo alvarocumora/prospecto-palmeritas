@@ -21,8 +21,9 @@ else
   git worktree add --detach --no-checkout "$directory" HEAD
   git -C "$directory" switch --orphan "$branch"
 fi
-node --experimental-strip-types scripts/boletin-respaldo.mjs "$directory" "${args[@]}"
-git -C "$directory" add -- ediciones
+BOM_ARCHIVO_PERMANENTE=true node --experimental-strip-types scripts/boletin-respaldo.mjs "$directory" "${args[@]}"
+node --experimental-strip-types scripts/boletin-archivo.mjs "$directory"
+git -C "$directory" add -- ediciones catalogo.json
 if [[ -f "$directory/recientes.json" ]]; then
   git -C "$directory" add -- recientes.json
 fi
@@ -31,7 +32,7 @@ if git -C "$directory" diff --cached --quiet; then
   exit 0
 fi
 git -C "$directory" diff --cached --name-only | while IFS= read -r path; do
-  [[ $path == recientes.json || $path =~ ^ediciones/[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{5,6}\.json$ ]] || exit 1
+  [[ $path == recientes.json || $path == catalogo.json || $path =~ ^ediciones/[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{5,6}\.json$ ]] || exit 1
 done
 git -C "$directory" -c user.name=github-actions[bot] \
   -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
