@@ -99,3 +99,27 @@ test("el fallo de transporte identifica el archivo sin tratarlo como cero avisos
     /Descarga fallida de catalogo\.json: Illegal invocation/,
   );
 });
+
+test("runtime sin fetch_redirect_error usa manual y rechaza cualquier redirección", async () => {
+  const lector = fuente();
+  const r = await consultarArchivoBoletin(q, async (url, init) => {
+    assert.equal(init.redirect, "manual");
+    return lector(url);
+  });
+  assert.equal(r.fuente, "archivo");
+  await assert.rejects(
+    consultarArchivoBoletin(q, async (_url, init) => {
+      assert.equal(init.redirect, "manual");
+      return new Response(null, { status: 302, headers: { Location: "https://example.org/" } });
+    }),
+    /Archivo no disponible \(302\)/,
+  );
+  await assert.rejects(
+    consultarArchivoBoletin(q, async () => {
+      const r = new Response(JSON.stringify(c));
+      Object.defineProperty(r, "redirected", { value: true });
+      return r;
+    }),
+    /Redirección del archivo no permitida/,
+  );
+});

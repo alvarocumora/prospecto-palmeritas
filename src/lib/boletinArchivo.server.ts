@@ -96,14 +96,18 @@ const leerRemoto: typeof fetch = (input, init) => globalThis.fetch(input, init);
 export async function consultarArchivoBoletin(q: Consulta, read = leerRemoto) {
   const signal = AbortSignal.timeout(20000);
   const get = async (path: string, max: number) => {
+    const url = BASE + path;
     let r: Response;
     try {
-      r = await read(BASE + path, { signal, redirect: "error" });
+      // Workers without fetch_redirect_error support manual redirects only.
+      // Never follow a redirection to another origin or another archive path.
+      r = await read(url, { signal, redirect: "manual" });
     } catch (error) {
       const detalle = error instanceof Error ? error.message.slice(0, 200) : "Error desconocido";
       throw new Error("Descarga fallida de " + path + ": " + detalle);
     }
     exigir(r.ok, "Archivo no disponible (" + r.status + "): " + path);
+    exigir(!r.redirected && (!r.url || r.url === url), "Redirección del archivo no permitida");
     exigir(Number(r.headers.get("content-length")) <= max, "Archivo demasiado grande");
     const texto = await r.text();
     exigir(new TextEncoder().encode(texto).byteLength <= max, "Archivo demasiado grande");
