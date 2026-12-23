@@ -29,6 +29,37 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(row["north_m"], 7017500)
         self.assertIsNone(row["ring_utm_m"])
 
+    def test_reason_tracks_the_failed_check_without_guessing_a_crs(self):
+        for extra, reason in [
+            ("", "Sin datum ni huso reconocibles"),
+            (" Huso 19", "Sin datum reconocible"),
+            (" PSAD56", "Sin huso reconocible"),
+            (" Huso 19 PSAD56 WGS84", "Referencias UTM contradictorias"),
+            (" Huso 19 Huso 18 WGS84", "Referencias UTM contradictorias"),
+            (" Huso 19 PSAD56 Datum desconocido", "Datum no reconocido o incompatible"),
+            (" Huso 19/18 PSAD56", "Huso UTM no admitido o ambiguo"),
+            (" Huso 17 WGS84", "Huso UTM no admitido o ambiguo"),
+        ]:
+            with self.subTest(extra=extra):
+                row = review(SAMPLE + extra, "2918261")
+                self.assertEqual(row["reason"], reason)
+                self.assertEqual(row["area_ha"], 300)
+                self.assertEqual(row["status"], "revisar")
+                self.assertIsNone(row["ring_utm_m"])
+                self.assertNotIn("datum", row)
+                self.assertNotIn("zone", row)
+
+    def test_missing_axes_do_not_imply_missing_reference(self):
+        for text, reason in [
+            (SAMPLE.replace("7.017.500", "7.017.500,25"), "Verificar coordenada norte"),
+            (FULL.replace("507.500", "507,50"), "Verificar coordenada este"),
+            (SAMPLE.replace("metros", "unidades"), "Verificar ambas coordenadas del punto medio"),
+        ]:
+            row = review(text, "2918261")
+            self.assertEqual(row["reason"], reason)
+            self.assertNotIn("area_ha", row)
+            self.assertIsNone(row["ring_utm_m"])
+
     def test_ring(self):
         ring = review(FULL, "2918261")["ring_utm_m"]
         self.assertEqual(ring[0], [507000, 7016000])

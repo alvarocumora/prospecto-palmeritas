@@ -95,9 +95,10 @@ def review(text: str, cve: str) -> dict:
 
     n, e = coordinate(s, "NORTE"), coordinate(s, "ESTE")
     if n is None or e is None:
-        out["reason"] = ("Coordenadas ausentes, ambiguas o con fracciones de metro"
-                         if re.search(r"\b(?:HUSO|ZONA|DATUM|PSAD56|WGS84)\b", s)
-                         else "Confirmar datum y huso en el original")
+        # Missing coordinates and an incomplete CRS are independent problems.
+        # Report the first failed check, never claim the measurements passed.
+        out["reason"] = ("Verificar ambas coordenadas del punto medio" if n is None and e is None
+                         else "Verificar coordenada norte" if n is None else "Verificar coordenada este")
         return out
     # Match candidateSchema in src/lib/cadastre/bulletinLayer.ts before batching.
     if not (3_000_000 <= n <= 8_100_000 and 90_000 <= e <= 910_000):
@@ -116,15 +117,24 @@ def review(text: str, cve: str) -> dict:
         return out
     out.update(area_ha=ha, width_m=w, height_m=h)
     if re.search(r"\bDATUM\b(?! *[:=]? *(?:PSAD56|WGS84)\b)|\b(?:NAD[ -]?\d+|SAD[ -]?69|SIRGAS)\b", s):
-        out["reason"] = "Confirmar datum y huso en el original"
+        out["reason"] = "Datum no reconocido o incompatible"
         return out
     refs = re.findall(r"\b(?:HUSO|ZONA) *[:=]? *(\d+)([A-Z]*)\b", s)
     zones = {z for z, _ in refs}
     datums = set(re.findall(r"\b(?:PSAD56|WGS84)\b", s))
-    if (len(zones) != 1 or not zones <= {"18", "19"} or len(datums) != 1
+    if len(datums) > 1 or len(zones) > 1:
+        out["reason"] = "Referencias UTM contradictorias"
+        return out
+    if not datums or not zones:
+        if not datums and not zones:
+            out["reason"] = "Sin datum ni huso reconocibles"
+        else:
+            out["reason"] = "Sin datum reconocible" if not datums else "Sin huso reconocible"
+        return out
+    if (not zones <= {"18", "19"}
             or any(suffix not in ("", "S", "SUR", "H") for _, suffix in refs)
             or re.search(r"\b(?:HUSO|ZONA) *[:=]? *\d+[A-Z]*(?:[.,]\d| *(?:/|Y|O|-|,) *\d)", s)):
-        out["reason"] = "Confirmar datum y huso en el original"
+        out["reason"] = "Huso UTM no admitido o ambiguo"
         return out
     north = r"\b(?:(?:HUSO|ZONA) *[:=]? *\d+[A-Z]*|HEMISFERIO)[ (,°:-]*(?:NORTE|N)\b(?! *[:=] *\d)"
     if re.search(north, s):
