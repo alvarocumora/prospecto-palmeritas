@@ -43,13 +43,21 @@ def coordinate(s, axis):
     )
 
 
-def side(s, axis):
-    return one(
-        s,
+def side_patterns(axis):
+    return (
         axis + r"(?: UTM)? (?:MEDIRAN|MIDEN|DE) " + NUMBER + r" METROS\b",
         NUMBER + r" METROS (?:DE LARGO )?(?:EN EL SENTIDO|(?:EN|DE) ORIENTACION(?: UTM)?|"
         r"(?:LOS )?LADOS (?:ORIENTADOS(?: DE)?|DE)) " + axis,
     )
+
+
+def side(s, axis):
+    return one(s, *side_patterns(axis))
+
+
+def side_issue(s, axis, label):
+    count = sum(1 for pattern in side_patterns(axis) for _ in re.finditer(pattern, s))
+    return label + ("_no_reconocido" if count == 0 else "_multiple" if count > 1 else "_invalido")
 
 
 def area(s, square):
@@ -72,6 +80,12 @@ def area(s, square):
 def normalize(s):
     s = re.sub(r"\bU\.? *T\.? *M\.?(?![A-Z])", "UTM", s.replace("–", "-").replace("—", "-"))
     s = re.sub(r"\bPUNTO MEDIO (?:YA INDICADO|SENALADO)\b", "REFERENCIA ANTERIOR", s)
+    # A center explicitly referring back to the previously stated midpoint is
+    # not a new coordinate declaration. Only accept a complete relationship
+    # ending a clause; unqualified mentions still require manual review.
+    s = re.sub(r"\b((?:CENTRADO|CENTRADA|CENTRO) EN EL )PUNTO MEDIO "
+               r"(?:ANTES|ANTERIORMENTE|YA) (?:INDICADO|SENALADO)(?=[.;]|$)",
+               r"\1REFERENCIA ANTERIOR", s)
     s = re.sub(r"(?<=\d,00)\.- (?=MTS?\b)", " ", s)
     s = re.sub(r"(?<=\d) (?:MTS?|M)\b\.?", " METROS", s)
     s = re.sub(r"(?<=\d) HAS?\b\.?", " HECTAREAS", s)
@@ -99,9 +113,25 @@ def review(text: str, cve: str) -> dict:
         raise ValueError("CVE ausente, ambiguo o distinto del solicitado")
     out = {"cve": cve, "status": "revisar", "ring_utm_m": None}
     s = normalize(s)
-    if (not re.search(r"\bPEDIMENTO\b", s) or s.count("PUNTO MEDIO") != 1 or "UTM" not in s
-            or re.search(r"\b(?:MANIFESTACION|SOLICITUD DE MENSURA|PUNTO DE INTERES|PUNTOS MEDIOS)\b", s)):
+    issues = []
+    if not re.search(r"\bPEDIMENTO\b", s):
+        issues.append("acto_sin_pedimento")
+    midpoints = s.count("PUNTO MEDIO")
+    if midpoints != 1:
+        issues.append("punto_medio_ausente" if midpoints == 0 else "punto_medio_multiple")
+    if "UTM" not in s:
+        issues.append("utm_ausente")
+    for token, code in (
+        ("MANIFESTACION", "mencion_manifestacion"),
+        ("SOLICITUD DE MENSURA", "mencion_mensura"),
+        ("PUNTO DE INTERES", "mencion_punto_interes"),
+        ("PUNTOS MEDIOS", "mencion_puntos_medios"),
+    ):
+        if re.search(r"\b" + token + r"\b", s):
+            issues.append(code)
+    if issues:
         out["reason"] = "Tipo de acto o punto medio ambiguo"
+        out["diagnostico"] = issues
         return out
 
     s, shared_unit = EAST_WITHOUT_UNIT.subn(r"\g<0> METROS", s)
@@ -127,7 +157,22 @@ def review(text: str, cve: str) -> dict:
     square = "CUADRADO" in shapes
     ha = area(s, square)
     if not (len(shapes) == 1 and h and w and ha and (not square or h == w) and h * w == ha * 10000):
+        issues = []
+        if len(shapes) != 1:
+            issues.append("forma_ausente" if not shapes else "forma_multiple")
+        if not h:
+            issues.append(side_issue(s, NS, "lado_ns"))
+        if not w:
+            issues.append(side_issue(s, EW, "lado_eo"))
+        if not ha:
+            mentions = list(re.finditer(NUMBER + r" HECTAREAS\b", s))
+            issues.append("superficie_no_reconocida" if not mentions else "superficie_invalida_o_ambigua")
+        if square and h and w and h != w:
+            issues.append("cuadrado_lados_distintos")
+        if h and w and ha and h * w != ha * 10000:
+            issues.append("superficie_no_coincide")
         out["reason"] = "Verificar forma, lados y superficie declarada"
+        out["diagnostico"] = issues
         return out
     if h > 50_000 or w > 50_000 or ha > 5_000:
         out["reason"] = "Dimensiones o superficie fuera del rango de publicación"
@@ -192,4 +237,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

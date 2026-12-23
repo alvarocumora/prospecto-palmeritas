@@ -163,7 +163,7 @@ def generar(directorio, fecha=None, edicion=None, limite=MAX_FILAS, *, leer_pdf=
                   and (edicion is None or identidad(a)[1] == edicion)][:limite]
 
     errores = nuevos = 0
-    rechazos = Counter()
+    rechazos, diagnosticos = Counter(), Counter()
     for i, aviso in enumerate(pendientes):
         if i:
             pausa(0.5)
@@ -175,7 +175,7 @@ def generar(directorio, fecha=None, edicion=None, limite=MAX_FILAS, *, leer_pdf=
             errores += 1
             continue
         try:
-            r = project(aviso["pdf"], lambda _: texto, rechazos=rechazos)
+            r = project(aviso["pdf"], lambda _: texto, rechazos=rechazos, diagnosticos=diagnosticos)
         except ValueError:  # Documento sin CVE inequívoco.
             rechazos["Verificar CVE"] += 1
             continue
@@ -192,6 +192,10 @@ def generar(directorio, fecha=None, edicion=None, limite=MAX_FILAS, *, leer_pdf=
     resumen = dict(intentos=len(pendientes), errores=errores, nuevos=nuevos, candidatos=len(candidatos))
     if rechazos:
         resumen["revisar"] = dict(rechazos)
+    if diagnosticos:
+        # Enumeration-only counters, not document text, names or coordinates.
+        # A PDF can contribute several independent failed checks.
+        resumen["diagnostico"] = dict(diagnosticos)
     return resumen
 
 
@@ -219,3 +223,4 @@ if __name__ == "__main__":
         sys.exit("No se pudo procesar ningún PDF. Se conserva la copia anterior.")
     except Exception:
         sys.exit("No se pudo validar o actualizar la capa de pedimentos.")
+

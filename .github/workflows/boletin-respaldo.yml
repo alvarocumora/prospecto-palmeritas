@@ -113,28 +113,38 @@ jobs:
           def leer(raiz, nombre):
               return json.loads((raiz / nombre).read_text(encoding="utf-8"))
           previos = leer(publicados, "pedimentos-utm.json")["candidatos"]
-          def contrastar(muestra):
+          def numero_edicion(a):
+              return a["pdf"].split("/")[-3]
+          def contrastar(muestra, fecha=None, numero=None):
               indice = leer(muestra, "recientes.json")
-              fecha = indice["actualizado"]
+              fecha = fecha or indice["actualizado"]
               actuales = {a["cve"]: a for a in leer(muestra, "pedimentos-utm.json")["candidatos"]}
-              objetivo = {a["cve"] for a in indice["avisos"] if a["tipo"] == "pedimento" and a["fecha"] == fecha}
+              objetivo = {a["cve"] for a in indice["avisos"] if a["tipo"] == "pedimento" and a["fecha"] == fecha
+                          and (numero is None or numero_edicion(a) == numero)}
               comunes = [a for a in previos if a["cve"] in objetivo]
               cambios = sum(actuales.get(a["cve"]) != a for a in comunes)
-              print(dict(fecha=fecha, ediciones=[e["numero"] for e in indice["ediciones"] if e["fecha"] == fecha],
+              print(dict(fecha=fecha, ediciones=[e["numero"] for e in indice["ediciones"] if e["fecha"] == fecha
+                                                  and (numero is None or e["numero"] == numero)],
                          pedimentos=len(objetivo), anteriores=len(comunes), cambios=cambios, extraidos=len(actuales)),
                     flush=True)
               if cambios:
                   raise SystemExit("Revisar geometrías ausentes o diferentes. La copia publicada se conserva.")
               return fecha
           fecha = contrastar(temporal / "prueba-bom")
-          # When a new edition has arrived, also reproduce the latest archived
-          # edition from scratch; otherwise the comparison can be vacuous.
-          if leer(publicados, "recientes.json")["actualizado"] != fecha:
+          # Reproduce the most recent *historical edition with published
+          # candidates*, even if the current archived edition has zero.
+          # Limit to one historical edition and the retained index window.
+          archivo = leer(publicados, "recientes.json")
+          archivados = {a["cve"] for a in archivo["avisos"] if a["tipo"] == "pedimento"}
+          historicos = [a for a in previos if a["cve"] in archivados and a["fecha"] != fecha]
+          if historicos:
+              previo_fecha, previo_numero = max((a["fecha"], numero_edicion(a)) for a in historicos)
               anterior = temporal / "prueba-bom-anterior"
               anterior.mkdir()
               shutil.copyfile(publicados / "recientes.json", anterior / "recientes.json")
-              subprocess.run([sys.executable, "scripts/boletin_utm.py", str(anterior)], check=True)
-              contrastar(anterior)
+              subprocess.run([sys.executable, "scripts/boletin_utm.py", str(anterior),
+                              previo_fecha, previo_numero], check=True)
+              contrastar(anterior, previo_fecha, previo_numero)
           PY
 
   publicar:
@@ -236,4 +246,5 @@ jobs:
           git add -- pedimentos-utm.json
           git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Pedimentos del Boletín · rectángulos referenciales" -- pedimentos-utm.json
           git push origin HEAD:refs/heads/data/boletin-cl
+
 

@@ -149,3 +149,24 @@ class PruebaUTM(unittest.TestCase):
             utm.descargar(url)
         dormir.assert_called_once_with(2)
         self.assertEqual(leer.call_count, 3)
+
+
+    def test_diagnostico_agregado_sin_publicar_documentos_identificadores_ni_medidas(self):
+        def ambiguo(url):
+            if url == self.avisos[0]["pdf"]:
+                return texto(url) + " Punto medio. Manifestación. Titular confidencial."
+            return texto(url).replace("300 hectáreas", "301 hectáreas")
+
+        resumen = self.generar(leer=ambiguo)
+        self.assertEqual(resumen["revisar"], {"Tipo de acto o punto medio ambiguo": 1,
+                                              "Verificar forma, lados y superficie declarada": 1})
+        self.assertEqual(resumen["diagnostico"], {"punto_medio_multiple": 1,
+                                                 "mencion_manifestacion": 1,
+                                                 "superficie_no_coincide": 1})
+        self.assertEqual(resumen["intentos"], 2)
+        self.assertEqual(resumen["nuevos"], 0)
+        for privado in ("Titular", "confidencial", "339500", "6446000", self.avisos[0]["cve"]):
+            self.assertNotIn(privado, json.dumps(resumen))
+        salida = json.loads(self.salida.read_text())
+        self.assertEqual(salida["candidatos"], [])
+        self.assertNotIn("diagnostico", salida)
