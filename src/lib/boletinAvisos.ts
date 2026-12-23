@@ -35,6 +35,7 @@ export function boletinAvisosQuerySchema(now = new Date()) {
         .optional(),
       tipo: z.enum(["pedimento", "manifestacion", "mensura", "otro"]).optional(),
       limite: z.coerce.number().int().min(1).max(2000).default(500),
+      fuente: z.literal("archivo").optional(),
     })
     .superRefine((value, context) => {
       if (value.desde > value.hasta) {

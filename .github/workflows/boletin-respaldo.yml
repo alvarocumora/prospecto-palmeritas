@@ -14,6 +14,8 @@ on:
       - "tests/boletin/test_boletin_utm.py"
       - "tests/boletin/test_review_bom_pdf.py"
       - "scripts/boletin-respaldo.mjs"
+      - "scripts/boletin-archivo.mjs"
+      - "tests/boletin/comprobar-archivo.mjs"
       - "scripts/publicar-boletin-git.sh"
       - "src/lib/cadastre/officialBulletin.ts"
       - "tests/boletin/comprobar-respaldo.mjs"
@@ -49,7 +51,7 @@ jobs:
         with:
           node-version: "22"
       - run: bash -n scripts/publicar-boletin-git.sh
-      - run: node --experimental-strip-types --test tests/boletin/comprobar-respaldo.mjs
+      - run: node --experimental-strip-types --test tests/boletin/comprobar-respaldo.mjs tests/boletin/comprobar-archivo.mjs
       - name: Comprobar la edición vigente sin publicar
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         run: |
@@ -172,7 +174,7 @@ jobs:
           EDICION: ${{ inputs.edicion }}
         run: bash scripts/publicar-boletin-git.sh
 
-  # La edición ya está a salvo si se interrumpe la lectura de los PDF.
+  # La edición y su catálogo ya están a salvo si se interrumpe la lectura de los PDF.
   extraer:
     needs: publicar
     if: vars.BOM_GIT_UTM_ENABLED != 'false'
@@ -246,5 +248,3 @@ jobs:
           git add -- pedimentos-utm.json
           git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Pedimentos del Boletín · rectángulos referenciales" -- pedimentos-utm.json
           git push origin HEAD:refs/heads/data/boletin-cl
-
-
