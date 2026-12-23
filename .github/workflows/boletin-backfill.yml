@@ -5,6 +5,12 @@ on:
       - ".github/workflows/boletin-backfill.yml"
       - "scripts/boletin-backfill.mjs"
       - "scripts/boletin-archivo.mjs"
+      - "scripts/boletin-catalogo.mjs"
+      - "scripts/boletin-seed.mjs"
+      - "scripts/boletin-respaldo.mjs"
+      - "config/boletin-seed/**"
+      - "tests/boletin/comprobar-archivo.mjs"
+      - "tests/boletin/comprobar-respaldo.mjs"
       - "tests/boletin/comprobar-backfill.mjs"
       - "tests/boletin/comprobar-consulta-archivo.mjs"
       - "src/lib/boletinArchivo.server.ts"
@@ -15,7 +21,8 @@ on:
     paths:
       - ".github/workflows/boletin-backfill.yml"
   schedule:
-    - cron: "31 4 * * *"
+    - cron: "31 4,10,22 * * *"
+    - cron: "31 16 * * *"
   workflow_dispatch:
     inputs:
       mes:
@@ -38,7 +45,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: node --experimental-strip-types --test tests/boletin/comprobar-archivo.mjs tests/boletin/comprobar-backfill.mjs tests/boletin/comprobar-consulta-archivo.mjs
+      - run: node --experimental-strip-types --test tests/boletin/comprobar-archivo.mjs tests/boletin/comprobar-backfill.mjs tests/boletin/comprobar-consulta-archivo.mjs tests/boletin/comprobar-respaldo.mjs
   capturar:
     needs: probar
     if: >-
@@ -69,6 +76,7 @@ jobs:
         id: seed
         env:
           MES: ${{ inputs.mes }}
+          ROTAR: ${{ github.event_name == 'schedule' && github.event.schedule == '31 16 * * *' }}
         run: |
           set -o pipefail
           node --experimental-strip-types scripts/boletin-backfill.mjs config/boletin-seed/catalogo-2026-12-23.csv archivo "$RUNNER_TEMP/backfill" "$MES" | tee "$RUNNER_TEMP/backfill-resumen.json"
@@ -79,6 +87,16 @@ jobs:
           if (!Number.isInteger(r.completas) || !Number.isInteger(r.pendientes))
             throw new Error("Resumen inválido");
           appendFileSync(process.env.GITHUB_OUTPUT, "completas=" + r.completas + "\npendientes=" + r.pendientes + "\n");
+          const c = r.cobertura;
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
+            "## Cobertura del inventario oficial antes de la captura",
+            "- Inventario observado hasta: " + c.hasta,
+            "- Ediciones archivadas: " + c.archivadas + " / " + c.inventario,
+            "- Ediciones pendientes del histórico: " + c.pendientes,
+            "- Lote: " + (r.mes ?? "sin pendientes") + "; solicitadas: " + r.solicitadas,
+            "- Validadas para publicar: " + r.completas + "; sin recuperar: " + r.pendientes,
+            "",
+          ].join("\n"));
           JS
       - uses: actions/upload-artifact@v4
         if: steps.seed.outputs.completas != '0'
@@ -116,12 +134,30 @@ jobs:
         run: |
           node --experimental-strip-types scripts/boletin-archivo.mjs archivo "$RUNNER_TEMP/backfill"
           git -C archivo add -- ediciones catalogo.json recientes.json
-          if git -C archivo diff --cached --quiet; then exit 0; fi
-          git -C archivo diff --cached --name-only | while IFS= read -r path; do
-            [[ $path == recientes.json || $path == catalogo.json || $path =~ ^ediciones/[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{5,6}\.json$ ]] || exit 1
-          done
-          git -C archivo -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Boletín Oficial de Minería · backfill incremental"
-          git -C archivo push origin HEAD:refs/heads/data/boletin-cl
+          if ! git -C archivo diff --cached --quiet; then
+            git -C archivo diff --cached --name-only | while IFS= read -r path; do
+              [[ $path == recientes.json || $path == catalogo.json || $path =~ ^ediciones/[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{5,6}\.json$ ]] || exit 1
+            done
+            git -C archivo -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Boletín Oficial de Minería · backfill incremental"
+            git -C archivo push origin HEAD:refs/heads/data/boletin-cl
+          fi
+      - name: Reportar cobertura publicada
+        run: |
+          node --experimental-strip-types --input-type=module <<'JS'
+          import { readFileSync, appendFileSync } from "node:fs";
+          import { seleccionarPendientes } from "./scripts/boletin-backfill.mjs";
+          const catalogo = JSON.parse(readFileSync("archivo/catalogo.json", "utf8"));
+          const csv = readFileSync("config/boletin-seed/catalogo-2026-12-23.csv", "utf8");
+          const { cobertura: c } = seleccionarPendientes(csv, catalogo);
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
+            "## Cobertura después de publicar",
+            "- Ediciones del inventario archivadas: " + c.archivadas + " / " + c.inventario,
+            "- Ediciones del inventario pendientes: " + c.pendientes,
+            "- Avisos totales en el archivo: " + catalogo.totalAvisos,
+            "- Fecha de corte del inventario: " + c.hasta,
+            "",
+          ].join("\n"));
+          JS
   pendientes:
     needs: [capturar, archivar]
     if: always() && needs.capturar.result == 'success' && needs.capturar.outputs.pendientes != '0'

@@ -42,10 +42,17 @@ en una copia de trabajo aislada, sin modificar `pedimentos-utm.json`:
 node --experimental-strip-types scripts/boletin-archivo.mjs DIRECTORIO_DATOS DIRECTORIO_SEED
 ```
 
-El flujo **Archivo histórico incremental del Boletín** compara diariamente el
+El flujo **Archivo histórico incremental del Boletín** compara cuatro veces al día el
 catálogo oficial de 1.907 ediciones del 23-12-2026 con el archivo permanente.
 Selecciona hasta un mes de ediciones ausentes, prioriza los meses recientes
-sustancialmente incompletos y reintenta cada pendiente de forma acotada.
+sustancialmente incompletos en tres turnos; el turno de las 16:31 UTC rota por
+meses del inventario, incluidos los antiguos, para evitar que fallos
+persistentes del origen acaparen todos los turnos. Cada ejecución reintenta
+los pendientes de forma acotada y conserva el límite de 31 ediciones.
+Los resúmenes de Actions muestran la cobertura antes de capturar y, tras
+publicar, el conteo efectivo. La cobertura sólo se refiere al inventario
+observado con fecha de corte 23-12-2026; las ediciones posteriores se archivan
+por la captura diaria y no inflan ese porcentaje.
 Una edición presente no se vuelve a descargar. Publica las copias válidas
 aunque otra falle; señala los pendientes en un trabajo separado. Las
 ediciones incompletas siguen pendientes y se pueden seleccionar por mes
