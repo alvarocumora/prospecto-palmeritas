@@ -45,11 +45,7 @@ const PILLARS: { label: string; items: NavItem[] }[] = [
   {
     label: "Catastro & Inteligencia",
     items: [
-      {
-        to: "/catastro",
-        label: "Catastro minero",
-        desc: "Concesiones de Chile y LATAM",
-      },
+      { to: "/catastro", label: "Catastro minero", desc: "Concesiones de Chile y LATAM" },
       {
         to: "/catastro/mapa",
         label: "Mapa interactivo",
@@ -70,34 +66,18 @@ const PILLARS: { label: string; items: NavItem[] }[] = [
   {
     label: "Trade de Minerales",
     items: [
-      {
-        to: "/marketplace",
-        label: "Lotes disponibles",
-        desc: "Mineral y concentrados a la venta",
-      },
-      {
-        to: "/rfqs",
-        label: "Requerimientos",
-        desc: "Compradores buscando mineral",
-      },
-      {
-        to: "/inscripcion",
-        label: "Ser proveedor",
-        desc: "Publica tu producción",
-      },
+      { to: "/marketplace", label: "Lotes disponibles", desc: "Mineral y concentrados a la venta" },
+      { to: "/rfqs", label: "Requerimientos", desc: "Compradores buscando mineral" },
+      { to: "/inscripcion", label: "Ser proveedor", desc: "Publica tu producción" },
     ],
   },
   {
     label: "Productos",
     items: [
-      {
-        to: "/veta",
-        label: "Veta Catastro · Beta",
-        desc: "Geología y catastro en terreno",
-      },
+      { to: "/veta", label: "Veta", desc: "Geología y catastro en terreno" },
       {
         to: "/faena",
-        label: "Veta Field · Beta",
+        label: "Veta Faena · En preparación",
         desc: "Interés en el piloto de operación diaria",
       },
     ],
@@ -105,16 +85,8 @@ const PILLARS: { label: string; items: NavItem[] }[] = [
   {
     label: "Institucional",
     items: [
-      {
-        to: "/empresas",
-        label: "Para empresas",
-        desc: "Titulares mineros y geólogos",
-      },
-      {
-        to: "/catastro/precios",
-        label: "Planes y precios",
-        desc: "Membresías de la plataforma",
-      },
+      { to: "/empresas", label: "Para empresas", desc: "Titulares mineros y geólogos" },
+      { to: "/catastro/precios", label: "Planes y precios", desc: "Membresías de la plataforma" },
       { to: "/recursos", label: "Recursos", desc: "Guías y documentación" },
       { to: "/contacto", label: "Contacto", desc: "Hablemos de tu proyecto" },
     ],

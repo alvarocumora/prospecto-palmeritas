@@ -6,9 +6,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { FaenaPage, VetaPage } from "./ProductPages";
 
 const submit = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/contactMessages.functions", () => ({
-  submitContactMessage: submit,
-}));
+vi.mock("@/lib/contactMessages.functions", () => ({ submitContactMessage: submit }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("./i18n", () => ({ useLocale: () => ({ locale: "es" }) }));
@@ -25,21 +23,14 @@ it.each(["veta", "faena"] as const)(
     const url = "https://geocapitals.com/" + product;
     expect(links).toContainEqual({ rel: "canonical", href: url });
     expect(meta).toContainEqual({ property: "og:url", content: url });
-    expect(meta).toContainEqual({
-      property: "og:title",
-      content: meta[0].title,
-    });
-    expect(meta).toContainEqual({
-      property: "og:description",
-      content: meta[1].content,
-    });
+    expect(meta).toContainEqual({ property: "og:title", content: meta[0].title });
+    expect(meta).toContainEqual({ property: "og:description", content: meta[1].content });
   },
 );
 
 it("explica la descarga y enlaza la app instalada y ambos productos", () => {
   render(<VetaPage />);
-  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Veta Catastro");
-  expect(screen.getByText(/Beta en TestFlight/)).toBeVisible();
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Veta");
   expect(screen.getByText(/Sentinel-2 de 2016/)).toBeVisible();
   expect(screen.getByText(/puede estar incompleta/)).toBeVisible();
   expect(screen.getByRole("link", { name: /Abrir Veta/ })).toHaveAttribute(
@@ -57,27 +48,21 @@ it("presenta Faena en preparación y envía el interés mediante el contacto exi
       <FaenaPage />
     </QueryClientProvider>,
   );
-  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Veta Field");
-  expect(screen.getByText(/Beta en TestFlight/)).toBeVisible();
-  expect(screen.getByText(/Aún no está disponible públicamente/)).toBeVisible();
+  expect(screen.getByText(/Aún no está disponible/)).toBeVisible();
   expect(screen.getByRole("link", { name: /Me interesa el piloto/ })).toHaveAttribute(
     "href",
     "#piloto",
   );
   expect(screen.getByRole("region", { name: /definir el piloto/ })).toHaveAttribute("id", "piloto");
-  fireEvent.change(screen.getByLabelText("Nombre"), {
-    target: { value: "Prueba" },
-  });
-  fireEvent.change(screen.getByLabelText("Email"), {
-    target: { value: "test@example.org" },
-  });
+  fireEvent.change(screen.getByLabelText("Nombre"), { target: { value: "Prueba" } });
+  fireEvent.change(screen.getByLabelText("Email"), { target: { value: "test@example.org" } });
   fireEvent.click(screen.getByRole("button", { name: /Enviar mensaje/ }));
   await waitFor(() =>
     expect(submit).toHaveBeenCalledWith({
       data: expect.objectContaining({
         source: "veta-faena-piloto",
         role: "other",
-        message: expect.stringContaining("piloto de Veta Field"),
+        message: expect.stringContaining("piloto de Veta Faena"),
       }),
     }),
   );

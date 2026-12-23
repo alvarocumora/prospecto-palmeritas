@@ -26,16 +26,11 @@ function ProductPage({
               <p className="mt-5 mb-7 text-lg leading-relaxed">{description}</p>
               {action}
             </div>
-            <figure>
-              <img
-                src={image}
-                alt=""
-                className="w-full aspect-video md:aspect-[4/3] object-cover rounded-xl"
-              />
-              <figcaption className="mt-2 text-xs text-content-muted">
-                Imagen de contexto · no es una captura de la aplicación.
-              </figcaption>
-            </figure>
+            <img
+              src={image}
+              alt=""
+              className="w-full aspect-video md:aspect-[4/3] object-cover rounded-xl"
+            />
           </div>
         </div>
         <div className="max-w-7xl mx-auto px-5 py-12 lg:py-16">
@@ -72,7 +67,7 @@ export function VetaPage() {
             </a>
           </BrandButton>
           <p className="mt-3 text-sm">
-            Requiere la app instalada y acceso a la versión de prueba.{" "}
+            Requiere la app instalada.{" "}
             <a
               className="text-accent-brand underline underline-offset-4"
               href="mailto:info@geocapitals.com?subject=Acceso%20a%20Veta"
@@ -131,8 +126,8 @@ export function FaenaPage() {
             Ayúdanos a definir el piloto
           </h2>
           <p>
-            Estamos validando el registro sin señal, la sincronización posterior y el flujo de
-            despacho y recepción durante el piloto.
+            Trabajar sin señal y sincronizar los registros al recuperar la conexión es uno de los
+            objetivos del MVP.
           </p>
           <p>
             ¿Cómo entregan el turno en tu faena? Cuéntanos qué necesitan registrar cuando no hay
@@ -142,7 +137,7 @@ export function FaenaPage() {
         <ContactForm
           source="veta-faena-piloto"
           defaultRole="other"
-          defaultMessage="Me interesa participar en el piloto de Veta Field."
+          defaultMessage="Me interesa participar en el piloto de Veta Faena."
         />
       </section>
     </ProductPage>

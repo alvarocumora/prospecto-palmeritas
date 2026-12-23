@@ -247,6 +247,7 @@ function AppLaunchSection() {
   const apps = [
     {
       key: "veta",
+      name: "Veta Catastro",
       to: "/veta",
       icon: Compass,
       number: "01 / EXPLORACIÓN",
@@ -256,6 +257,7 @@ function AppLaunchSection() {
     },
     {
       key: "faena",
+      name: "Veta Field",
       to: "/faena",
       icon: Truck,
       number: "02 / OPERACIÓN",
@@ -291,7 +293,7 @@ function AppLaunchSection() {
           </p>
         </div>
         <div className="mt-9 grid gap-3 md:grid-cols-2">
-          {apps.map(({ key, to, icon: Icon, number, line, copy, accent }) => {
+          {apps.map(({ key, name, to, icon: Icon, number, line, copy, accent }) => {
             const product = products[key];
             return (
               <article
@@ -321,7 +323,7 @@ function AppLaunchSection() {
                     <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
                     {number}
                   </div>
-                  <h3 className="mt-3 font-serif text-4xl leading-tight">{product.name}</h3>
+                  <h3 className="mt-3 font-serif text-4xl leading-tight">{name}</h3>
                   <p className="mt-2 text-base font-medium">{line}</p>
                   <p className="mt-3 min-h-[3rem] text-sm leading-relaxed text-slate-300">{copy}</p>
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-600 pt-4">
@@ -332,7 +334,7 @@ function AppLaunchSection() {
                       to={to}
                       className={`inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 ${accent}`}
                     >
-                      Conocer {product.name} <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                      Conocer {name} <ArrowRight aria-hidden="true" className="h-4 w-4" />
                     </Link>
                   </div>
                 </div>

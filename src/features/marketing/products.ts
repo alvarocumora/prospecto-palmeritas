@@ -3,11 +3,11 @@ import faena from "@/assets/hero-mining.jpg";
 
 export const products = {
   veta: {
-    name: "Veta Catastro",
-    title: "Veta Catastro · Geología y catastro móvil | GeoCapitals",
-    status: "Beta en TestFlight · acceso por invitación",
+    name: "Veta",
+    title: "Veta · Geología y catastro móvil | GeoCapitals",
+    status: "App móvil de exploración",
     description:
-      "Consulta concesiones en el mapa, registra estaciones geológicas con GPS y organiza la libreta de terreno. El acceso se coordina durante el piloto; la disponibilidad pública está por confirmar.",
+      "Consulta concesiones en el mapa, registra estaciones geológicas con GPS y comparte la libreta de terreno con tu equipo.",
     image: catastro,
     heading: "Del mapa a la libreta de terreno",
     steps: [
@@ -21,30 +21,30 @@ export const products = {
       ],
       [
         "Comparte el registro",
-        "Organiza las estaciones por proyecto. Reúne las observaciones y fotos de cada punto de terreno.",
+        "Organiza las estaciones por proyecto. En la libreta compartida, el equipo puede consultar las observaciones y fotos de cada punto.",
       ],
     ],
   },
   faena: {
-    name: "Veta Field",
-    title: "Veta Field · Operación y despacho en faena | GeoCapitals",
-    status: "Beta en TestFlight · piloto por validar",
+    name: "Veta Faena",
+    title: "Veta Faena · Piloto en preparación | GeoCapitals",
+    status: "MVP en preparación · Piloto por validar",
     description:
-      "App móvil en pruebas para registrar turnos, producción, hallazgos y despacho. Estamos validando el piloto con equipos de faena. Aún no está disponible públicamente.",
+      "Estamos definiendo una app móvil para que productores y equipos de faena puedan registrar la actividad de cada turno y dar seguimiento a los hallazgos. Aún no está disponible.",
     image: faena,
-    heading: "Un turno en Veta Field",
+    heading: "Cómo sería un turno con Veta Faena",
     steps: [
       [
         "Inicio del turno",
-        "El piloto contempla identificar al equipo y revisar las tareas que dejó pendientes el turno anterior.",
+        "La propuesta es identificar al equipo y revisar las tareas que dejó pendientes el turno anterior.",
       ],
       [
         "Actividad y producción",
-        "El equipo registra labores, frente, producción y despachos asociados al turno durante la prueba.",
+        "Durante la jornada, el equipo anotaría qué labores realizó, en qué frente trabajó y cuánto produjo.",
       ],
       [
         "Hallazgos y seguimiento",
-        "El piloto contempla hallazgos, responsables y recepción con QR en planta. El mapa muestra posiciones reportadas, no seguimiento GPS continuo.",
+        "Al cierre, cada hallazgo quedaría asociado a una acción y a un responsable para que el siguiente turno pueda revisar su avance.",
       ],
     ],
   },
