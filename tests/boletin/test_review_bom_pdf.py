@@ -256,3 +256,23 @@ class FormatosTests(unittest.TestCase):
         ]:
             with self.subTest(text=text):
                 self.assertIsNone(review(text, text.split()[1])["ring_utm_m"])
+
+    def test_medidas_escritas_y_eje_posterior_sin_inferencias(self):
+        # Fragmentos sintéticos: no se presume contenido de la edición 44631.
+        base = ("CVE 2921999 Pedimento. Punto medio UTM Norte: 6.447.000 metros "
+                "Este: 331.500 metros. Rectángulo. PSAD56 Huso 19 Sur. "
+                "Superficie de 200 hectáreas. ")
+        muestra = (base + "Norte-Sur UTM de dos mil metros. "
+                   "1.000 metros los lados orientados de Este a Oeste.")
+        row = review(muestra, "2921999")
+        self.assertEqual((row["height_m"], row["width_m"], row["area_ha"]), (2000, 1000, 200))
+        self.assertEqual(row["status"], "candidato_para_revision")
+        for irregular in [
+            muestra.replace("1.000 metros", "1.000"),
+            muestra.replace("200 hectáreas", "201 hectáreas"),
+            muestra + " 3.000 metros los lados orientados de Este a Oeste.",
+            muestra.replace("PSAD56 Huso 19 Sur", "PSAD56"),
+            muestra.replace("PSAD56", "WGS84 PSAD56"),
+        ]:
+            with self.subTest(irregular=irregular):
+                self.assertIsNone(review(irregular, "2921999")["ring_utm_m"])
