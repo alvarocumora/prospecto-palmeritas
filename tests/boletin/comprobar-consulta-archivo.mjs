@@ -79,3 +79,47 @@ test("no confunde archivo alterado o caído con cero avisos y no sigue rutas arb
     /no disponible/,
   );
 });
+
+test("el lector predeterminado conserva el receptor de fetch en runtime worker", async (t) => {
+  const lector = fuente();
+  t.mock.method(globalThis, "fetch", function (url) {
+    assert.equal(this, globalThis, "fetch requiere su receptor global");
+    return lector(url);
+  });
+  const r = await consultarArchivoBoletin(q);
+  assert.equal(r.fuente, "archivo");
+  assert.equal(r.avisos[0].cve, "100001");
+});
+
+test("el fallo de transporte identifica el archivo sin tratarlo como cero avisos", async () => {
+  await assert.rejects(
+    consultarArchivoBoletin(q, async () => {
+      throw new TypeError("Illegal invocation");
+    }),
+    /Descarga fallida de catalogo\.json: Illegal invocation/,
+  );
+});
+
+test("runtime sin fetch_redirect_error usa manual y rechaza cualquier redirección", async () => {
+  const lector = fuente();
+  const r = await consultarArchivoBoletin(q, async (url, init) => {
+    assert.equal(init.redirect, "manual");
+    return lector(url);
+  });
+  assert.equal(r.fuente, "archivo");
+  await assert.rejects(
+    consultarArchivoBoletin(q, async (_url, init) => {
+      assert.equal(init.redirect, "manual");
+      return new Response(null, { status: 302, headers: { Location: "https://example.org/" } });
+    }),
+    /Archivo no disponible \(302\)/,
+  );
+  await assert.rejects(
+    consultarArchivoBoletin(q, async () => {
+      const r = new Response(JSON.stringify(c));
+      Object.defineProperty(r, "redirected", { value: true });
+      return r;
+    }),
+    /Redirección del archivo no permitida/,
+  );
+});

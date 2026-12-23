@@ -16,11 +16,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import {
-  errorMessage,
-  fetchWithTimeout,
-  mapWithConcurrency,
-  verifyCronSecret,
-} from "@/lib/server/ingest";
+  collectCadastreProjectIds,
+  dispatchCadastreProjects,
+  fetchCadastreReport,
+} from "@/lib/server/cadastreDispatch";
+import { errorMessage, verifyCronSecret } from "@/lib/server/ingest";
 
 const CONCURRENCY = 4;
 const PER_PROJECT_TIMEOUT_MS = 50_000;
@@ -38,26 +38,28 @@ export const Route = createFileRoute("/api/public/sync-catastro")({
         if (!url || !key) return new Response("server_misconfigured", { status: 500 });
         const supabase = createClient(url, key, { auth: { persistSession: false } });
 
-        // Page through project ids only (narrow projection) instead of one 10k-row read.
-        const ids = new Set<string>();
-        for (let from = 0; ; from += PAGE) {
-          const { data, error } = await supabase
-            .from("mining_concessions")
-            .select("project_id")
-            .not("project_id", "is", null)
-            .order("project_id")
-            .range(from, from + PAGE - 1);
-          if (error) return Response.json({ error: error.message }, { status: 500 });
-          for (const r of data ?? []) ids.add(r.project_id as string);
-          if (!data || data.length < PAGE) break;
+        // Page through project ids only (narrow projection); never dispatch a partial scope.
+        let projectIds: string[];
+        try {
+          projectIds = await collectCadastreProjectIds(async (from, to) => {
+            const { data, error } = await supabase
+              .from("mining_concessions")
+              .select("project_id")
+              .not("project_id", "is", null)
+              .order("project_id")
+              .range(from, to);
+            if (error) throw new Error(error.message);
+            return data ?? [];
+          }, PAGE);
+        } catch (error) {
+          return Response.json({ error: errorMessage(error) }, { status: 500 });
         }
-        const projectIds = [...ids];
-        const startedAt = Date.now();
 
-        // Bounded concurrency + per-project timeout: one slow project can't stall the run.
-        const results = await mapWithConcurrency(projectIds, CONCURRENCY, async (projectId) => {
-          try {
-            const res = await fetchWithTimeout(
+        const startedAt = Date.now();
+        const summary = await dispatchCadastreProjects(
+          projectIds,
+          (projectId) =>
+            fetchCadastreReport(
               `${url}/functions/v1/sync-catastro`,
               {
                 method: "POST",
@@ -65,21 +67,16 @@ export const Route = createFileRoute("/api/public/sync-catastro")({
                 body: JSON.stringify({ projectId }),
               },
               PER_PROJECT_TIMEOUT_MS,
-            );
-            if (res.ok) return { projectId, ok: true as const };
-            const json = (await res.json().catch(() => ({}))) as { error?: string };
-            return { projectId, ok: false as const, error: json.error ?? `HTTP ${res.status}` };
-          } catch (e) {
-            return { projectId, ok: false as const, error: errorMessage(e) };
-          }
-        });
+            ),
+          CONCURRENCY,
+        );
 
+        // Preserve the existing HTTP 200 / ok contract for legacy cron callers.
+        // Consolidation decisions must use coverageComplete, not transport success.
         return Response.json({
           ok: true,
-          projects: projectIds.length,
-          failed: results.filter((r) => !r.ok).length,
+          ...summary,
           durationMs: Date.now() - startedAt,
-          results,
           ranAt: new Date().toISOString(),
         });
       },
