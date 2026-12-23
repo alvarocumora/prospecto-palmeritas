@@ -1,0 +1,49 @@
+name: Seed histórico del Boletín (prueba)
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/boletin-seed.yml"
+      - "scripts/boletin-seed.mjs"
+      - "scripts/boletin-respaldo.mjs"
+      - "src/lib/cadastre/officialBulletin.ts"
+      - "tests/boletin/comprobar-seed.mjs"
+      - "config/boletin-seed/piloto.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  piloto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --experimental-strip-types --test tests/boletin/comprobar-respaldo.mjs tests/boletin/comprobar-seed.mjs
+      - name: Sembrar dos ediciones oficiales sin publicar
+        if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          set -o pipefail
+          node --experimental-strip-types scripts/boletin-seed.mjs config/boletin-seed/piloto.json "$RUNNER_TEMP/bom-seed" | tee "$RUNNER_TEMP/bom-seed-resumen.json"
+          node --input-type=module <<'JS'
+          import { readFileSync } from "node:fs";
+          import { join } from "node:path";
+          const r = JSON.parse(readFileSync(join(process.env.RUNNER_TEMP, "bom-seed-resumen.json"), "utf8"));
+          const primera = r.resultados.find(x => x.fecha === "2017-07-03" && x.numero === "41798");
+          if (r.completas !== 2 || primera?.avisos !== 360)
+            throw new Error("Contrastar la cobertura con las 360 publicaciones de la primera edición oficial");
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always() && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+        with:
+          name: piloto-seed-boletin
+          path: |
+            ${{ runner.temp }}/bom-seed-resumen.json
+            ${{ runner.temp }}/bom-seed/*/ediciones/*.json
+          if-no-files-found: warn
+          retention-days: 7
