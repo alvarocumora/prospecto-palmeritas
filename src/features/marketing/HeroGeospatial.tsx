@@ -51,7 +51,9 @@ class PreviewBoundary extends Component<{ children: ReactNode }, { failed: boole
 export function HeroGeospatial() {
   const [area, setArea] = useState<PreviewArea>("cholqui");
   const [interactive, setInteractive] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
+    setHydrated(true);
     // No expensive preview on phones or reduced-motion clients
     // unless explicitly requested. The archive image is immediately available.
     const media = window.matchMedia(
@@ -114,8 +116,9 @@ export function HeroGeospatial() {
                       key={key}
                       type="button"
                       aria-pressed={area === key}
+                      disabled={!hydrated}
                       onClick={() => setArea(key)}
-                      className={`min-h-10 px-2.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-white ${area === key ? "bg-[#e4a77c] text-[#080e17]" : "text-slate-300 hover:bg-[#24394b]"}`}
+                      className={`min-h-10 px-2.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-white disabled:opacity-60 ${area === key ? "bg-[#e4a77c] text-[#080e17]" : "text-slate-300 hover:bg-[#24394b]"}`}
                     >
                       {key === "cholqui" ? "Cholqui" : "Los Verdes"}
                     </button>
@@ -127,7 +130,7 @@ export function HeroGeospatial() {
                   src={selected.image}
                   alt={`Contornos catastrales archivados de ${selected.name}`}
                   decoding="async"
-                  className="absolute inset-0 h-full w-full object-contain"
+                  className="absolute inset-0 h-full w-full object-cover sm:object-contain"
                 />
                 {interactive && (
                   <ClientOnly fallback={null}>
@@ -161,7 +164,8 @@ export function HeroGeospatial() {
                   <button
                     type="button"
                     aria-pressed={interactive}
-                    className="min-h-11 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-white"
+                    disabled={!hydrated}
+                    className="min-h-11 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-white disabled:opacity-60"
                     onClick={() => setInteractive(!interactive)}
                   >
                     {interactive ? "Vista estática" : "Activar mapa interactivo"}
