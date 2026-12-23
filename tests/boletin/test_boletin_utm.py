@@ -86,11 +86,24 @@ class PruebaUTM(unittest.TestCase):
     def test_diagnostico_solo_en_resumen_sin_inferir_referencia(self):
         sin_ref = lambda url: texto(url).replace("PSAD56 Huso 19 Sur", "Titular omitido")
         resumen = self.generar(leer=sin_ref)
-        self.assertEqual(resumen["revisar"], {"Confirmar datum y huso en el original": 2})
+        self.assertEqual(resumen["revisar"], {"Sin datum ni huso reconocibles": 2})
         self.assertNotIn("Titular", json.dumps(resumen))
         self.assertNotIn("revisar", json.loads(self.salida.read_text()))
         self.assertEqual(json.loads(self.salida.read_text())["candidatos"], [])
         self.assertEqual(self.generar()["nuevos"], 2)
+
+    def test_distingue_un_eje_ilegible_de_un_huso_pendiente(self):
+        def parcial(url):
+            if url == self.avisos[0]["pdf"]:
+                return texto(url).replace("339500 metros", "ilegible").replace("PSAD56 Huso 19 Sur", "")
+            return texto(url).replace("Huso 19 Sur", "")
+
+        resumen = self.generar(leer=parcial)
+        self.assertEqual(resumen["revisar"], {"Verificar coordenada este": 1, "Sin huso reconocible": 1})
+        self.assertEqual(sum(resumen["revisar"].values()), resumen["intentos"])
+        self.assertEqual(json.loads(self.salida.read_text())["candidatos"], [])
+        for privado in ("Titular", "339500", "6446000", "ilegible", "1234567"):
+            self.assertNotIn(privado, json.dumps(resumen))
 
     def test_invalidos_no_descargan_ni_publican(self):
         self.generar()
