@@ -45,3 +45,47 @@ test("rechaza edición con fecha contradictoria y mes inválido", () => {
     /Mes inválido/,
   );
 });
+
+test("la cobertura cuenta sólo ediciones del inventario observado, no copias posteriores", () => {
+  const p = seleccionarPendientes(
+    csv,
+    { ediciones: [...guardadas, { fecha: "2026-12-23", numero: "44631" }] },
+    undefined,
+    ahora,
+  );
+  assert.deepEqual(p.cobertura, {
+    inventario: 7,
+    archivadas: 4,
+    pendientes: 3,
+    hasta: "2026-12-02",
+  });
+});
+
+test("la rotación visita cada mes pendiente aunque el mes reciente nunca se recupere", () => {
+  const meses = new Set();
+  for (let i = 0; i < 3; i++) {
+    const fecha = new Date(ahora.getTime() + i * 86400000);
+    const p = seleccionarPendientes(csv, { ediciones: guardadas }, undefined, fecha, true);
+    meses.add(p.mes);
+    assert.ok(p.pendientes.every((e) => !guardadas.some((g) => g.numero === e.edition)));
+  }
+  assert.deepEqual([...meses].sort(), ["2026-10", "2026-11"]);
+  const manual = seleccionarPendientes(csv, { ediciones: guardadas }, "2026-11", ahora, true);
+  assert.equal(manual.mes, "2026-11");
+});
+
+test("sin pendientes no selecciona lote ni exagera cobertura", () => {
+  const ediciones = csv
+    .trim()
+    .split("\n")
+    .slice(1)
+    .map((fila) => {
+      const [fecha, numero] = fila.split(",");
+      return { fecha, numero };
+    });
+  const p = seleccionarPendientes(csv, { ediciones }, undefined, ahora, true);
+  assert.equal(p.mes, null);
+  assert.equal(p.pendientes.length, 0);
+  assert.equal(p.cobertura.archivadas, 7);
+  assert.equal(p.cobertura.pendientes, 0);
+});
