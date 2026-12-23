@@ -1,3 +1,4 @@
+import { ProyectosVeta } from "./ProyectosVeta";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -18,6 +19,7 @@ export function VetaFieldAdmin() {
   });
   return (
     <section className="space-y-5">
+      {user && consulta.isSuccess && <ProyectosVeta key={user.id} />}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-2xl">Veta Field · Atención del piloto</h2>

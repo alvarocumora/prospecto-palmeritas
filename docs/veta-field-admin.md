@@ -4,7 +4,15 @@ En /dashboard/admin, el superadministrador abre Veta Field. La vista consulta ha
 
 El formulario de /faena conserva el origen veta-faena-piloto para las solicitudes anteriores. Para reportes usa veta-field-soporte. El canal de contacto guarda el mensaje y notifica al equipo por correo. Los campos de diagnóstico son voluntarios y declarados por quien escribe. No solicitar coordenadas, claves, capturas de producción ni credenciales.
 
-Los contactos se cuentan por correo normalizado dentro de la muestra. Un mensaje de soporte no acredita identidad, membresía ni actividad de un dispositivo. Este panel no lee las cuentas, las bitácoras ni la telemetría de la base separada de Veta.
+Los contactos se cuentan por correo normalizado dentro de la muestra. Un mensaje de soporte no acredita identidad, membresía ni actividad de un dispositivo. La bandeja y la consulta de proyectos son independientes.
+
+## Consulta de proyectos de Veta
+
+En la pestaña Veta Field, el administrador puede iniciar una sesión personal de Veta en el navegador. La contraseña se envía directamente al servicio de autenticación de Veta. El panel solo conserva el token de acceso en memoria y descarta el de renovación. La vista caduca a los 15 minutos o antes si expira el token. Desconectar borra la vista y solicita el cierre local de esa sesión de Veta. Ante un corte de red no se puede confirmar la revocación del token en el servidor.
+
+La lista parte de proyecto_miembros y la identidad de esa sesión. Al seleccionar un proyecto se consulta miembros_de y plan_field. Se conserva el control de acceso de Veta. No hay cuenta de servicio, acceso global a otras empresas, escritura sobre proyectos ni lectura de bitácoras o fotos. Los MiB representan almacenamiento agregado del proyecto. Una cuota inactiva es distinta de una consulta fallida. Al cambiar de proyecto, el panel retira la consulta anterior.
+
+Para ensayar con dos proyectos autorizados, cambiar rápidamente entre ambos y volver a consultar tras retirar la membresía en uno. Comprobar que no persiste el detalle anterior. Desconectar y confirmar que la sesión web de GeoCapitals sigue activa.
 
 ## Verificación previa al piloto
 
