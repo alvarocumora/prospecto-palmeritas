@@ -66,6 +66,32 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(ring[2], [508000, 7019000])
         self.assertEqual(ring[0], ring[-1])
 
+    def test_read_paired_utm_for_review_only(self):
+        text = ("CVE 2918261 PEDIMENTO Rectángulo de 1.000 metros de orientación Norte-Sur UTM por "
+                "3.000 metros en orientación Este-Oeste UTM. Superficie de 300 hectáreas. "
+                "Coordenadas UTM del Punto Medio son las siguientes: Norte 7.640.500,00 metros y "
+                "Este 391.500,00. POR LO TANTO")
+        for extra in ("", " PSAD56 Huso 19 Sur"):
+            row = review(text + extra, "2918261")
+            self.assertEqual((row["north_m"], row["east_m"], row["width_m"], row["height_m"], row["area_ha"]),
+                             (7640500, 391500, 3000, 1000, 300))
+            self.assertTrue(row["east_unit_unconfirmed"])
+            self.assertEqual(row["status"], "revisar")
+            self.assertIsNone(row["ring_utm_m"])
+        for other in [
+            text.replace("391.500,00", "391.500,12"),
+            text.replace("391.500,00", "391.500,00 pies"),
+            text.replace("391.500,00", "391.500,00.5"),
+            text.replace("metros y Este", "y Este"),
+            text.replace("300 hectáreas", "301 hectáreas"),
+            text + " Este 398.500,00.",
+            text + " Norte: 7.620.500 metros.",
+        ]:
+            with self.subTest(other=other):
+                row = review(other, "2918261")
+                self.assertNotIn("area_ha", row)
+                self.assertIsNone(row["ring_utm_m"])
+
     def test_ambiguous(self):
         for sample in [FULL + " WGS84", FULL + " Huso 18", FULL + " Norte: 1234567 metros",
                        FULL.replace("300 hect", "200 hect"), FULL.replace("507.500", "507,500")]:

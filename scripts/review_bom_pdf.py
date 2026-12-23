@@ -11,6 +11,12 @@ from pathlib import Path
 NUMBER = r"(?<![\w.,+/-])([0-9.,+/-]{1,24})"
 NS = r"\bNORTE(?: A | *- *| )SUR\b"
 EW = r"\bESTE(?: A | *- *| )OESTE\b"
+# A published format gives metres only after northing. Use this narrow form
+# for manual review. It must never make a document eligible for the map.
+EAST_WITHOUT_UNIT = re.compile(
+    r"\bCOORDENADAS UTM DEL PUNTO MEDIO SON LAS SIGUIENTES: "
+    r"NORTE \d\.\d{3}\.\d{3},00 METROS Y ESTE \d{3}\.\d{3},00(?=\. POR LO TANTO\b)"
+)
 
 
 def integer(token):
@@ -93,6 +99,10 @@ def review(text: str, cve: str) -> dict:
         out["reason"] = "Tipo de acto o punto medio ambiguo"
         return out
 
+    s, shared_unit = EAST_WITHOUT_UNIT.subn(r"\g<0> METROS", s)
+    if shared_unit and len(re.findall(r"\bESTE(?: *[:=] *| )(?=[0-9+-])", s)) != 1:
+        out["reason"] = "Verificar coordenada este"
+        return out
     n, e = coordinate(s, "NORTE"), coordinate(s, "ESTE")
     if n is None or e is None:
         # Missing coordinates and an incomplete CRS are independent problems.
@@ -105,6 +115,8 @@ def review(text: str, cve: str) -> dict:
         out["reason"] = "Coordenadas fuera del rango de publicación"
         return out
     out.update(north_m=n, east_m=e)
+    if shared_unit:
+        out["east_unit_unconfirmed"] = True
     h, w = side(s, NS), side(s, EW)
     shapes = set(re.findall(r"\b(?:CUADRADO|RECTANGULO)\b", s))
     square = "CUADRADO" in shapes
@@ -116,6 +128,12 @@ def review(text: str, cve: str) -> dict:
         out["reason"] = "Dimensiones o superficie fuera del rango de publicación"
         return out
     out.update(area_ha=ha, width_m=w, height_m=h)
+    if shared_unit:
+        if re.search(r"\b(?:DATUM|PSAD56|WGS84|HUSO|ZONA|SIRGAS|SAD69)\b", s):
+            out["reason"] = "Verificar unidad de la coordenada este"
+        else:
+            out["reason"] = "Unidad este sin confirmar y sin datum ni huso reconocibles"
+        return out
     if re.search(r"\bDATUM\b(?! *[:=]? *(?:PSAD56|WGS84)\b)|\b(?:NAD[ -]?\d+|SAD[ -]?69|SIRGAS)\b", s):
         out["reason"] = "Datum no reconocido o incompatible"
         return out
