@@ -77,7 +77,7 @@ const PILLARS: { label: string; items: NavItem[] }[] = [
       { to: "/veta", label: "Veta", desc: "Geología y catastro en terreno" },
       {
         to: "/faena",
-        label: "Veta Faena · En preparación",
+        label: "Veta Field · Piloto",
         desc: "Interés en el piloto de operación diaria",
       },
     ],

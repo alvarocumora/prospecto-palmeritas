@@ -110,7 +110,7 @@ export function FaenaPage() {
       action={
         <BrandButton asChild>
           <a href="#piloto">
-            Me interesa el piloto <ArrowDown aria-hidden="true" />
+            Piloto y soporte <ArrowDown aria-hidden="true" />
           </a>
         </BrandButton>
       }
@@ -123,21 +123,21 @@ export function FaenaPage() {
       >
         <div className="space-y-4 leading-relaxed">
           <h2 id="pilot-title" className="brand-display text-3xl">
-            Ayúdanos a definir el piloto
+            Acceso y soporte del piloto
           </h2>
           <p>
-            Trabajar sin señal y sincronizar los registros al recuperar la conexión es uno de los
-            objetivos del MVP.
+            Para participar, elige Solicitar acceso al piloto. Indica qué necesitas registrar en tu
+            faena.
           </p>
           <p>
-            ¿Cómo entregan el turno en tu faena? Cuéntanos qué necesitan registrar cuando no hay
-            cobertura y déjanos tus datos si te interesa participar.
+            Si ya usas la app, elige Reportar un problema. Si tienes la opción Diagnóstico de
+            terreno en Cuenta, consulta allí tu versión.
           </p>
         </div>
         <ContactForm
           source="veta-faena-piloto"
           defaultRole="other"
-          defaultMessage="Me interesa participar en el piloto de Veta Faena."
+          defaultMessage="Me interesa participar en el piloto de Veta Field."
         />
       </section>
     </ProductPage>

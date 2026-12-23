@@ -1,3 +1,4 @@
+import { pilotoField, soporteField } from "./vfAdminModel";
 // Bandeja de entrada admin (staff-only): todo lo que la web pública captura
 // tiene que poder leerse y gestionarse desde un solo lugar. Antes de esto,
 // contact_messages, commodity_inquiries y property_deal_inquiries eran tablas
@@ -37,7 +38,12 @@ export type ContactMessageRow = {
 export const listContactMessages = createServerFn({ method: "GET" })
   .middleware([requireAdminRole])
   .inputValidator((d) =>
-    z.object({ status: z.enum(["new", "handled", "all"]).default("new") }).parse(d ?? {}),
+    z
+      .object({
+        status: z.enum(["new", "handled", "all"]).default("new"),
+        field: z.boolean().optional(),
+      })
+      .parse(d ?? {}),
   )
   .handler(async ({ data, context }) => {
     await assertStaff(context.supabase, context.userId);
@@ -47,6 +53,7 @@ export const listContactMessages = createServerFn({ method: "GET" })
       .select("id, created_at, name, email, organization, role, source, status, message")
       .order("created_at", { ascending: false })
       .limit(200);
+    if (data.field) q = q.in("source", [pilotoField, soporteField]);
     if (data.status !== "all") q = q.eq("status", data.status);
     const { data: rows, error } = await q;
     if (error) throw new Error(error.message);

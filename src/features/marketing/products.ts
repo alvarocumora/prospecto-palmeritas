@@ -26,13 +26,13 @@ export const products = {
     ],
   },
   faena: {
-    name: "Veta Faena",
-    title: "Veta Faena · Piloto en preparación | GeoCapitals",
-    status: "MVP en preparación · Piloto por validar",
+    name: "Veta Field",
+    title: "Veta Field · Piloto en preparación | GeoCapitals",
+    status: "Piloto privado",
     description:
-      "Estamos definiendo una app móvil para que productores y equipos de faena puedan registrar la actividad de cada turno y dar seguimiento a los hallazgos. Aún no está disponible.",
+      "Veta Field permite registrar turnos, producción y hallazgos desde el teléfono. Aún no está disponible para descarga pública.",
     image: faena,
-    heading: "Cómo sería un turno con Veta Faena",
+    heading: "Cómo sería un turno con Veta Field",
     steps: [
       [
         "Inicio del turno",

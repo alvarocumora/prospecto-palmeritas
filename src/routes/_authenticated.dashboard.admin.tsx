@@ -1,8 +1,10 @@
+import { VetaFieldAdmin } from "@/components/VetaFieldAdmin";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsSuperAdmin } from "@/hooks/useIsSuperAdmin";
 import {
+  Smartphone,
   Users,
   FolderKanban,
   CreditCard,
@@ -30,7 +32,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/admin")({
   component: AdminPage,
 });
 
-type Tab = "overview" | "users" | "projects" | "billing" | "operations" | "marketplace";
+type Tab = "overview" | "users" | "projects" | "billing" | "operations" | "marketplace" | "field";
 
 type UserRow = {
   user_id: string;
@@ -91,6 +93,7 @@ function AdminPage() {
         {(
           [
             ["overview", "Resumen", Activity],
+            ["field", "Veta Field", Smartphone],
             ["users", "Usuarios", Users],
             ["projects", "Proyectos", FolderKanban],
             ["billing", "Pagos", CreditCard],
@@ -125,6 +128,7 @@ function AdminPage() {
       </nav>
 
       {tab === "overview" && <Overview />}
+      {tab === "field" && <VetaFieldAdmin />}
       {tab === "users" && <UsersTab />}
       {tab === "projects" && <ProjectsTab />}
       {tab === "billing" && <BillingTab />}
