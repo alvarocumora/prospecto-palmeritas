@@ -10,9 +10,15 @@ const search = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/cadastre.functions", () => ({ searchGlobalCadastre: search }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ to, params, children }: { to: string; params: { code: string }; children: ReactNode }) => (
-    <a href={to.replace("$code", params.code)}>{children}</a>
-  ),
+  Link: ({
+    to,
+    params,
+    children,
+  }: {
+    to: string;
+    params: { code: string };
+    children: ReactNode;
+  }) => <a href={to.replace("$code", params.code)}>{children}</a>,
 }));
 
 const first: CanonicalConcession = {
@@ -60,14 +66,22 @@ function open(locale = "es") {
     </QueryClientProvider>,
   );
   const label = locale === "en" ? "Search" : "Buscar";
-  fireEvent.change(screen.getByRole("textbox", { name: label }), { target: { value: "Mina" } });
+  fireEvent.change(screen.getByRole("textbox", { name: label }), {
+    target: { value: "Mina" },
+  });
   fireEvent.click(screen.getByRole("button", { name: label }));
 }
 
 it("explores a selected real record by default and retains all analyst rows and links", async () => {
-  search.mockResolvedValue({ results: [first, second], institution: "SERNAGEOMIN", total: 2 });
+  search.mockResolvedValue({
+    results: [first, second],
+    institution: "SERNAGEOMIN",
+    total: 2,
+  });
   open();
-  const detail = await screen.findByRole("article", { name: "Concesión seleccionada" });
+  const detail = await screen.findByRole("article", {
+    name: "Concesión seleccionada",
+  });
   expect(within(detail).getByRole("heading", { name: "Mina Norte" })).toBeVisible();
   expect(within(detail).getByText("Titular de prueba")).toBeVisible();
   expect(within(detail).getByText("Los Vilos")).toBeVisible();
@@ -96,7 +110,16 @@ it("resets the selection for a new country and keeps the exact official link", a
       data.country === "CL"
         ? { results: [first, second], institution: "SERNAGEOMIN", total: 2 }
         : {
-            results: [{ ...first, country: "PE", code: "PE-01", name: "Mina Perú", source: "INGEMMET", sourceUrl: "https://example.org/official" }],
+            results: [
+              {
+                ...first,
+                country: "PE",
+                code: "PE-01",
+                name: "Mina Perú",
+                source: "INGEMMET",
+                sourceUrl: "https://example.org/official",
+              },
+            ],
             institution: "INGEMMET",
             total: 1,
           },
@@ -106,7 +129,9 @@ it("resets the selection for a new country and keeps the exact official link", a
   await screen.findByRole("article", { name: "Selected concession" });
   fireEvent.click(screen.getByRole("button", { name: /Mina Sur/ }));
   fireEvent.click(screen.getByRole("button", { name: /Perú/ }));
-  const link = await screen.findByRole("link", { name: "Open official source" });
+  const link = await screen.findByRole("link", {
+    name: "Open official source",
+  });
   expect(link).toHaveAttribute("href", "https://example.org/official");
   expect(link).toHaveAttribute("rel", "noopener noreferrer");
   expect(screen.getByRole("heading", { name: "Mina Perú" })).toBeVisible();
@@ -114,8 +139,29 @@ it("resets the selection for a new country and keeps the exact official link", a
 });
 
 it("shows translated empty results without an invented record", async () => {
-  search.mockResolvedValue({ results: [], institution: "SERNAGEOMIN", total: 0 });
+  search.mockResolvedValue({
+    results: [],
+    institution: "SERNAGEOMIN",
+    total: 0,
+  });
   open("pt");
   expect(await screen.findByText(/Sem resultados/)).toBeVisible();
   expect(screen.queryByRole("article")).not.toBeInTheDocument();
+});
+
+it("reports an unavailable source instead of an empty result and retries", async () => {
+  search.mockRejectedValueOnce(new Error("source unavailable"));
+  search.mockRejectedValueOnce(new Error("source unavailable"));
+  search.mockResolvedValue({
+    results: [first],
+    institution: "SERNAGEOMIN",
+    total: 1,
+  });
+  open();
+  expect(await screen.findByRole("alert", {}, { timeout: 3000 })).toHaveTextContent(
+    /no está disponible/,
+  );
+  expect(screen.queryByRole("article")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+  expect(await screen.findByRole("heading", { name: "Mina Norte" })).toBeVisible();
 });

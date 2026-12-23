@@ -16,7 +16,11 @@ export const STRINGS = {
   nav_investors: { es: "Inversionistas", en: "Investors", pt: "Investidores" },
   nav_companies: { es: "Empresas", en: "Companies", pt: "Empresas" },
   nav_resources: { es: "Recursos", en: "Resources", pt: "Recursos" },
-  nav_suppliers: { es: "Ser proveedor", en: "Become supplier", pt: "Ser fornecedor" },
+  nav_suppliers: {
+    es: "Ser proveedor",
+    en: "Become supplier",
+    pt: "Ser fornecedor",
+  },
   nav_rfqs: { es: "Requerimientos", en: "RFQs", pt: "Requerimentos" },
   nav_contact: { es: "Contacto", en: "Contact", pt: "Contato" },
   cta_login: { es: "Iniciar sesión", en: "Sign in", pt: "Entrar" },
@@ -36,10 +40,22 @@ export const STRINGS = {
     en: "Invest in verified mining projects with NI 43-101, traceable cadastre and committee-ready economics. Qualified deal-flow across LatAm and Africa.",
     pt: "Invista em projetos minerários verificados com NI 43-101, cadastro rastreável e modelo econômico pronto para comitê. Deal-flow qualificado na LatAm e África.",
   },
-  cta_publish: { es: "Ver oportunidades", en: "See opportunities", pt: "Ver oportunidades" },
-  cta_explore: { es: "Abrir plataforma", en: "Open platform", pt: "Abrir plataforma" },
+  cta_publish: {
+    es: "Ver oportunidades",
+    en: "See opportunities",
+    pt: "Ver oportunidades",
+  },
+  cta_explore: {
+    es: "Abrir plataforma",
+    en: "Open platform",
+    pt: "Abrir plataforma",
+  },
 
-  open_terminal: { es: "Abrir en Terminal", en: "Open in Terminal", pt: "Abrir no Terminal" },
+  open_terminal: {
+    es: "Abrir en Terminal",
+    en: "Open in Terminal",
+    pt: "Abrir no Terminal",
+  },
   map_chip_live: {
     es: "GEOCAPITALS · LIVE MAP · CHILE",
     en: "GEOCAPITALS · LIVE MAP · CHILE",
@@ -94,14 +110,34 @@ export const STRINGS = {
   },
   cad_explore: { es: "Explorar", en: "Explore", pt: "Explorar" },
   cad_table: { es: "Tabla", en: "Table", pt: "Tabela" },
-  cad_results_list: { es: "Concesiones encontradas", en: "Concessions found", pt: "Concessões encontradas" },
-  cad_selected: { es: "Concesión seleccionada", en: "Selected concession", pt: "Concessão selecionada" },
-  cad_unreported: { es: "No informado", en: "Not reported", pt: "Não informado" },
+  cad_results_list: {
+    es: "Concesiones encontradas",
+    en: "Concessions found",
+    pt: "Concessões encontradas",
+  },
+  cad_selected: {
+    es: "Concesión seleccionada",
+    en: "Selected concession",
+    pt: "Concessão selecionada",
+  },
+  cad_unreported: {
+    es: "No informado",
+    en: "Not reported",
+    pt: "Não informado",
+  },
   cad_type: { es: "Tipo", en: "Type", pt: "Tipo" },
   cad_commodity: { es: "Sustancia", en: "Commodity", pt: "Substância" },
-  cad_raw_status: { es: "Estado de origen", en: "Source status", pt: "Situação de origem" },
+  cad_raw_status: {
+    es: "Estado de origen",
+    en: "Source status",
+    pt: "Situação de origem",
+  },
   cad_expires: { es: "Vencimiento", en: "Expiry", pt: "Vencimento" },
-  cad_official_source: { es: "Abrir fuente oficial", en: "Open official source", pt: "Abrir fonte oficial" },
+  cad_official_source: {
+    es: "Abrir fuente oficial",
+    en: "Open official source",
+    pt: "Abrir fonte oficial",
+  },
   cad_no_results: {
     es: "Sin resultados para «{term}» en {country}. Prueba con otro término u otro país.",
     en: "No results for “{term}” in {country}. Try another term or country.",
@@ -121,7 +157,11 @@ export const STRINGS = {
   cad_status_active: { es: "Vigente", en: "Active", pt: "Vigente" },
   cad_status_pending: { es: "En trámite", en: "Pending", pt: "Em tramitação" },
   cad_status_extinct: { es: "Extinta", en: "Extinct", pt: "Extinta" },
-  cad_status_unknown: { es: "Sin clasificar", en: "Unclassified", pt: "Sem classificação" },
+  cad_status_unknown: {
+    es: "Sin clasificar",
+    en: "Unclassified",
+    pt: "Sem classificação",
+  },
   cad_ph_cl: {
     es: "Titular, nombre de concesión o rol…",
     en: "Holder, concession name or roll number…",
@@ -192,7 +232,11 @@ export function useLocale(): Ctx {
   const ctx = useContext(LocaleContext);
   if (!ctx) {
     // safe fallback when used outside the provider
-    return { locale: "es", setLocale: () => {}, t: (k) => STRINGS[k]?.es ?? String(k) };
+    return {
+      locale: "es",
+      setLocale: () => {},
+      t: (k) => STRINGS[k]?.es ?? String(k),
+    };
   }
   return ctx;
 }

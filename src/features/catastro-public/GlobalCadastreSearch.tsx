@@ -2,7 +2,16 @@ import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Search, ExternalLink, Database, Loader2, MapPin, List, Table2, ChevronRight } from "lucide-react";
+import {
+  Search,
+  ExternalLink,
+  Database,
+  Loader2,
+  MapPin,
+  List,
+  Table2,
+  ChevronRight,
+} from "lucide-react";
 import { searchGlobalCadastre } from "@/lib/cadastre.functions";
 import { useLocale, fill, type StringKey } from "@/features/marketing/i18n";
 import type { CadastreCountry, CanonicalConcession, NormalizedStatus } from "@/lib/cadastre/types";
@@ -218,13 +227,19 @@ function CadastreResults({ results }: { results: CanonicalConcession[] }) {
                         <span>{r.location ?? t("cad_unreported")}</span>
                       </div>
                     </div>
-                    <ChevronRight className="mt-2 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    <ChevronRight
+                      className="mt-2 h-4 w-4 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
                   </button>
                 </li>
               ))}
             </ul>
           </div>
-          <article aria-label={t("cad_selected")} className="min-w-0 bg-surface p-5 sm:p-7 [overflow-wrap:anywhere]">
+          <article
+            aria-label={t("cad_selected")}
+            className="min-w-0 bg-surface p-5 sm:p-7 [overflow-wrap:anywhere]"
+          >
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
               <span>{selected.country}</span>
               <span aria-hidden="true">·</span>
@@ -261,7 +276,9 @@ function CadastreResults({ results }: { results: CanonicalConcession[] }) {
               <DetailRow label={t("cad_col_holder")}>
                 {selected.holder ?? "—"}
                 {selected.holderTaxId && (
-                  <div className="font-mono text-xs text-muted-foreground">{selected.holderTaxId}</div>
+                  <div className="font-mono text-xs text-muted-foreground">
+                    {selected.holderTaxId}
+                  </div>
                 )}
               </DetailRow>
               <DetailRow label={t("cad_type")}>{selected.type ?? "—"}</DetailRow>
@@ -271,11 +288,20 @@ function CadastreResults({ results }: { results: CanonicalConcession[] }) {
             </dl>
             <div className="mt-5 border-t border-hairline pt-4">
               {selected.country === "CL" ? (
-                <Link to="/catastro/c/$code" params={{ code: selected.code }} className="inline-flex min-h-11 items-center gap-2 bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90">
+                <Link
+                  to="/catastro/c/$code"
+                  params={{ code: selected.code }}
+                  className="inline-flex min-h-11 items-center gap-2 bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"
+                >
                   {t("cad_view_record")} <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               ) : selected.sourceUrl ? (
-                <a href={selected.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90">
+                <a
+                  href={selected.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"
+                >
                   {t("cad_official_source")} <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 </a>
               ) : (
@@ -301,7 +327,10 @@ function DetailRow({ label, children }: { label: string; children: ReactNode }) 
 function StatusBadge({ record }: { record: CanonicalConcession }) {
   const { t } = useLocale();
   return (
-    <span className={`text-[10px] uppercase px-1.5 py-0.5 rounded ${STATUS_CLASS[record.statusNormalized]}`} title={record.status ?? undefined}>
+    <span
+      className={`text-[10px] uppercase px-1.5 py-0.5 rounded ${STATUS_CLASS[record.statusNormalized]}`}
+      title={record.status ?? undefined}
+    >
       {t(STATUS_KEY[record.statusNormalized])}
     </span>
   );
@@ -338,9 +367,7 @@ function CadastreTable({ results }: { results: CanonicalConcession[] }) {
               <td className="py-2 px-2">
                 <div className="max-w-[220px] truncate">{r.holder ?? "—"}</div>
                 {r.holderTaxId && (
-                  <div className="font-mono text-[10px] text-muted-foreground">
-                    {r.holderTaxId}
-                  </div>
+                  <div className="font-mono text-[10px] text-muted-foreground">{r.holderTaxId}</div>
                 )}
               </td>
               <td className="py-2 px-2 text-right">
