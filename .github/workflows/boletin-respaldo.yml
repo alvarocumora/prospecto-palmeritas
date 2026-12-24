@@ -240,10 +240,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: data/boletin-cl
-      - name: Exigir la misma edición y copia de partida
+      # La lectura tarda más de media hora y el archivo histórico escribe en la misma rama: solo se exige que nadie
+      # haya cambiado los archivos que se van a guardar.
+      - name: Exigir los mismos archivos de partida
         env:
           BASE: ${{ needs.extraer.outputs.base }}
-        run: test "$(git rev-parse HEAD)" = "$BASE"
+        run: |
+          git fetch --depth=1 origin "$BASE"
+          git diff --exit-code --stat "$BASE" HEAD -- pedimentos-utm.json pedimentos-revisados.json manifestaciones-utm.json manifestaciones-revisados.json
       - uses: actions/download-artifact@v4
         with:
           name: pedimentos-utm
