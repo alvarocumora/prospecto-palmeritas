@@ -28,16 +28,24 @@ function sourceFor(area: PreviewArea) {
   return { data, bounds };
 }
 
-export default function HeroCadastreMap({ area }: { area: PreviewArea }) {
+export default function HeroCadastreMap({
+  area,
+  atlas = false,
+}: {
+  area: PreviewArea;
+  atlas?: boolean;
+}) {
   const container = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
 
   useEffect(() => {
     let cancelled = false;
     let map: MapLibreMap | undefined;
+    let observer: ResizeObserver | undefined;
     const timer = window.setTimeout(() => {
       if (cancelled) return;
       cancelled = true;
+      observer?.disconnect();
       map?.remove();
       map = undefined;
       setState("failed");
@@ -86,7 +94,19 @@ export default function HeroCadastreMap({ area }: { area: PreviewArea }) {
           container: container.current,
           style,
           bounds,
-          fitBoundsOptions: { padding: 35, duration: 0, maxZoom: 13 },
+          fitBoundsOptions: {
+            padding:
+              atlas && container.current.clientWidth >= 1024
+                ? {
+                    top: 105,
+                    bottom: 145,
+                    left: Math.round(container.current.clientWidth * 0.42),
+                    right: 64,
+                  }
+                : 35,
+            duration: 0,
+            maxZoom: 13,
+          },
           cooperativeGestures: true,
           pitchWithRotate: false,
           dragRotate: false,
@@ -94,6 +114,36 @@ export default function HeroCadastreMap({ area }: { area: PreviewArea }) {
           attributionControl: { compact: true },
         });
         map.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
+        if (atlas) {
+          // The mobile caption wraps depending on width, font size and locale.
+          // Place map UI above its measured upper edge, never under the legend.
+          const root = map.getContainer();
+          const caption = root.closest("figure")?.querySelector("figcaption");
+          const zoom = root.querySelector<HTMLElement>(".maplibregl-ctrl-top-right");
+          const attribution = root.querySelector<HTMLElement>(".maplibregl-ctrl-bottom-right");
+          const positionControls = () => {
+            const rect = root.getBoundingClientRect();
+            const captionTop = caption?.getBoundingClientRect().top ?? rect.bottom;
+            const footerSpace = Math.max(12, rect.bottom - captionTop + 12);
+            const desktop = root.clientWidth >= 1024;
+            if (zoom) {
+              zoom.style.top = desktop
+                ? "104px"
+                : `${Math.max(8, rect.height - footerSpace - 112)}px`;
+              zoom.style.right = "12px";
+            }
+            if (attribution) {
+              attribution.style.bottom = `${footerSpace}px`;
+              attribution.style.right = "12px";
+            }
+          };
+          positionControls();
+          if (typeof ResizeObserver !== "undefined") {
+            observer = new ResizeObserver(positionControls);
+            observer.observe(root);
+            if (caption) observer.observe(caption);
+          }
+        }
         map.once("load", () => {
           if (cancelled) return;
           window.clearTimeout(timer);
@@ -102,6 +152,7 @@ export default function HeroCadastreMap({ area }: { area: PreviewArea }) {
       } catch {
         if (!cancelled) {
           window.clearTimeout(timer);
+          observer?.disconnect();
           map?.remove();
           map = undefined;
           setState("failed");
@@ -112,9 +163,10 @@ export default function HeroCadastreMap({ area }: { area: PreviewArea }) {
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
+      observer?.disconnect();
       map?.remove();
     };
-  }, [area]);
+  }, [area, atlas]);
 
   return (
     <>
@@ -129,7 +181,7 @@ export default function HeroCadastreMap({ area }: { area: PreviewArea }) {
       {state !== "ready" && (
         <p
           role="status"
-          className="pointer-events-none absolute bottom-3 left-3 z-10 max-w-[50%] rounded-sm border border-slate-600 bg-[#080e17]/95 px-2 py-1.5 text-[11px] text-slate-200"
+          className="pointer-events-none absolute right-4 top-3 z-10 max-w-[50%] rounded-full bg-[#08151b]/90 px-3 py-2 text-[11px] text-slate-200 lg:top-24"
         >
           {state === "loading"
             ? "Cargando mapa interactivo…"
