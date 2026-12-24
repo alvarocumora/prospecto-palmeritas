@@ -65,6 +65,39 @@ class PruebaUTM(unittest.TestCase):
         self.escribir()
         self.assertEqual(self.generar()["candidatos"], 2)
 
+    def test_atraso_lee_una_vez_lo_anterior_y_recuerda_lo_rechazado(self):
+        malo = lambda url: texto(url) if url != self.avisos[3]["pdf"] else texto(url).replace("PSAD56", "")
+        self.assertEqual(self.generar(leer=malo, atraso=5)["intentos"], 3)
+        self.assertEqual(json.loads((self.raiz / "pedimentos-revisados.json").read_text())["cves"], [self.avisos[3]["cve"]])
+        self.assertEqual(self.generar(leer=malo, atraso=5)["intentos"], 0)
+        # Un lector que reconoce más redacciones vuelve a leer lo rechazado.
+        with patch("boletin_utm.LECTOR", utm.LECTOR + 1):
+            self.assertEqual(self.generar(atraso=5)["nuevos"], 1)
+
+    def test_atraso_respeta_tanda_y_plazo(self):
+        self.assertEqual(self.generar(atraso=0)["intentos"], 2)
+        self.assertEqual(self.generar(atraso=5, plazo=0)["intentos"], 0)
+        self.assertFalse((self.raiz / "manifestaciones-utm.json").exists())
+
+    def test_manifestaciones_en_su_propio_archivo(self):
+        def acta(url):
+            return (f"CVE {Path(url).stem} MANIFESTACION Punto de interés: coordenadas UTM Norte 6.453.230,00 metros y "
+                    "Este 302.650,00 metros, Datum Provisorio Sudamericano La Canoa de 1956, Huso 19. 208 pertenencias "
+                    "de 1 hectárea de superficie cada una, con un total de 208 hectáreas. Rectángulo imaginario cuyas "
+                    "diagonales se cortan en el punto de interés, orientación Norte-Sur ;U.T.M. miden 1.600 metros y "
+                    "Este-Oeste U.T.M. miden 1.300 metros")
+
+        self.assertEqual(self.generar(leer=acta, tipo="manifestacion")["nuevos"], 1)
+        archivo = json.loads((self.raiz / "manifestaciones-utm.json").read_text())
+        self.assertEqual(archivo["fuente"], "bom-cl-pdf-manifestaciones")
+        self.assertEqual(archivo["candidatos"][0]["candidato"], dict(
+            datum="PSAD56", huso=19, este=302650, norte=6453230, ancho=1300, alto=1600, ha=208))
+        self.assertFalse(self.salida.exists())
+        for otro in ("cuyas diagonales se cortan en el punto de interés", "Punto de interés:"):
+            sin = lambda url: acta(url).replace(otro, "")
+            (self.raiz / "manifestaciones-utm.json").unlink()
+            self.assertEqual(self.generar(leer=sin, tipo="manifestacion")["nuevos"], 0)
+
     def test_fallos_y_pendientes(self):
         def falla(url):
             raise TimeoutError()

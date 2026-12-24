@@ -19,6 +19,10 @@ from project_bom_layer import PDF, project, read_pdf
 
 MAX_BYTES = 6 * 1024 * 1024
 MAX_FILAS = 12_000
+# Suben cuando el lector reconoce más redacciones: lo ya rechazado se vuelve a leer una vez.
+LECTOR = 1
+SALIDAS = {"pedimento": ("pedimentos-utm.json", "bom-cl-pdf"),
+           "manifestacion": ("manifestaciones-utm.json", "bom-cl-pdf-manifestaciones")}
 VENTANA = timedelta(days=89)
 
 
@@ -89,10 +93,20 @@ def geometria(c):
     return c
 
 
-def recuperar(ruta, ultimo, avisos, ediciones):
+def revisados(ruta, avisos):
+    """CVE ya leídos sin resultado por este mismo lector. Dañado o de otro lector, se empieza de nuevo."""
+    try:
+        datos = leer(ruta, "bom-cl-revisados")
+        exigir(datos["lector"] == LECTOR and isinstance(datos["cves"], list))
+        return {c for c in datos["cves"] if c in avisos}
+    except (OSError, ValueError, KeyError, TypeError):
+        return set()
+
+
+def recuperar(ruta, ultimo, avisos, ediciones, tipo="pedimento", fuente="bom-cl-pdf"):
     if not ruta.exists() and not ruta.is_symlink():
         return {}
-    previo = leer(ruta, "bom-cl-pdf")
+    previo = leer(ruta, fuente)
     exigir(set(previo) == {"version", "fuente", "actualizado", "candidatos"})
     anterior = dia(previo["actualizado"])
     exigir(anterior <= ultimo and isinstance(previo["candidatos"], list))
@@ -106,7 +120,7 @@ def recuperar(ruta, ultimo, avisos, ediciones):
         vistos.add(cve)
         geometria(fila["candidato"])
         if cve in avisos:
-            exigir(avisos[cve]["tipo"] == "pedimento" and avisos[cve]["pdf"] == fila["pdf"])
+            exigir(avisos[cve]["tipo"] == tipo and avisos[cve]["pdf"] == fila["pdf"])
             guardados[cve] = fila
         else:
             exigir((fecha, numero) not in ediciones)
@@ -146,7 +160,8 @@ def guardar(ruta, datos):
         temporal.unlink(missing_ok=True)
 
 
-def generar(directorio, fecha=None, edicion=None, limite=MAX_FILAS, *, leer_pdf=descargar, pausa=time.sleep):
+def generar(directorio, fecha=None, edicion=None, limite=MAX_FILAS, *, leer_pdf=descargar, pausa=time.sleep,
+            tipo="pedimento", atraso=0, plazo=float("inf")):
     exigir(directorio.resolve() == Path(os.path.abspath(directorio)) and 1 <= limite <= MAX_FILAS)
     exigir((fecha is None) == (edicion is None))
     ultimo, avisos, ediciones = indice(directorio / "recientes.json")
@@ -156,15 +171,28 @@ def generar(directorio, fecha=None, edicion=None, limite=MAX_FILAS, *, leer_pdf=
         if solicitada < ultimo - VENTANA:
             return {"fuera_de_ventana": 1}
         exigir((solicitada, edicion) in ediciones)
-    destino = directorio / "pedimentos-utm.json"
-    guardados = recuperar(destino, ultimo, avisos, ediciones)
-    pendientes = [a for a in avisos.values() if a["tipo"] == "pedimento" and a["cve"] not in guardados
+    nombre, fuente = SALIDAS[tipo]
+    destino = directorio / nombre
+    guardados = recuperar(destino, ultimo, avisos, ediciones, tipo, fuente)
+    pendientes = [a for a in avisos.values() if a["tipo"] == tipo and a["cve"] not in guardados
                   and a["fecha"] == (fecha or ultimo.isoformat())
                   and (edicion is None or identidad(a)[1] == edicion)][:limite]
+    # Lo de ediciones anteriores que nunca se leyó, de lo más nuevo a lo más viejo y por tandas.
+    ruta_revisados = directorio / nombre.replace("-utm", "-revisados")
+    vistos = revisados(ruta_revisados, avisos) if atraso else set()
+    if atraso and fecha is None:
+        previos = sorted((a for a in avisos.values() if a["tipo"] == tipo and a["cve"] not in guardados
+                          and a["cve"] not in vistos and a["fecha"] < ultimo.isoformat()),
+                         key=lambda a: (a["fecha"], a["cve"]), reverse=True)
+        pendientes += previos[:atraso]
 
     errores = nuevos = 0
     rechazos, diagnosticos = Counter(), Counter()
+    hechos = 0
     for i, aviso in enumerate(pendientes):
+        if time.monotonic() > plazo:
+            break
+        hechos += 1
         if i:
             pausa(0.5)
         try:
@@ -175,21 +203,26 @@ def generar(directorio, fecha=None, edicion=None, limite=MAX_FILAS, *, leer_pdf=
             errores += 1
             continue
         try:
-            r = project(aviso["pdf"], lambda _: texto, rechazos=rechazos, diagnosticos=diagnosticos)
+            r = project(aviso["pdf"], lambda _: texto, rechazos=rechazos, diagnosticos=diagnosticos, acto=tipo)
         except ValueError:  # Documento sin CVE inequívoco.
             rechazos["Verificar CVE"] += 1
+            vistos.add(aviso["cve"])
             continue
         if r:
             c = geometria(dict(datum=r["datum"], huso=r["zone"], este=r["east_m"], norte=r["north_m"],
                                ancho=r["width_m"], alto=r["height_m"], ha=r["area_ha"]))
             guardados[r["cve"]] = dict(cve=r["cve"], fecha=r["published"], pdf=aviso["pdf"], candidato=c)
             nuevos += 1
+        else:
+            vistos.add(aviso["cve"])
 
-    if pendientes and errores == len(pendientes):
+    if hechos and errores == hechos:
         raise RuntimeError("No se pudo leer ningún PDF")
     candidatos = [guardados[cve] for cve in avisos if cve in guardados]
-    guardar(destino, dict(version=1, fuente="bom-cl-pdf", actualizado=ultimo.isoformat(), candidatos=candidatos))
-    resumen = dict(intentos=len(pendientes), errores=errores, nuevos=nuevos, candidatos=len(candidatos))
+    guardar(destino, dict(version=1, fuente=fuente, actualizado=ultimo.isoformat(), candidatos=candidatos))
+    if atraso:
+        guardar(ruta_revisados, dict(version=1, fuente="bom-cl-revisados", lector=LECTOR, cves=sorted(vistos)))
+    resumen = dict(intentos=hechos, errores=errores, nuevos=nuevos, candidatos=len(candidatos))
     if rechazos:
         resumen["revisar"] = dict(rechazos)
     if diagnosticos:
@@ -209,6 +242,9 @@ if __name__ == "__main__":
     parser.add_argument("fecha", nargs="?")
     parser.add_argument("edicion", nargs="?")
     parser.add_argument("--limite", type=int, default=MAX_FILAS)
+    parser.add_argument("--tipo", choices=tuple(SALIDAS), default="pedimento")
+    parser.add_argument("--atraso", type=int, default=0, help="avisos de ediciones anteriores por ejecución")
+    parser.add_argument("--minutos", type=float, default=0, help="plazo total de lectura, 0 sin plazo")
     args = parser.parse_args()
     logging.disable(logging.CRITICAL)
     if sys.platform == "linux":
@@ -218,7 +254,11 @@ if __name__ == "__main__":
         resource.setrlimit(resource.RLIMIT_AS, (min(tope, suave) if suave >= 0 else tope, duro))
         signal.signal(signal.SIGALRM, agotar_plazo)
     try:
-        print(json.dumps(generar(**vars(args))))
+        opciones = vars(args)
+        minutos = opciones.pop("minutos")
+        if minutos:
+            opciones["plazo"] = time.monotonic() + minutos * 60
+        print(json.dumps(generar(**opciones)))
     except RuntimeError:
         sys.exit("No se pudo procesar ningún PDF. Se conserva la copia anterior.")
     except Exception:
