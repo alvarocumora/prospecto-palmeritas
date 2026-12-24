@@ -105,7 +105,8 @@ def normalize(s):
     # A stray semicolon between an axis and its grid, from the printed notice.
     s = re.sub(r"(?<=[A-Z]) ;(?=UTM\b)", " ", s)
     # The corners repeated "in the same datum and zone" name no other datum.
-    s = re.sub(r"\bMISMOS? DATUM Y (?:MISMO )?HUSO\b", "MISMA REFERENCIA", s)
+    # A zone number or hemisphere written after it stays, for the checks below to compare.
+    s = re.sub(r"\bMISMOS? DATUM Y (?:MISMO )?HUSO\b(?!\s*[:,(°º]?\s*(?:N[°º.]?\s*)?(?:\d|NORTE\b|SUR\b|UTM\b))", "MISMA REFERENCIA", s)
     # The Mining Code's own words for a rectangle (art. 28), when no other shape is declared.
     if not re.search(r"\b(?:CUADRADO|RECTANGULO)\b", s):
         s = re.sub(r"\bPARALELOGRAMO DE ANGULOS RECTOS\b", "RECTANGULO", s)
