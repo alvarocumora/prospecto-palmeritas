@@ -179,7 +179,7 @@ jobs:
     needs: publicar
     if: vars.BOM_GIT_UTM_ENABLED != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 50
     outputs:
       base: ${{ steps.base.outputs.sha }}
       cambios: ${{ steps.pdf.outputs.cambios }}
@@ -206,15 +206,23 @@ jobs:
         run: |
           args=()
           if [[ -n "$FECHA" || -n "$EDICION" ]]; then args=("$FECHA" "$EDICION"); fi
-          python3 scripts/boletin_utm.py archivo "${args[@]}"
-          if [[ -n "$(git -C archivo status --porcelain -- pedimentos-utm.json)" ]]; then
+          # Sin fecha, además de la edición vigente se lee por tandas lo que nunca se leyó de las anteriores.
+          atraso=(--atraso 900 --minutos 18)
+          if (( ${#args[@]} )); then atraso=(); fi
+          python3 scripts/boletin_utm.py archivo "${args[@]}" "${atraso[@]}"
+          python3 scripts/boletin_utm.py archivo "${args[@]}" "${atraso[@]}" --tipo manifestacion || echo "::warning::Manifestaciones sin actualizar"
+          mkdir -p "$RUNNER_TEMP/salida"
+          for f in pedimentos-utm pedimentos-revisados manifestaciones-utm manifestaciones-revisados; do
+            if [[ -f "archivo/$f.json" ]]; then cp "archivo/$f.json" "$RUNNER_TEMP/salida/"; fi
+          done
+          if [[ -n "$(git -C archivo status --porcelain)" ]]; then
             echo "cambios=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/upload-artifact@v4
         if: steps.pdf.outputs.cambios == 'true'
         with:
           name: pedimentos-utm
-          path: archivo/pedimentos-utm.json
+          path: ${{ runner.temp }}/salida
           if-no-files-found: error
           retention-days: 1
 
@@ -243,8 +251,13 @@ jobs:
       - name: Guardar únicamente el índice de geometrías estimadas
         run: |
           test -f "$RUNNER_TEMP/utm/pedimentos-utm.json"
-          test ! -L "$RUNNER_TEMP/utm/pedimentos-utm.json"
-          mv -f "$RUNNER_TEMP/utm/pedimentos-utm.json" ./pedimentos-utm.json
-          git add -- pedimentos-utm.json
-          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Pedimentos del Boletín · rectángulos referenciales" -- pedimentos-utm.json
+          for f in pedimentos-utm pedimentos-revisados manifestaciones-utm manifestaciones-revisados; do
+            origen="$RUNNER_TEMP/utm/$f.json"
+            if [[ ! -e "$origen" ]]; then continue; fi
+            test -f "$origen"
+            test ! -L "$origen"
+            mv -f "$origen" "./$f.json"
+            git add -- "$f.json"
+          done
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Pedimentos y manifestaciones del Boletín · rectángulos referenciales"
           git push origin HEAD:refs/heads/data/boletin-cl

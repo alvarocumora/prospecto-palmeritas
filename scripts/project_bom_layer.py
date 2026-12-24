@@ -18,12 +18,12 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def project(url, read, *, rechazos=None, diagnosticos=None):
+def project(url, read, *, rechazos=None, diagnosticos=None, acto="pedimento"):
     match = PDF.fullmatch(url)
     if not match:
         raise ValueError("URL no oficial")
     date, edition, cve = match.groups()
-    row = review(read(url), cve)
+    row = review(read(url), cve, acto)
     if not row["ring_utm_m"] or row["area_ha"] > 5000:
         if rechazos is not None:
             rechazos[row.get("reason", "Verificar geometría")] += 1

@@ -24,6 +24,17 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             review(text + " CVE 2920948-2", "2920948")
 
+    def test_right_angled_parallelogram_and_same_reference(self):
+        text = FULL.replace("Rectángulo", "Paralelogramo de ángulos rectos")
+        row = review(text, "2918261")
+        self.assertEqual((row["width_m"], row["height_m"], row["zone"]), (1000, 3000, 19))
+        self.assertIsNotNone(row["ring_utm_m"])
+        same = " Vértices en el mismo datum y huso"
+        self.assertIsNotNone(review(text + same + ".", "2918261")["ring_utm_m"])
+        for extra in (" 18", " 18 Sur", ": 18", " N° 18", " (18)", " Norte"):
+            with self.subTest(extra=extra):
+                self.assertIsNone(review(text + same + extra, "2918261")["ring_utm_m"])
+
     def test_missing_crs(self):
         row = review(SAMPLE, "2918261")
         self.assertEqual(row["north_m"], 7017500)

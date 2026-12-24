@@ -102,10 +102,35 @@ def normalize(s):
     s = re.sub(r"\bDATUM (?:PROVISORIO (?:SUDAMERICANO )?|SUDAMERICANO )LA CANOA (?:DE )?1956\b",
                "DATUM PSAD56", s)
     s = re.sub(r"\bWGS[ -]?1984\b", "WGS84", s)
+    # A stray semicolon between an axis and its grid, from the printed notice.
+    s = re.sub(r"(?<=[A-Z]) ;(?=UTM\b)", " ", s)
+    # The corners repeated "in the same datum and zone" name no other datum.
+    # A zone number or hemisphere written after it stays, for the checks below to compare.
+    s = re.sub(r"\bMISMOS? DATUM Y (?:MISMO )?HUSO\b(?!\s*[:,(°º]?\s*(?:N[°º.]?\s*)?(?:\d|NORTE\b|SUR\b|UTM\b))", "MISMA REFERENCIA", s)
+    # The Mining Code's own words for a rectangle (art. 28), when no other shape is declared.
+    if not re.search(r"\b(?:CUADRADO|RECTANGULO)\b", s):
+        s = re.sub(r"\bPARALELOGRAMO DE ANGULOS RECTOS\b", "RECTANGULO", s)
     return re.sub(r"\b(PSAD|WGS)[ -](56|84)\b", r"\1\2", s)
 
 
-def review(text: str, cve: str) -> dict:
+def as_midpoint(s):
+    """A manifestación whose ground is a rectangle centred on its point of interest, in a pedimento's words.
+
+    Only the explicit legal wording counts: the diagonals crossing at that point. Any other
+    manifestación (vertices, bearings, several pieces) keeps its text and stays for review.
+    """
+    s, ligado = re.subn(r"\bRECTANGULO (?:IMAGINARIO )?CUYAS DIAGONALES SE (?:CORTAN|CRUZAN|INTERSECTAN) EN EL "
+                        r"PUNTO DE INTERES\b", "RECTANGULO CENTRADO", s)
+    if ligado != 1 or s.count("PUNTO DE INTERES") != 1 or re.search(r"\bPUNTOS? MEDIOS?\b", s):
+        return None
+    if not re.search(r"\bMANIFESTACION\b", s) or re.search(r"\b(?:PEDIMENTO|SOLICITUD DE MENSURA)\b", s):
+        return None
+    # The size of each pertenencia is not the area of the ground.
+    s = re.sub(r"\bPERTENENCIAS DE [0-9.,]+ HECTAREAS?(?: DE SUPERFICIE)? CADA UNA\b", "PERTENENCIAS", s)
+    return re.sub(r"\bMANIFESTACION\b", "PEDIMENTO", s.replace("PUNTO DE INTERES", "PUNTO MEDIO"))
+
+
+def review(text: str, cve: str, acto: str = "pedimento") -> dict:
     normalized = unicodedata.normalize("NFD", text.upper())
     s = " ".join("".join(c for c in normalized if not unicodedata.combining(c)).split())
     codes = re.findall(r"\bCVE(?![A-Z])(?:[ :-]+([0-9]+)\b(?![.,-]\d))?", s)
@@ -113,6 +138,11 @@ def review(text: str, cve: str) -> dict:
         raise ValueError("CVE ausente, ambiguo o distinto del solicitado")
     out = {"cve": cve, "status": "revisar", "ring_utm_m": None}
     s = normalize(s)
+    if acto == "manifestacion":
+        s = as_midpoint(s)
+        if s is None:
+            out["reason"] = "Terreno manifestado sin rectángulo en torno al punto de interés"
+            return out
     issues = []
     if not re.search(r"\bPEDIMENTO\b", s):
         issues.append("acto_sin_pedimento")
