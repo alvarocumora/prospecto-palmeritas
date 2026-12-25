@@ -106,8 +106,11 @@ def referencias(s):
     if re.search(r"\bSIRGAS|\bSAD ?-?\d\d|\bCHUA\b|\bNAD ?-?\d|\bITRF|\bSUDAMERICANO DE (?:REFERENCIA DE )?1969\b", s):
         datums.add("otro")
     husos = {int(a) for a in re.findall(
-        r"\b(?:HUSO|ZONA)(?:(?: ?-| O| Y)? ?(?:HUSO|ZONA))?(?: UTM)?[ :,=.°N]{0,4}(\d{1,2})(?:S|H|K|J)?\b", s)}
+        r"\b(?:HUSO|ZONA)(?:(?: ?-| O| Y)? ?(?:HUSO|ZONA))?(?: UTM)?[ :,=.°N]{0,4}(\d{1,2})[A-Z]?\b", s)}
     husos |= {18 if a == "DIECIOCHO" else 19 for a in re.findall(r"\b(?:HUSO|ZONA) (DIECIOCHO|DIECINUEVE)\b", s)}
+    # «Huso 19/18» o una letra que no sea S ni H no identifican una zona única.
+    if re.search(r"\b(?:HUSO|ZONA)[ :,=.°N]{0,4}\d{1,2}(?:°? ?(?:/|Y|O|-|,) ?(?:HUSO |ZONA )?\d{1,2}\b(?![.,]\d)|[A-GI-RT-Z]\b)", s):
+        husos.add(0)
     if not datums and re.search(r"\bDATUM\b", s):
         datums.add("otro")
     return datums, husos
@@ -154,6 +157,11 @@ def leer(texto, acto):
                if all((abs(n2 - n), abs(e2 - e)) in ((0, 0), (h / 2, w / 2)) for n2, e2 in puntos)]
     if len(centros) != 1:
         return None, "punto_multiple"
+    # Las cifras valen como centro porque el aviso las declara así (art. 46). Un vértice suelto no lo es.
+    if not re.search(r"\bPUNTOS? MEDIOS?\b|\bPUNTO DE INTERES\b|\bINTERSECCION DE LAS DIAGONALES\b", s):
+        return None, "centro_no_declarado"
+    if len(puntos) < 3 and re.search(r"\bVERTICES?\b|\bESQUINAS?\b", s):
+        return None, "centro_no_declarado"
     n, e = (int(v + 0.5) for v in centros[0])
     if not (3_000_000 <= n <= 8_100_000 and 90_000 <= e <= 910_000):
         return None, "coordenada_fuera_de_rango"
@@ -164,6 +172,9 @@ def leer(texto, acto):
     if not datums:  # Muchos avisos no lo dicen. Se conservan las cifras, nunca se supone la referencia.
         return medidas, "sin_datum"
     if len(datums) != 1 or "otro" in datums or len(husos) != 1 or not husos <= {18, 19} or _NORTE.search(s):
+        return None, "referencia_no_admitida"
+    # La banda H va de 40°S a 32°S y solo se usa con WGS84, igual que en la primera lectura.
+    if re.search(r"\b(?:HUSO|ZONA)[ :,=.°N]{0,4}\d{1,2} ?H\b", s) and not (datums == {"WGS84"} and 5_580_000 <= n <= 6_440_000):
         return None, "referencia_no_admitida"
     return dict(datum=datums.pop(), huso=husos.pop(), **medidas), None
 
