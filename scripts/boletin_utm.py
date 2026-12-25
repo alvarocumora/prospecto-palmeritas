@@ -23,7 +23,7 @@ from review_bom_pdf import verified
 MAX_BYTES = 6 * 1024 * 1024
 MAX_FILAS = 12_000
 # Suben cuando el lector reconoce más redacciones: lo ya rechazado se vuelve a leer una vez.
-LECTOR = 2
+LECTOR = 3
 SALIDAS = {"pedimento": ("pedimentos-utm.json", "bom-cl-pdf"),
            "manifestacion": ("manifestaciones-utm.json", "bom-cl-pdf-manifestaciones"),
            "mensura": ("mensuras-utm.json", "bom-cl-pdf-mensuras")}
