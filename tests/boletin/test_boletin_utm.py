@@ -93,10 +93,40 @@ class PruebaUTM(unittest.TestCase):
         self.assertEqual(archivo["candidatos"][0]["candidato"], dict(
             datum="PSAD56", huso=19, este=302650, norte=6453230, ancho=1300, alto=1600, ha=208))
         self.assertFalse(self.salida.exists())
-        for otro in ("cuyas diagonales se cortan en el punto de interés", "Punto de interés:"):
-            sin = lambda url: acta(url).replace(otro, "")
+        for otro, cambio in (("Rectángulo", "Polígono"), ("total de 208", "total de 209")):
+            sin = lambda url: acta(url).replace(otro, cambio)
             (self.raiz / "manifestaciones-utm.json").unlink()
             self.assertEqual(self.generar(leer=sin, tipo="manifestacion")["nuevos"], 0)
+
+    def test_guarda_tramite_y_no_inventa_el_datum(self):
+        def acta(url):
+            return (texto(url) + " CAUSA ROL: V-20-2025 CERTIFICO: Que el pedimento fue presentado con fecha "
+                    "02 de mayo de 2025. Firma, 3 de mayo de 2025")
+
+        self.generar(leer=lambda url: acta(url).replace("PSAD56 Huso 19 Sur", ""))
+        fichas = json.loads((self.raiz / "pedimentos-tramites.json").read_text())["avisos"]
+        cve = self.avisos[0]["cve"]
+        self.assertEqual(fichas[cve], dict(causa="V-20-2025", presentado="2025-05-02", sin_datum=dict(
+            este=339500, norte=6446000, ancho=3000, alto=1000, ha=300)))
+        self.assertEqual(json.loads(self.salida.read_text())["candidatos"], [])
+        # Con el dato completo pasa al mapa y conserva su trámite.
+        self.assertEqual(self.generar(leer=acta)["nuevos"], 2)
+        fichas = json.loads((self.raiz / "pedimentos-tramites.json").read_text())["avisos"]
+        self.assertEqual(fichas[cve], dict(causa="V-20-2025", presentado="2025-05-02"))
+
+    def test_completa_el_tramite_de_lo_ya_ubicado(self):
+        self.generar(atraso=5)
+        (self.raiz / "pedimentos-tramites.json").unlink()
+        previo = self.salida.read_bytes()
+        self.assertEqual(self.generar(atraso=5)["intentos"], 3)
+        self.assertEqual(self.salida.read_bytes(), previo)
+        self.assertEqual(self.generar(atraso=5)["intentos"], 0)
+
+    def test_dos_lecturas_distintas_no_se_publican(self):
+        with patch("boletin_utm.consenso.leer", return_value=(dict(datum="PSAD56"), None)):
+            resumen = self.generar()
+        self.assertEqual(resumen["revisar"], {"Las dos lecturas no coinciden": 2})
+        self.assertEqual(json.loads(self.salida.read_text())["candidatos"], [])
 
     def test_fallos_y_pendientes(self):
         def falla(url):
@@ -187,7 +217,7 @@ class PruebaUTM(unittest.TestCase):
     def test_diagnostico_agregado_sin_publicar_documentos_identificadores_ni_medidas(self):
         def ambiguo(url):
             if url == self.avisos[0]["pdf"]:
-                return texto(url) + " Punto medio. Manifestación. Titular confidencial."
+                return texto(url).replace("Rectángulo", "Polígono") + " Punto medio. Manifestación. Titular confidencial."
             return texto(url).replace("300 hectáreas", "301 hectáreas")
 
         resumen = self.generar(leer=ambiguo)

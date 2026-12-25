@@ -169,3 +169,11 @@ Se comparan los atributos de [PSAD56 19](https://arcgisawa.sernageomin.cl/server
 ```sh
 python3 scripts/boletin_catastro.py DIRECTORIO revision-catastro.json
 ```
+
+## Segunda lectura y datos de trámite
+
+`scripts/boletin_consenso.py` lee las redacciones que el lector de frases completas no reconoce. Solo acepta un aviso cuando hay un único punto, un único par de lados y una superficie declarada igual a su producto. Si las dos lecturas dan un resultado distinto, el aviso no se publica. Una referencia contradictoria (dos datums, dos husos o banda incompatible) no se rescata.
+
+En una muestra de 200 avisos del 24-12-2026, de los cuales 80 habían sido rechazados, 40 ya estaban ubicados y 80 no se habían leído, ninguna lectura contradijo a la primera en los 50 casos que ambas resolvieron.
+
+`pedimentos-tramites.json` y `manifestaciones-tramites.json` guardan, por CVE, la causa, el juzgado y el día de presentación que certifica el tribunal. Falta el dato que no se pudo leer sin dudas. `sin_datum` conserva las cifras de los avisos que no nombran el datum: no se dibujan ni se les supone una referencia. No se guardan titulares, RUT ni correos.
