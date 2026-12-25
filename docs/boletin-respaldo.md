@@ -177,3 +177,11 @@ python3 scripts/boletin_catastro.py DIRECTORIO revision-catastro.json
 En una muestra de 200 avisos del 24-12-2026, de los cuales 80 habían sido rechazados, 40 ya estaban ubicados y 80 no se habían leído, ninguna lectura contradijo a la primera en los 50 casos que ambas resolvieron.
 
 `pedimentos-tramites.json` y `manifestaciones-tramites.json` guardan, por CVE, la causa, el juzgado y el día de presentación que certifica el tribunal. Falta el dato que no se pudo leer sin dudas. `sin_datum` conserva las cifras de los avisos que no nombran el datum: no se dibujan ni se les supone una referencia. No se guardan titulares, RUT ni correos.
+
+### Mensuras
+
+`scripts/boletin_mensura.py` lee la tabla de linderos de una solicitud de mensura. Exige numeración corrida, un perímetro que no se cruce y una superficie igual a una declarada en el aviso. El resultado va a `mensuras-utm.json`, con `vertices` como pares `[este, norte]` en el datum y huso del aviso.
+
+En los archivos de trámite, `manifestacion` es el CVE de la manifestación que la mensura acompaña. `invocada` es la fecha del pedimento de origen que el solicitante pide reconocer: la declara él y no reemplaza a `presentado`, que certifica el tribunal. `v` indica la versión de la ficha, para completar las anteriores al final de la cola.
+
+Un aviso puede citar otra publicación. En ese caso manda el CVE de su cabecera y pie de página.

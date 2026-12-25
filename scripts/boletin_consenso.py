@@ -36,9 +36,20 @@ _UNIDADES = ("UNO DOS TRES CUATRO CINCO SEIS SIETE OCHO NUEVE DIEZ ONCE DOCE TRE
 _DIAS = {**{p: i + 1 for i, p in enumerate(_UNIDADES)}, "PRIMERO": 1, "UN": 1}
 
 
-def limpiar(texto):
+def _plano(texto):
     base = unicodedata.normalize("NFD", texto.upper())
-    s = " ".join("".join(c for c in base if not unicodedata.combining(c)).split())
+    return " ".join("".join(c for c in base if not unicodedata.combining(c)).split())
+
+
+def membrete(texto, cve):
+    """Si las cabeceras y los pies de página son los del CVE pedido, aunque el escrito cite otras publicaciones."""
+    s = _plano(texto)
+    codigos = re.findall(r"\bBOLETIN OFICIAL DE MINERIA CVE (\d{5,10})\b", s) + re.findall(r"\bCVE (\d{5,10}) \| DIRECTOR\b", s)
+    return bool(codigos) and set(codigos) == {cve}
+
+
+def limpiar(texto):
+    s = _plano(texto)
     s = s.replace("–", "-").replace("—", "-").replace("º", "°").replace("•", " ")
     s = re.sub(" +", " ", s)
     s = _CORTE.sub("", s)
@@ -194,8 +205,16 @@ _CERTIFICADO = re.compile(r"\bCERTIFI(?:CO|CA)\b(.{0,700})")
 _ACCION = re.compile(r"\b(?:PRESENTAD[OA]|INGRES(?:AD[OA]|O)|RECIBID[OA]|RECEPCIONAD[OA]|SE PRESENTO|PRESENTACION)\b")
 
 
+# El titular de la exploración que manifiesta o mensura pide que se le reconozca el día de su pedimento.
+_INVOCADA = re.compile(r"\b(?:TENERSE|TENERLAS?|TENER|TENIDAS?|ENTENDERSE) (?:LA )?POR PRESENTADAS? (?:CON FECHA|EL(?: DIA)?|DESDE EL) "
+                       + _DIA + r"(?=.{0,160}?\bPEDIMENTO\b)")
+
+
 def tramite(texto, publicado):
-    """Causa y día de presentación certificados por el tribunal. Sin titulares ni otros datos personales."""
+    """Causa y día de presentación certificados por el tribunal. Sin titulares ni otros datos personales.
+
+    `invocada` es la fecha del pedimento que el solicitante pide reconocer. La declara él, no el tribunal.
+    """
     s = limpiar(texto)
     datos = {}
     # La concesión de exploración que se invoca es una causa anterior: solo cuenta el encabezado de la actuación.
@@ -224,4 +243,10 @@ def tramite(texto, publicado):
         # Se publica dentro de los meses siguientes; una fecha fuera de ese lapso es de otro acto.
         if f and 0 <= (publicado - f).days <= 400:
             datos["presentado"] = f.isoformat()
+    invocadas = {_fecha(m["d"], m["m"], m["a"]) for m in _INVOCADA.finditer(s)}
+    if len(invocadas) == 1:
+        f = invocadas.pop()
+        # La concesión de exploración dura a lo más unos años: una fecha más antigua es de otro acto.
+        if f and 0 < (publicado - f).days <= 10 * 366 and f.isoformat() < datos.get("presentado", "9"):
+            datos["invocada"] = f.isoformat()
     return datos
