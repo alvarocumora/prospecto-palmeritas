@@ -9,9 +9,11 @@ on:
     paths:
       - ".github/workflows/boletin-respaldo.yml"
       - "scripts/boletin_utm.py"
+      - "scripts/boletin_consenso.py"
       - "scripts/review_bom_pdf.py"
       - "scripts/project_bom_layer.py"
       - "tests/boletin/test_boletin_utm.py"
+      - "tests/boletin/test_boletin_consenso.py"
       - "tests/boletin/test_review_bom_pdf.py"
       - "scripts/boletin-respaldo.mjs"
       - "scripts/boletin-archivo.mjs"
@@ -90,6 +92,7 @@ jobs:
         run: |
           python3 -m unittest discover -s tests/boletin -p 'test_*pdf.py'
           python3 -m unittest discover -s tests/boletin -p test_boletin_utm.py
+          python3 -m unittest discover -s tests/boletin -p test_boletin_consenso.py
           if [[ "$INTERNO" == true ]]; then
             python3 -m pip install pypdf==6.21.4
             python3 scripts/boletin_utm.py "$RUNNER_TEMP/prueba-bom"
@@ -212,7 +215,7 @@ jobs:
           python3 scripts/boletin_utm.py archivo "${args[@]}" "${atraso[@]}"
           python3 scripts/boletin_utm.py archivo "${args[@]}" "${atraso[@]}" --tipo manifestacion || echo "::warning::Manifestaciones sin actualizar"
           mkdir -p "$RUNNER_TEMP/salida"
-          for f in pedimentos-utm pedimentos-revisados manifestaciones-utm manifestaciones-revisados; do
+          for f in {pedimentos,manifestaciones}-{utm,revisados,tramites}; do
             if [[ -f "archivo/$f.json" ]]; then cp "archivo/$f.json" "$RUNNER_TEMP/salida/"; fi
           done
           if [[ -n "$(git -C archivo status --porcelain)" ]]; then
@@ -247,7 +250,7 @@ jobs:
           BASE: ${{ needs.extraer.outputs.base }}
         run: |
           git fetch --depth=1 origin "$BASE"
-          git diff --exit-code --stat "$BASE" HEAD -- pedimentos-utm.json pedimentos-revisados.json manifestaciones-utm.json manifestaciones-revisados.json
+          git diff --exit-code --stat "$BASE" HEAD -- {pedimentos,manifestaciones}-{utm,revisados,tramites}.json
       - uses: actions/download-artifact@v4
         with:
           name: pedimentos-utm
@@ -255,7 +258,7 @@ jobs:
       - name: Guardar únicamente el índice de geometrías estimadas
         run: |
           test -f "$RUNNER_TEMP/utm/pedimentos-utm.json"
-          for f in pedimentos-utm pedimentos-revisados manifestaciones-utm manifestaciones-revisados; do
+          for f in {pedimentos,manifestaciones}-{utm,revisados,tramites}; do
             origen="$RUNNER_TEMP/utm/$f.json"
             if [[ ! -e "$origen" ]]; then continue; fi
             test -f "$origen"

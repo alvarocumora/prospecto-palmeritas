@@ -15,15 +15,19 @@ from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError, URLError
 from zoneinfo import ZoneInfo
 
+import boletin_consenso as consenso
 from project_bom_layer import PDF, project, read_pdf
 
 MAX_BYTES = 6 * 1024 * 1024
 MAX_FILAS = 12_000
 # Suben cuando el lector reconoce más redacciones: lo ya rechazado se vuelve a leer una vez.
-LECTOR = 1
+LECTOR = 2
 SALIDAS = {"pedimento": ("pedimentos-utm.json", "bom-cl-pdf"),
            "manifestacion": ("manifestaciones-utm.json", "bom-cl-pdf-manifestaciones")}
 VENTANA = timedelta(days=89)
+# Rechazos por una referencia contradictoria: no los rescata una segunda lectura.
+FIRMES = {"Referencias UTM contradictorias", "Banda UTM incompatible con el punto", "Huso UTM no admitido o ambiguo",
+          "Hemisferio norte incompatible con el catastro chileno"}
 
 
 def exigir(ok):
@@ -103,6 +107,16 @@ def revisados(ruta, avisos):
         return set()
 
 
+def tramites(ruta, avisos):
+    """Causa, juzgado y día de presentación ya leídos. Un archivo dañado se vuelve a formar."""
+    try:
+        datos = leer(ruta, "bom-cl-tramites")
+        exigir(isinstance(datos["avisos"], dict))
+        return {c: v for c, v in datos["avisos"].items() if c in avisos and isinstance(v, dict)}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
 def recuperar(ruta, ultimo, avisos, ediciones, tipo="pedimento", fuente="bom-cl-pdf"):
     if not ruta.exists() and not ruta.is_symlink():
         return {}
@@ -179,11 +193,15 @@ def generar(directorio, fecha=None, edicion=None, limite=MAX_FILAS, *, leer_pdf=
                   and (edicion is None or identidad(a)[1] == edicion)][:limite]
     # Lo de ediciones anteriores que nunca se leyó, de lo más nuevo a lo más viejo y por tandas.
     ruta_revisados = directorio / nombre.replace("-utm", "-revisados")
+    ruta_tramites = directorio / nombre.replace("-utm", "-tramites")
     vistos = revisados(ruta_revisados, avisos) if atraso else set()
+    conocidos = tramites(ruta_tramites, avisos)
     if atraso and fecha is None:
         previos = sorted((a for a in avisos.values() if a["tipo"] == tipo and a["cve"] not in guardados
                           and a["cve"] not in vistos and a["fecha"] < ultimo.isoformat()),
                          key=lambda a: (a["fecha"], a["cve"]), reverse=True)
+        # Al final, lo ya ubicado antes de que se guardara la fecha de presentación.
+        previos += [avisos[cve] for cve in guardados if cve in avisos and cve not in conocidos]
         pendientes += previos[:atraso]
 
     errores = nuevos = 0
@@ -202,24 +220,50 @@ def generar(directorio, fecha=None, edicion=None, limite=MAX_FILAS, *, leer_pdf=
         except Exception:
             errores += 1
             continue
+        motivos, detalles = Counter(), Counter()
         try:
-            r = project(aviso["pdf"], lambda _: texto, rechazos=rechazos, diagnosticos=diagnosticos, acto=tipo)
+            r = project(aviso["pdf"], lambda _: texto, rechazos=motivos, diagnosticos=detalles, acto=tipo)
         except ValueError:  # Documento sin CVE inequívoco.
             rechazos["Verificar CVE"] += 1
             vistos.add(aviso["cve"])
             continue
+        # Segunda lectura, por concordancia. Rescata otras redacciones y contradice a la primera si difieren.
+        cve = aviso["cve"]
+        otro, motivo = consenso.leer(texto, tipo)
+        ficha = consenso.tramite(texto, dia(aviso["fecha"]))
+        c = None
         if r:
-            c = geometria(dict(datum=r["datum"], huso=r["zone"], este=r["east_m"], norte=r["north_m"],
-                               ancho=r["width_m"], alto=r["height_m"], ha=r["area_ha"]))
-            guardados[r["cve"]] = dict(cve=r["cve"], fecha=r["published"], pdf=aviso["pdf"], candidato=c)
-            nuevos += 1
+            c = dict(datum=r["datum"], huso=r["zone"], este=r["east_m"], norte=r["north_m"],
+                     ancho=r["width_m"], alto=r["height_m"], ha=r["area_ha"])
+            if otro and motivo is None and otro != c:
+                c = None
+                motivos["Las dos lecturas no coinciden"] += 1
+        elif motivo is None and not FIRMES & set(motivos):
+            c = otro
+        elif motivo == "sin_datum" and not FIRMES & set(motivos):
+            # Se guardan las cifras declaradas para revisarlas. No van al mapa: falta la referencia.
+            ficha["sin_datum"] = otro
+            if not any(m.startswith("Sin datum") for m in motivos):
+                motivos = Counter({"Sin datum en el aviso": 1})
+        if ficha or c or cve in guardados:
+            conocidos[cve] = ficha
+        if c:
+            nuevos += cve not in guardados
+            guardados[cve] = dict(cve=cve, fecha=aviso["fecha"], pdf=aviso["pdf"], candidato=geometria(c))
         else:
-            vistos.add(aviso["cve"])
+            # Lo ya publicado solo se retira si las dos lecturas se contradicen.
+            if "Las dos lecturas no coinciden" in motivos:
+                guardados.pop(cve, None)
+            if cve not in guardados:
+                vistos.add(cve)
+            rechazos.update(motivos)
+            diagnosticos.update(detalles)
 
     if hechos and errores == hechos:
         raise RuntimeError("No se pudo leer ningún PDF")
     candidatos = [guardados[cve] for cve in avisos if cve in guardados]
     guardar(destino, dict(version=1, fuente=fuente, actualizado=ultimo.isoformat(), candidatos=candidatos))
+    guardar(ruta_tramites, dict(version=1, fuente="bom-cl-tramites", avisos={c: conocidos[c] for c in avisos if c in conocidos}))
     if atraso:
         guardar(ruta_revisados, dict(version=1, fuente="bom-cl-revisados", lector=LECTOR, cves=sorted(vistos)))
     resumen = dict(intentos=hechos, errores=errores, nuevos=nuevos, candidatos=len(candidatos))
