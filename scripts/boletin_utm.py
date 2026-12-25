@@ -16,14 +16,19 @@ from urllib.error import HTTPError, URLError
 from zoneinfo import ZoneInfo
 
 import boletin_consenso as consenso
+import boletin_mensura as mensura
 from project_bom_layer import PDF, project, read_pdf
+from review_bom_pdf import verified
 
 MAX_BYTES = 6 * 1024 * 1024
 MAX_FILAS = 12_000
 # Suben cuando el lector reconoce más redacciones: lo ya rechazado se vuelve a leer una vez.
-LECTOR = 2
+LECTOR = 3
 SALIDAS = {"pedimento": ("pedimentos-utm.json", "bom-cl-pdf"),
-           "manifestacion": ("manifestaciones-utm.json", "bom-cl-pdf-manifestaciones")}
+           "manifestacion": ("manifestaciones-utm.json", "bom-cl-pdf-manifestaciones"),
+           "mensura": ("mensuras-utm.json", "bom-cl-pdf-mensuras")}
+# Lo que se guarda del trámite de manifestaciones y mensuras; lo leído antes se completa al final de la cola.
+FICHA = 2
 VENTANA = timedelta(days=89)
 # Rechazos por una referencia contradictoria: no los rescata una segunda lectura.
 FIRMES = {"Referencias UTM contradictorias", "Banda UTM incompatible con el punto", "Huso UTM no admitido o ambiguo",
@@ -87,7 +92,18 @@ def indice(ruta):
     return ultimo, por_cve, reales
 
 
+def perimetro(c):
+    exigir(set(c) == {"datum", "huso", "ha", "vertices"} and c["datum"] in ("PSAD56", "WGS84") and c["huso"] in (18, 19))
+    v = [tuple(p) for p in c["vertices"]]
+    exigir(4 <= len(v) <= 99 and all(len(p) == 2 and all(type(x) in (int, float) for x in p) for p in v))
+    exigir(all(90_000 <= e <= 910_000 and 3_000_000 <= n <= 8_100_000 for e, n in v) and mensura.simple(v))
+    exigir(type(c["ha"]) in (int, float) and 0 < c["ha"] <= 5000 and abs(mensura.hectareas(v) - c["ha"]) <= 0.02)
+    return c
+
+
 def geometria(c):
+    if "vertices" in c:
+        return perimetro(c)
     exigir(set(c) == {"datum", "huso", "este", "norte", "ancho", "alto", "ha"})
     exigir(all(type(v) is int for k, v in c.items() if k != "datum"))
     exigir(c["datum"] in ("PSAD56", "WGS84") and c["huso"] in (18, 19))
@@ -201,7 +217,8 @@ def generar(directorio, fecha=None, edicion=None, limite=MAX_FILAS, *, leer_pdf=
                           and a["cve"] not in vistos and a["fecha"] < ultimo.isoformat()),
                          key=lambda a: (a["fecha"], a["cve"]), reverse=True)
         # Al final, lo ya ubicado antes de que se guardara la fecha de presentación.
-        previos += [avisos[cve] for cve in guardados if cve in avisos and cve not in conocidos]
+        previos += [avisos[cve] for cve in guardados if cve in avisos
+                   and (cve not in conocidos or tipo != "pedimento" and conocidos[cve].get("v") != FICHA)]
         pendientes += previos[:atraso]
 
     errores = nuevos = 0
@@ -222,15 +239,28 @@ def generar(directorio, fecha=None, edicion=None, limite=MAX_FILAS, *, leer_pdf=
             continue
         motivos, detalles = Counter(), Counter()
         try:
-            r = project(aviso["pdf"], lambda _: texto, rechazos=motivos, diagnosticos=detalles, acto=tipo)
+            try:
+                verified(texto, aviso["cve"])
+                citas = False
+            except ValueError:
+                # Una mensura acompaña la publicación de su manifestación: cita otro CVE, pero el membrete es el suyo.
+                if not consenso.membrete(texto, aviso["cve"]):
+                    raise
+                citas = True
+            r = None if citas or tipo == "mensura" else project(aviso["pdf"], lambda _: texto, rechazos=motivos, diagnosticos=detalles, acto=tipo)
         except ValueError:  # Documento sin CVE inequívoco.
             rechazos["Verificar CVE"] += 1
             vistos.add(aviso["cve"])
             continue
         # Segunda lectura, por concordancia. Rescata otras redacciones y contradice a la primera si difieren.
         cve = aviso["cve"]
-        otro, motivo = consenso.leer(texto, tipo)
+        otro, motivo = mensura.leer(texto) if tipo == "mensura" else consenso.leer(texto, tipo)
         ficha = consenso.tramite(texto, dia(aviso["fecha"]))
+        if tipo != "pedimento":
+            ficha["v"] = FICHA
+        origen = mensura.manifestacion(texto, cve) if tipo == "mensura" else None
+        if origen:
+            ficha["manifestacion"] = origen
         c = None
         if r:
             c = dict(datum=r["datum"], huso=r["zone"], este=r["east_m"], norte=r["north_m"],
@@ -251,6 +281,8 @@ def generar(directorio, fecha=None, edicion=None, limite=MAX_FILAS, *, leer_pdf=
             nuevos += cve not in guardados
             guardados[cve] = dict(cve=cve, fecha=aviso["fecha"], pdf=aviso["pdf"], candidato=geometria(c))
         else:
+            if motivo and not motivos:
+                motivos[motivo] += 1
             # Lo ya publicado solo se retira si las dos lecturas se contradicen.
             if "Las dos lecturas no coinciden" in motivos:
                 guardados.pop(cve, None)

@@ -122,6 +122,39 @@ class PruebaUTM(unittest.TestCase):
         self.assertEqual(self.salida.read_bytes(), previo)
         self.assertEqual(self.generar(atraso=5)["intentos"], 0)
 
+    def test_mensuras_en_su_propio_archivo(self):
+        for a in self.avisos:
+            a["tipo"] = "mensura"
+        self.escribir()
+
+        def acta(url):
+            return (f"CVE {Path(url).stem} SOLICITA MENSURA de 5 pertenencias de 1 hectárea cada una. Datum La Canoa 1956, huso 19. "
+                    "Vértice Norte Este L1 6.544.698,00 320.156,00 L2 6.544.698,00 320.256,00 L3 6.544.198,00 320.256,00 "
+                    "L4 6.544.198,00 320.156,00. CAUSA ROL: V-114-2025")
+
+        self.assertEqual(self.generar(leer=acta, tipo="mensura", atraso=5)["nuevos"], 4)
+        archivo = json.loads((self.raiz / "mensuras-utm.json").read_text())
+        self.assertEqual(archivo["fuente"], "bom-cl-pdf-mensuras")
+        self.assertEqual(archivo["candidatos"][0]["candidato"], dict(datum="PSAD56", huso=19, ha=5.0, vertices=[
+            [320156.0, 6544698.0], [320256.0, 6544698.0], [320256.0, 6544198.0], [320156.0, 6544198.0]]))
+        fichas = json.loads((self.raiz / "mensuras-tramites.json").read_text())["avisos"]
+        self.assertEqual(fichas[self.avisos[0]["cve"]], dict(causa="V-114-2025", v=utm.FICHA))
+        self.assertEqual(self.generar(leer=acta, tipo="mensura", atraso=5)["intentos"], 0)
+        # Un documento de otro CVE no entra, y uno alterado detiene la publicación.
+        (self.raiz / "mensuras-utm.json").unlink()
+        resumen = self.generar(leer=lambda _: acta("x/9999999.pdf"), tipo="mensura")
+        self.assertEqual(resumen["revisar"], {"Verificar CVE": 3})
+        # La cita de la manifestación no lo confunde: manda el membrete.
+        cita = lambda url: (f"Boletín Oficial de Minería CVE {Path(url).stem} " + acta(url).split(" ", 2)[2] +
+                            " Acompaña Boletín Oficial de Minería, CVE N° 7654321.")
+        self.assertEqual(self.generar(leer=cita, tipo="mensura")["nuevos"], 3)
+        fichas = json.loads((self.raiz / "mensuras-tramites.json").read_text())["avisos"]
+        self.assertEqual(fichas[self.avisos[0]["cve"]]["manifestacion"], "7654321")
+        archivo["candidatos"][0]["candidato"]["vertices"][0][0] += 50
+        (self.raiz / "mensuras-utm.json").write_text(json.dumps(archivo))
+        with self.assertRaises(ValueError):
+            self.generar(leer=acta, tipo="mensura")
+
     def test_dos_lecturas_distintas_no_se_publican(self):
         with patch("boletin_utm.consenso.leer", return_value=(dict(datum="PSAD56"), None)):
             resumen = self.generar()

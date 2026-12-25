@@ -130,12 +130,18 @@ def as_midpoint(s):
     return re.sub(r"\bMANIFESTACION\b", "PEDIMENTO", s.replace("PUNTO DE INTERES", "PUNTO MEDIO"))
 
 
-def review(text: str, cve: str, acto: str = "pedimento") -> dict:
+def verified(text: str, cve: str) -> str:
+    """The normalized text of a document that names only the requested CVE."""
     normalized = unicodedata.normalize("NFD", text.upper())
     s = " ".join("".join(c for c in normalized if not unicodedata.combining(c)).split())
     codes = re.findall(r"\bCVE(?![A-Z])(?:[ :-]+([0-9]+)\b(?![.,-]\d))?", s)
     if not re.fullmatch(r"[0-9]{5,10}", cve) or set(codes) != {cve}:
         raise ValueError("CVE ausente, ambiguo o distinto del solicitado")
+    return s
+
+
+def review(text: str, cve: str, acto: str = "pedimento") -> dict:
+    s = verified(text, cve)
     out = {"cve": cve, "status": "revisar", "ring_utm_m": None}
     s = normalize(s)
     if acto == "manifestacion":

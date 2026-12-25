@@ -98,6 +98,11 @@ class Consenso(unittest.TestCase):
         ]:
             with self.subTest(certificado):
                 self.assertEqual(tramite(causa + certificado, hoy), esperado)
+        # La fecha del pedimento de origen la declara el solicitante: se guarda aparte de la certificada.
+        pide = " La manifestación debe tenerse por presentada el 14 de septiembre de 2022, fecha en que se presentó el pedimento"
+        self.assertEqual(tramite(causa + "CERTIFICO: presentada con fecha 17 de noviembre de 2026." + pide, hoy),
+                         dict(esperado, invocada="2022-09-14"))
+        self.assertNotIn("invocada", tramite(causa + pide.replace("pedimento", "escrito"), hoy))
         # Sin certificado, o con fechas o causas que se contradicen, no se elige una.
         self.assertNotIn("presentado", tramite(causa + "Copiapó, 18 de noviembre de 2026", hoy))
         self.assertNotIn("presentado", tramite(causa + "CERTIFICO: presentado el 17 de enero de 2027", hoy))
