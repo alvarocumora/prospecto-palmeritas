@@ -4,7 +4,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { consolidarArchivo } from "../../scripts/boletin-archivo.mjs";
-import { capturarLote, leerInventario, planificarLote, seleccionarPendientes } from "../../scripts/boletin-backfill.mjs";
+import {
+  capturarLote,
+  leerInventario,
+  planificarLote,
+  seleccionarPendientes,
+} from "../../scripts/boletin-backfill.mjs";
 
 test("un inventario oficial truncado no puede inflar la cobertura", (t) => {
   const carpeta = mkdtempSync(join(tmpdir(), "test-cobertura-"));
@@ -111,7 +116,10 @@ test("completa el mes prioritario con huecos vecinos sin cambiar la selección m
   const lote = planificarLote(csv, archivo, "", ahora);
   assert.equal(lote.mes, "2026-10 a 2026-11");
   assert.deepEqual(lote.cobertura, mensual.cobertura);
-  assert.deepEqual(lote.pendientes.map((e) => e.edition), ["44563", "44566", "44590"]);
+  assert.deepEqual(
+    lote.pendientes.map((e) => e.edition),
+    ["44563", "44566", "44590"],
+  );
   for (const mes of ["2026-10", "2026-11", "2026-12"]) {
     assert.deepEqual(
       planificarLote(csv, archivo, mes, ahora, true),
@@ -124,7 +132,10 @@ test("completa el mes prioritario con huecos vecinos sin cambiar la selección m
 test("cuenta 90 días inclusivos y no incorpora una edición del día 91", () => {
   const fechas = "fecha,edicion\n2026-01-01,44001\n2026-01-02,44002\n2026-04-01,44003\n";
   const lote = planificarLote(fechas, { ediciones: [] }, "", ahora);
-  assert.deepEqual(lote.pendientes.map((p) => p.edition), ["44002", "44003"]);
+  assert.deepEqual(
+    lote.pendientes.map((p) => p.edition),
+    ["44002", "44003"],
+  );
   assert.equal(lote.cobertura.pendientes, 3);
 });
 
@@ -187,5 +198,8 @@ test("si falla un mes completo, conserva el siguiente y sólo reintenta el que f
   assert.equal(consolidarArchivo(archivo, destino, ahora).nuevas, 1);
   const catalogo = JSON.parse(readFileSync(join(archivo, "catalogo.json"), "utf8"));
   const siguiente = planificarLote(muestra, catalogo, "", ahora);
-  assert.deepEqual(siguiente.pendientes.map((e) => e.edition), ["44563"]);
+  assert.deepEqual(
+    siguiente.pendientes.map((e) => e.edition),
+    ["44563"],
+  );
 });

@@ -11,14 +11,17 @@ const MAX_DIAS = 90;
 
 export function leerInventario(ruta) {
   const csv = readFileSync(ruta, "utf8");
-  const sello = JSON.parse(readFileSync(new URL("./motor_boletin/inventario.json", import.meta.url), "utf8"));
+  const sello = JSON.parse(
+    readFileSync(new URL("./motor_boletin/inventario.json", import.meta.url), "utf8"),
+  );
   if (basename(ruta) === sello.archivo) {
     const filas = csv.trimEnd().split(/\r?\n/);
     if (
       createHash("sha256").update(csv).digest("hex") !== sello.sha256 ||
       filas.length !== sello.ediciones + 1 ||
       !filas.at(-1).startsWith(sello.corte + ",")
-    ) throw new Error("Inventario oficial alterado");
+    )
+      throw new Error("Inventario oficial alterado");
   }
   return csv;
 }
@@ -105,7 +108,13 @@ export function planificarLote(csv, catalogo, mes, ahora = new Date(), rotar = f
 export async function capturarLote({ pendientes }, destino, opciones = {}) {
   if (!pendientes.length || pendientes.length > MAX_EDICIONES) throw new Error("Lote inválido");
   const csv = "fecha,edicion\n" + pendientes.map((p) => p.date + "," + p.edition).join("\n") + "\n";
-  const r = await capturarCatalogo(csv, pendientes[0].date, pendientes.at(-1).date, destino, opciones);
+  const r = await capturarCatalogo(
+    csv,
+    pendientes[0].date,
+    pendientes.at(-1).date,
+    destino,
+    opciones,
+  );
   // Si un mes entero falla antes del primer guardado, la carpeta mensual queda
   // vacía. Permitir consolidar los demás meses sin inventar ninguna edición.
   if (r.completas && r.pendientes) {
@@ -129,13 +138,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     // Verify the actual archived copies before trusting the catalog's coverage.
     consolidarArchivo(datos);
     const catalogo = JSON.parse(readFileSync(join(datos, "catalogo.json"), "utf8"));
-    const plan = planificarLote(
-      csv,
-      catalogo,
-      mes,
-      new Date(),
-      process.env.ROTAR === "true",
-    );
+    const plan = planificarLote(csv, catalogo, mes, new Date(), process.env.ROTAR === "true");
     if (!plan.pendientes.length) {
       console.log(
         JSON.stringify({
