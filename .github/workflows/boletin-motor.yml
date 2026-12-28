@@ -1,0 +1,77 @@
+name: Control del histórico del Boletín
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/boletin-motor.yml"
+      - "scripts/motor_boletin/**"
+      - "scripts/boletin-backfill.mjs"
+      - "scripts/boletin_utm.py"
+      - "scripts/boletin_consenso.py"
+      - "scripts/boletin_mensura.py"
+      - "config/boletin-seed/**"
+  schedule:
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: control-archivo-bom-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    if: github.event_name != 'schedule' || vars.BOM_AUDIT_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /.github/workflows/boletin-motor.yml
+            /scripts/motor_boletin/
+            /scripts/boletin*
+            /scripts/project_bom_layer.py
+            /scripts/review_bom_pdf.py
+            /config/boletin-seed/
+            /src/lib/cadastre/officialBulletin.ts
+            /src/lib/boletin*
+            /tests/boletin/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probar el archivo y los controles de cobertura
+        run: |
+          python -B -m unittest discover -s scripts/motor_boletin
+          node --experimental-strip-types --test tests/boletin/comprobar-*.mjs
+      - name: Conciliar el historial público sin leer documentos remotos
+        if: >-
+          github.repository == 'alvarocumora/prospecto-palmeritas' &&
+          (github.ref == 'refs/heads/main' ||
+           (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+        run: |
+          git clone --quiet --no-tags --single-branch --branch data/boletin-cl https://github.com/alvarocumora/prospecto-palmeritas.git "$RUNNER_TEMP/archivo"
+          python -B scripts/motor_boletin/historico.py "$RUNNER_TEMP/archivo" "$RUNNER_TEMP/corte"
+          python -B - "$RUNNER_TEMP/corte/resumen.json" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, sys
+          from pathlib import Path
+          r = json.loads(Path(sys.argv[1]).read_text())
+          print("## Inventario al",r["corte_inventario"])
+          print("-",r["cotejadas"],"de",r["inventariadas"],"ediciones cotejadas")
+          print("-",r["pendientes"],"pendientes y",r["adicionales"],"fuera del inventario")
+          print("-",r["avisos"],"avisos. Última edición archivada el",r["ultima_archivada"])
+          print("-",r["referencias_recuperadas"],"candidatos recuperados del historial de Git")
+          print("\n| Acto | Referencias | Sin datum | Sin ubicar | Sin constancia de lectura | Conflictos |")
+          print("|---|---:|---:|---:|---:|---:|")
+          for tipo, datos in r["por_tipo"].items():
+              print("|",tipo,"|"," | ".join(str(datos.get(k,0)) for k in
+                  ["referencial","sin_datum","sin_ubicar","sin_lectura","conflicto"]),"|")
+          print("\n",r["alcance"],"La cobertura anterior al 3 de julio de 2017 sigue sin verificar.")
+          print("\nRevisión de datos",r["revision"])
+          PY
