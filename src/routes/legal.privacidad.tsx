@@ -127,89 +127,154 @@ function PrivacyPage() {
             Veta Field · Aviso de privacidad de la aplicación móvil
           </h2>
           <p>
-            Publicado el 22 de diciembre de 2026. Esta sección describe Veta Field 1.0, la
-            aplicación móvil de operación minera, y complementa la política general de Geocapitals.
-            En caso de diferencia sobre el uso de datos en Veta Field, prevalece esta sección
-            específica.
+            Aviso para Veta Field 1.1, actualizado el 27 de diciembre de 2026. Geocapitals SpA
+            presta este servicio de operación minera. Este aviso complementa la política general y
+            prevalece cuando se refiere a datos de Veta Field.
           </p>
-          <h3 className="text-content">Datos y finalidad</h3>
+          <h3 className="text-content">Qué queda en el teléfono</h3>
           <p>
-            La bitácora funciona sin cuenta y guarda el trabajo en el dispositivo. Si eliges iniciar
-            sesión y vincular un proyecto, el servicio de autenticación procesa el correo
-            electrónico y la contraseña y asigna un identificador de cuenta. Para sincronizar la
-            bitácora con el equipo, el servicio recibe los registros que introduces: turnos,
-            producción, hallazgos, acciones, inventario, nombres de responsables, coordenadas
-            adjuntas y demás datos operativos. Las fotos de hallazgos se transmiten cuando eliges
-            compartirlas con el proyecto. Estos datos se utilizan para autenticación, operación,
-            sincronización y trazabilidad, no para publicidad.
+            Puedes llevar una bitácora local sin crear una cuenta. La foto de portada y las capas
+            GeoJSON del catastro y los caminos que importas o pegas se guardan en el dispositivo. No
+            se sincronizan con el equipo. Puedes retirar cada capa desde Mapa → Capas.
           </p>
-          <h3 className="text-content">Permisos, mapas y terceros</h3>
+          <h3 className="text-content">Cuenta y proyectos compartidos</h3>
           <p>
-            La ubicación se solicita en primer plano para las funciones de terreno que activas;
-            puedes denegar o revocar el permiso en los ajustes del teléfono. La cámara se utiliza
-            para escanear códigos QR y el selector de fotos permite adjuntar imágenes. La aplicación
-            utiliza notificaciones locales. El mapa satelital consulta Esri, que recibe la zona
-            consultada y la dirección IP necesaria para servir las imágenes. Las cotizaciones de
-            referencia consultan mindicador.cl y gold-api.com; estos servicios reciben la consulta y
-            la dirección IP, sin que la app les envíe tu cuenta. Al abrir un enlace externo de
-            Google Maps, se pueden incluir coordenadas y ese servicio aplica sus propias
-            condiciones. La infraestructura de Veta aloja las cuentas y registros sincronizados. El
-            proyecto está diseñado para restringir el acceso a los miembros autorizados.
+            Veta Field usa su propio servicio en Supabase para autenticarte con correo y contraseña,
+            asignarte un identificador de cuenta y almacenar los datos compartidos. Al vincular un
+            proyecto, los miembros autorizados pueden ver, según su rol, registros como turnos,
+            responsables, equipos, lecturas de medidores, producción, hallazgos, acciones,
+            inventario, viajes, despachos y coordenadas adjuntas. Los cambios pendientes se
+            sincronizan cuando vuelve la conexión. Las fotos de hallazgos se suben cuando eliges
+            compartirlas con el proyecto. Usamos estos datos para operar y coordinar la faena,
+            mantener la trazabilidad y resolver problemas técnicos. No los usamos para publicidad.
           </p>
-          <h3 className="text-content">Control y eliminación</h3>
+          <h3 className="text-content">Ubicación y viajes</h3>
           <p>
-            Puedes cerrar sesión desde Cuenta y administrar los permisos del teléfono. La opción de
-            eliminar cuenta está disponible en Cuenta; elimina tu cuenta de Veta y los proyectos que
-            creaste, junto con sus bitácoras. Los registros compartidos con un proyecto ajeno pueden
-            estar sujetos a los requisitos operativos y de conservación de ese proyecto. Solicita
-            acceso, corrección, eliminación o información sobre la conservación de tus datos
-            escribiendo a{" "}
+            Con tu permiso, la app utiliza la ubicación en primer plano para situar anotaciones u
+            ordenar cargas cercanas. En proyectos habilitados, el conductor puede activar la
+            posición en vivo para cada viaje. Veta Field vincula la cuenta, el proyecto y el viaje
+            con coordenadas precisas, hora, precisión y velocidad cuando están disponibles. El dueño
+            y los editores del proyecto pueden consultar el recorrido del viaje en curso.
+          </p>
+          <p>
+            Puedes dejar de compartir durante el viaje. La app pausa las mediciones en segundo plano
+            y puede enviar puntos pendientes al recuperar la conexión. La sesión termina al informar
+            la llegada o, como máximo, a las 12 horas. El plazo configurado para el recorrido es de
+            30 días por defecto y puede variar entre 1 y 90 días. Los recorridos vencidos se limpian
+            al iniciar otro seguimiento en el proyecto, por lo que el borrado puede ser posterior.
+          </p>
+          <h3 className="text-content">Diagnóstico opcional</h3>
+          <p>
+            En proyectos habilitados puedes activar o detener el envío en Cuenta → Diagnóstico de
+            terreno. Con tu autorización, la app envía una muestra al iniciar y cada cinco minutos
+            en primer plano. Incluye un código aleatorio de instalación por cuenta y proyecto,
+            sistema, versión, estado de guardado y sincronización, conteos de cambios pendientes o
+            rechazados y fallos de imagen. No incluye coordenadas ni el contenido de la bitácora. El
+            servicio asocia la muestra a tu cuenta. El dueño puede consultar el estado técnico. La
+            última muestra deja de mostrarse a los siete días. Cambiar de proyecto o reiniciar la
+            app detiene los envíos.
+          </p>
+          <h3 className="text-content">Permisos y servicios externos</h3>
+          <p>
+            La cámara permite fotografiar la faena o un hallazgo y escanear códigos QR. También
+            puedes seleccionar fotos. Los avisos se programan en el teléfono. En los ajustes del
+            dispositivo puedes denegar o revocar los permisos de cámara, ubicación y avisos.
+          </p>
+          <p>
+            Según la vista y la configuración, Esri o Mapbox sirven imágenes y Terrain Tiles en
+            Amazon S3 proporciona datos de relieve. Estos servicios reciben la zona solicitada y la
+            dirección IP. Las cotizaciones de mindicador.cl y gold-api.com requieren la consulta y
+            la IP, sin el identificador de tu cuenta. Al abrir una ruta en Google Maps puedes
+            compartir coordenadas con ese servicio, que aplica sus propias condiciones.
+          </p>
+          <h3 className="text-content">Conservación y eliminación</h3>
+          <p>
+            En Cuenta → Eliminar cuenta puedes borrar tu cuenta de Veta Field y los proyectos que
+            creaste con sus bitácoras. Tu cuenta de Veta Catastro Minero es independiente y no se
+            elimina. Los registros compartidos en proyectos de otras personas pueden conservarse
+            según las necesidades y obligaciones de esos proyectos. Cerrar sesión o desinstalar la
+            app no borra por sí solo los registros sincronizados. Para solicitar acceso, corrección,
+            eliminación o información sobre los plazos de conservación, escribe a{" "}
             <a className="text-accent-brand" href="mailto:info@geocapitals.com">
               info@geocapitals.com
             </a>
-            . La desinstalación no es una solicitud de eliminación de datos sincronizados.
+            .
           </p>
           <div lang="en" className="space-y-4 border-t pt-6">
             <h2 className="text-content">Veta Field · Mobile app privacy notice</h2>
             <p>
-              22 December 2026. This notice applies to Veta Field 1.0, the mining operations mobile
-              app operated by Geocapitals, and supplements the general Geocapitals privacy policy
-              above. This app-specific notice controls where the descriptions differ.
+              This notice covers Veta Field 1.1 and was updated on December 27, 2026. Geocapitals
+              SpA provides this mining operations service. This notice supplements the general
+              policy and takes precedence for Veta Field data.
             </p>
-            <h3 className="text-content">Information and purpose</h3>
+            <h3 className="text-content">What stays on your phone</h3>
             <p>
-              The field log can work without an account and stores work on the device. When you sign
-              in and connect a project, the authentication service processes your email and password
-              and assigns an account identifier. To synchronize the log with your project team, the
-              service receives records you enter, such as shifts, production, findings, actions,
-              inventory, responsible persons' names, attached coordinates and operational details.
-              Finding photos are transmitted when you choose to share them with the project. The
-              information is used for authentication, operations, synchronization and traceability,
-              not advertising.
+              You can keep a local log without an account. Your cover photo and the GeoJSON mine
+              boundaries and roads you import or paste stay on your device. They do not sync with
+              your team. You can remove each layer in Mapa → Capas.
             </p>
-            <h3 className="text-content">Permissions, mapping and third parties</h3>
+            <h3 className="text-content">Accounts and shared projects</h3>
             <p>
-              Location is requested in the foreground for field functions you activate; device
-              settings let you deny or revoke permission. The camera scans QR codes, and the photo
-              picker lets you attach images. Notifications are local. Esri supplies satellite maps
-              and receives the queried area and network IP address to deliver imagery. Reference
-              prices are requested from mindicador.cl and gold-api.com; those services receive the
-              request and IP address, but the app does not send them your account. External Google
-              Maps links can include coordinates and are subject to that service's own terms. Veta
-              infrastructure hosts accounts and synchronized records. Project access is designed to
-              be limited to authorized members.
+              Veta Field uses its own Supabase service to authenticate your email and password,
+              assign an account ID and store shared data. When you connect a project, authorized
+              members can access records according to their roles. These include shifts, staff
+              names, equipment, meter readings, production, findings, actions, inventory, trips,
+              shipments and attached coordinates. Pending changes sync when connectivity returns.
+              Finding photos upload when you choose to share them with the project. We use this
+              information to coordinate site operations, maintain records and resolve technical
+              issues. We do not use it for advertising.
             </p>
-            <h3 className="text-content">Your controls and deletion</h3>
+            <h3 className="text-content">Location and trips</h3>
             <p>
-              You can sign out in Account and manage device permissions in settings. Account also
-              offers account deletion, which deletes your Veta account and projects you created
-              together with their logs. Records shared with another person's project may be subject
-              to that project's operational and retention requirements. Contact{" "}
+              With your permission, the app uses foreground location to place notes on the map or
+              sort nearby loads. In eligible projects, drivers can enable live location for each
+              trip. Veta Field links the account, project and trip to precise coordinates, time,
+              accuracy and speed when available. The project owner and editors can view the route of
+              a trip in progress.
+            </p>
+            <p>
+              You can stop sharing during the trip. The app pauses measurements in the background
+              and may send queued points when connectivity returns. The session ends when you report
+              arrival or after 12 hours at most. Route retention defaults to 30 days and can range
+              from 1 to 90 days. Expired routes are cleared when another tracking session starts in
+              the project, so deletion may occur later.
+            </p>
+            <h3 className="text-content">Optional diagnostics</h3>
+            <p>
+              In eligible projects, you can start or stop sharing in Cuenta → Diagnóstico de
+              terreno. With your permission, the app sends a sample immediately and every five
+              minutes in the foreground. It includes a random installation ID for your account and
+              project, operating system, app version, save and sync status, counts of pending or
+              rejected changes and image errors. It excludes coordinates and log content. The
+              service associates the sample with your account. The project owner can see technical
+              status. The latest sample disappears from the dashboard after seven days. Changing
+              projects or restarting the app stops sharing.
+            </p>
+            <h3 className="text-content">Permissions and external services</h3>
+            <p>
+              The camera can photograph the site or a finding and scan QR codes. You can also select
+              photos. The phone schedules notifications locally. You can deny or revoke camera,
+              location and notification permissions in device settings.
+            </p>
+            <p>
+              Depending on the view and configuration, Esri or Mapbox supplies imagery and Terrain
+              Tiles on Amazon S3 provides elevation data. These services receive the requested area
+              and IP address. Price services mindicador.cl and gold-api.com receive the query and IP
+              address without your account ID. Opening directions in Google Maps may share
+              coordinates with that service under its own terms.
+            </p>
+            <h3 className="text-content">Retention and deletion</h3>
+            <p>
+              Cuenta → Eliminar cuenta deletes your Veta Field account and the projects you created
+              together with their logs. Your separate Veta Catastro Minero account is unaffected.
+              Records you shared in other owners’ projects may remain subject to the needs and
+              obligations of those projects. Signing out or uninstalling the app does not itself
+              delete synchronized records. For access, correction, deletion or information about
+              retention periods, contact{" "}
               <a className="text-accent-brand" href="mailto:info@geocapitals.com">
                 info@geocapitals.com
-              </a>{" "}
-              for access, correction, deletion, or information about retention. Uninstalling the app
-              does not itself request deletion of synchronized records.
+              </a>
+              .
             </p>
           </div>
         </section>
