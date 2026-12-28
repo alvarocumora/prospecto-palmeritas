@@ -1,0 +1,45 @@
+name: Avisos del Boletín sin ubicar
+
+# Forma `dudosos.json` con lo que ya está en `data/boletin-cl`. No consulta el Diario Oficial ni abre ningún PDF.
+# Nace apagado: solo corre si la variable AVISOS_DUDOSOS_ENABLED del repositorio vale `true`.
+on:
+  schedule:
+    - cron: "20 15,23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    if: >-
+      github.repository == 'alvarocumora/prospecto-palmeritas' && github.ref == 'refs/heads/main' &&
+      vars.AVISOS_DUDOSOS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: publicar-boletin-cl
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: data/boletin-cl
+          path: archivo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m unittest discover -s tests/boletin -p test_avisos_dudosos.py
+      - name: Guardar la lista
+        run: |
+          python3 scripts/avisos_dudosos.py archivo archivo/dudosos.json
+          cd archivo
+          git add -- dudosos.json
+          if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+            commit -m "Boletín · avisos sin ubicar por comuna"
+          git push origin HEAD:refs/heads/data/boletin-cl

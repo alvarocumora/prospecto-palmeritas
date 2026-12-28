@@ -1,0 +1,600 @@
+{
+  "fuente": "Comunas y un punto de cada una: BCN/SUBDERE, como en Veta. Competencia: Código Orgánico de Tribunales, arts. 28 a 40. Para Arica se incluye toda la región. Un juzgado que no está aquí se ubica por la provincia del aviso.",
+  "regiones": {
+    "REGIÓN DE ARICA Y PARINACOTA": {
+      "Arica": {
+        "Arica": [-18.5321, -69.9709],
+        "Camarones": [-18.9389, -69.7174]
+      },
+      "Parinacota": {
+        "Putre": [-18.4273, -69.3085],
+        "General Lagos": [-17.83, -69.57]
+      }
+    },
+    "REGIÓN DE TARAPACÁ": {
+      "Iquique": {
+        "Iquique": [-20.9137, -70.0484],
+        "Alto Hospicio": [-20.1882, -70.0066]
+      },
+      "Tamarugal": {
+        "Pozo Almonte": [-20.7718, -69.5059],
+        "Camiña": [-19.3697, -69.4997],
+        "Colchane": [-19.354, -68.8446],
+        "Huara": [-19.601, -69.2505],
+        "Pica": [-20.48, -68.9116]
+      }
+    },
+    "REGIÓN DE ANTOFAGASTA": {
+      "Antofagasta": {
+        "Antofagasta": [-24.2786, -69.4055],
+        "Mejillones": [-22.9434, -70.2014],
+        "Sierra Gorda": [-23.2597, -69.309],
+        "Taltal": [-25.311, -69.864]
+      },
+      "El Loa": {
+        "Calama": [-22.1694, -68.6285],
+        "Ollagüe": [-21.459, -68.3169],
+        "San Pedro de Atacama": [-23.4058, -67.9092]
+      },
+      "Tocopilla": {
+        "Tocopilla": [-22.0079, -70.0201],
+        "María Elena": [-22.0932, -69.4644]
+      }
+    },
+    "REGIÓN DE ATACAMA": {
+      "Copiapó": {
+        "Copiapó": [-27.318, -69.8227],
+        "Caldera": [-27.1457, -70.6855],
+        "Tierra Amarilla": [-27.8621, -69.6704]
+      },
+      "Chañaral": {
+        "Chañaral": [-26.3741, -70.3405],
+        "Diego de Almagro": [-26.233, -69.1887]
+      },
+      "Huasco": {
+        "Vallenar": [-28.5935, -70.6017],
+        "Alto del Carmen": [-28.9911, -70.154],
+        "Freirina": [-28.8153, -71.1807],
+        "Huasco": [-28.2518, -71.0293]
+      }
+    },
+    "REGIÓN DE COQUIMBO": {
+      "Elqui": {
+        "La Serena": [-29.7879, -71.0632],
+        "Coquimbo": [-30.2285, -71.3586],
+        "Andacollo": [-30.2586, -71.1017],
+        "La Higuera": [-29.3754, -70.9028],
+        "Paihuano": [-30.2324, -70.372],
+        "Vicuña": [-29.8941, -70.3812]
+      },
+      "Choapa": {
+        "Illapel": [-31.5503, -70.971],
+        "Canela": [-31.403, -71.3964],
+        "Los Vilos": [-31.9765, -71.3026],
+        "Salamanca": [-31.8938, -70.6632]
+      },
+      "Limarí": {
+        "Ovalle": [-30.6744, -71.4041],
+        "Combarbalá": [-31.1456, -70.9657],
+        "Monte Patria": [-30.836, -70.6485],
+        "Punitaqui": [-30.947, -71.3318],
+        "Río Hurtado": [-30.4324, -70.6523]
+      }
+    },
+    "REGIÓN DE VALPARAÍSO": {
+      "Valparaíso": {
+        "Valparaíso": [-33.1328, -71.5728],
+        "Casablanca": [-33.3192, -71.4358],
+        "Concón": [-32.9548, -71.4641],
+        "Juan Fernández": [-33.6461, -78.8476],
+        "Puchuncaví": [-32.7462, -71.3928],
+        "Quintero": [-32.8437, -71.474],
+        "Viña del Mar": [-33.0305, -71.5182]
+      },
+      "Isla de Pascua": {
+        "Isla de Pascua": [-27.1208, -109.3565]
+      },
+      "Los Andes": {
+        "Los Andes": [-32.9556, -70.2363],
+        "Calle Larga": [-32.9479, -70.5433],
+        "Rinconada": [-32.8764, -70.706],
+        "San Esteban": [-32.686, -70.3488]
+      },
+      "Petorca": {
+        "La Ligua": [-32.3537, -71.2752],
+        "Cabildo": [-32.4207, -70.8302],
+        "Papudo": [-32.477, -71.375],
+        "Petorca": [-32.194, -70.8682],
+        "Zapallar": [-32.5914, -71.3405]
+      },
+      "Quillota": {
+        "Quillota": [-32.9021, -71.2727],
+        "Calera": [-32.7955, -71.1984],
+        "Hijuelas": [-32.8695, -71.0796],
+        "La Cruz": [-32.8242, -71.245],
+        "Nogales": [-32.6939, -71.1797]
+      },
+      "San Antonio": {
+        "San Antonio": [-33.6689, -71.4903],
+        "Algarrobo": [-33.3324, -71.6017],
+        "Cartagena": [-33.5376, -71.448],
+        "El Quisco": [-33.4143, -71.654],
+        "El Tabo": [-33.4844, -71.5832],
+        "Santo Domingo": [-33.8074, -71.671]
+      },
+      "San Felipe de Aconcagua": {
+        "San Felipe": [-32.7355, -70.7567],
+        "Catemu": [-32.7054, -70.9473],
+        "Llaillay": [-32.8855, -70.9049],
+        "Panquehue": [-32.7901, -70.8334],
+        "Putaendo": [-32.4808, -70.5238],
+        "Santa María": [-32.6873, -70.6126]
+      },
+      "Marga Marga": {
+        "Quilpué": [-33.1498, -71.2518],
+        "Limache": [-33.0335, -71.2734],
+        "Olmué": [-33.0323, -71.1102],
+        "Villa Alemana": [-33.0681, -71.3269]
+      }
+    },
+    "REGIÓN METROPOLITANA DE SANTIAGO": {
+      "Santiago": {
+        "Santiago": [-33.456, -70.6615],
+        "Cerrillos": [-33.5029, -70.7112],
+        "Cerro Navia": [-33.422, -70.7427],
+        "Conchalí": [-33.3843, -70.6769],
+        "El Bosque": [-33.5619, -70.6757],
+        "Estación Central": [-33.462, -70.7007],
+        "Huechuraba": [-33.3635, -70.6352],
+        "Independencia": [-33.4121, -70.6623],
+        "La Cisterna": [-33.5291, -70.6638],
+        "La Florida": [-33.5273, -70.5413],
+        "La Granja": [-33.5357, -70.6227],
+        "La Pintana": [-33.5892, -70.6362],
+        "La Reina": [-33.4461, -70.5385],
+        "Las Condes": [-33.4182, -70.4975],
+        "Lo Barnechea": [-33.2998, -70.3689],
+        "Lo Espejo": [-33.5206, -70.6893],
+        "Lo Prado": [-33.4462, -70.7227],
+        "Macul": [-33.4889, -70.6003],
+        "Maipú": [-33.5047, -70.8093],
+        "Ñuñoa": [-33.4566, -70.6021],
+        "Pedro Aguirre Cerda": [-33.4919, -70.6759],
+        "Peñalolén": [-33.4852, -70.525],
+        "Providencia": [-33.4337, -70.6082],
+        "Pudahuel": [-33.4272, -70.8508],
+        "Quilicura": [-33.3548, -70.7362],
+        "Quinta Normal": [-33.4289, -70.6976],
+        "Recoleta": [-33.4044, -70.6408],
+        "Renca": [-33.4034, -70.7244],
+        "San Joaquín": [-33.4965, -70.628],
+        "San Miguel": [-33.4987, -70.6513],
+        "San Ramón": [-33.5431, -70.6409],
+        "Vitacura": [-33.3774, -70.5751]
+      },
+      "Cordillera": {
+        "Puente Alto": [-33.5915, -70.5577],
+        "Pirque": [-33.7163, -70.5081],
+        "San José de Maipo": [-33.7031, -70.0969]
+      },
+      "Chacabuco": {
+        "Colina": [-33.1337, -70.6138],
+        "Lampa": [-33.2793, -70.8725],
+        "Tiltil": [-33.0608, -70.8741]
+      },
+      "Maipo": {
+        "San Bernardo": [-33.6276, -70.7263],
+        "Buin": [-33.7455, -70.7428],
+        "Calera de Tango": [-33.6234, -70.7945],
+        "Paine": [-33.8637, -70.7604]
+      },
+      "Melipilla": {
+        "Melipilla": [-33.7448, -71.1927],
+        "Alhué": [-34.0441, -71.0556],
+        "Curacaví": [-33.3626, -71.0777],
+        "María Pinto": [-33.4959, -71.2156],
+        "San Pedro": [-33.9338, -71.4469]
+      },
+      "Talagante": {
+        "Talagante": [-33.6825, -70.8921],
+        "El Monte": [-33.6696, -71.0295],
+        "Isla de Maipo": [-33.7459, -70.9466],
+        "Padre Hurtado": [-33.5568, -70.8682],
+        "Peñaflor": [-33.6102, -70.8903]
+      }
+    },
+    "REGIÓN DEL LIBERTADOR GENERAL BERNARDO O’HIGGINS": {
+      "Cachapoal": {
+        "Rancagua": [-34.1257, -70.8168],
+        "Codegua": [-34.0556, -70.5466],
+        "Coinco": [-34.2815, -70.9782],
+        "Coltauco": [-34.258, -71.0782],
+        "Doñihue": [-34.2001, -70.9255],
+        "Graneros": [-34.0647, -70.7483],
+        "Las Cabras": [-34.1657, -71.3337],
+        "Machalí": [-34.32, -70.319],
+        "Malloa": [-34.4777, -70.8747],
+        "Mostazal": [-33.956, -70.5688],
+        "Olivar": [-34.2101, -70.8121],
+        "Peumo": [-34.3325, -71.222],
+        "Pichidegua": [-34.3723, -71.3405],
+        "Quinta de Tilcoco": [-34.3572, -71.0005],
+        "Rengo": [-34.4564, -70.7169],
+        "Requínoa": [-34.3349, -70.6556],
+        "San Vicente": [-34.4804, -71.1262]
+      },
+      "Cardenal Caro": {
+        "Pichilemu": [-34.3845, -71.9118],
+        "La Estrella": [-34.2226, -71.6002],
+        "Litueche": [-34.1099, -71.7342],
+        "Marchigüe": [-34.3707, -71.6735],
+        "Navidad": [-34.0141, -71.8159],
+        "Paredones": [-34.6705, -71.913]
+      },
+      "Colchagua": {
+        "San Fernando": [-34.7424, -70.6031],
+        "Chépica": [-34.7935, -71.361],
+        "Chimbarongo": [-34.7512, -70.9808],
+        "Lolol": [-34.7695, -71.6494],
+        "Nancagua": [-34.669, -71.1927],
+        "Palmilla": [-34.5294, -71.3537],
+        "Peralillo": [-34.4644, -71.4947],
+        "Placilla": [-34.6193, -71.0828],
+        "Pumanque": [-34.597, -71.6863],
+        "Santa Cruz": [-34.6466, -71.4037]
+      }
+    },
+    "REGIÓN DEL MAULE": {
+      "Talca": {
+        "Talca": [-35.4241, -71.6063],
+        "Constitución": [-35.3617, -72.2758],
+        "Curepto": [-35.1244, -71.957],
+        "Empedrado": [-35.6124, -72.2889],
+        "Maule": [-35.5075, -71.7068],
+        "Pelarco": [-35.3823, -71.358],
+        "Pencahue": [-35.3286, -71.8163],
+        "Río Claro": [-35.2532, -71.2748],
+        "San Clemente": [-35.71, -70.8478],
+        "San Rafael": [-35.303, -71.4992]
+      },
+      "Cauquenes": {
+        "Cauquenes": [-35.9713, -72.2801],
+        "Chanco": [-35.7005, -72.486],
+        "Pelluhue": [-35.9112, -72.6082]
+      },
+      "Curicó": {
+        "Curicó": [-35.1935, -70.9036],
+        "Hualañé": [-34.9526, -71.7119],
+        "Licantén": [-34.9728, -72.0599],
+        "Molina": [-35.3542, -70.9082],
+        "Rauco": [-34.9377, -71.4278],
+        "Romeral": [-35.0666, -70.7114],
+        "Sagrada Familia": [-35.1047, -71.5001],
+        "Teno": [-34.8899, -71.0162],
+        "Vichuquén": [-34.843, -72.0192]
+      },
+      "Linares": {
+        "Linares": [-35.9599, -71.3311],
+        "Colbún": [-36.0774, -70.9786],
+        "Longaví": [-36.1123, -71.44],
+        "Parral": [-36.2626, -71.6444],
+        "Retiro": [-36.0013, -71.8316],
+        "San Javier": [-35.6287, -71.9257],
+        "Villa Alegre": [-35.6897, -71.68],
+        "Yerbas Buenas": [-35.6892, -71.5429]
+      }
+    },
+    "REGIÓN DE ÑUBLE": {
+      "Diguillín": {
+        "Chillán": [-36.6199, -72.1237],
+        "Bulnes": [-36.7904, -72.2896],
+        "Chillán Viejo": [-36.6773, -72.2023],
+        "El Carmen": [-36.9243, -71.8515],
+        "Pemuco": [-36.9798, -72.0825],
+        "Pinto": [-36.9234, -71.4971],
+        "Quillón": [-36.8207, -72.5018],
+        "San Ignacio": [-36.8203, -72.0303],
+        "Yungay": [-37.1034, -71.933]
+      },
+      "Itata": {
+        "Quirihue": [-36.2335, -72.5447],
+        "Cobquecura": [-36.1785, -72.7196],
+        "Coelemu": [-36.5056, -72.7489],
+        "Ninhue": [-36.3557, -72.4098],
+        "Portezuelo": [-36.5442, -72.4648],
+        "Ranquil": [-36.6416, -72.5922],
+        "Treguaco": [-36.4274, -72.657]
+      },
+      "Punilla": {
+        "San Carlos": [-36.3835, -72.0197],
+        "Coihueco": [-36.699, -71.5889],
+        "Ñiquén": [-36.3, -71.8937],
+        "San Fabián": [-36.5799, -71.2916],
+        "San Nicolás": [-36.4809, -72.2286]
+      }
+    },
+    "REGIÓN DEL BIOBÍO": {
+      "Concepción": {
+        "Concepción": [-36.8327, -72.9558],
+        "Coronel": [-37.0018, -73.0746],
+        "Chiguayante": [-36.8983, -73.003],
+        "Florida": [-36.8206, -72.7171],
+        "Hualqui": [-37.0453, -72.8694],
+        "Lota": [-37.1167, -73.1051],
+        "Penco": [-36.7449, -72.9357],
+        "San Pedro de la Paz": [-36.8863, -73.0986],
+        "Santa Juana": [-37.2801, -72.9616],
+        "Talcahuano": [-36.7335, -73.0966],
+        "Tomé": [-36.6163, -72.8581],
+        "Hualpén": [-36.7898, -73.1421]
+      },
+      "Arauco": {
+        "Lebu": [-37.6079, -73.5616],
+        "Arauco": [-37.2885, -73.3973],
+        "Cañete": [-37.8754, -73.3232],
+        "Contulmo": [-38.0531, -73.2139],
+        "Curanilahue": [-37.4836, -73.2353],
+        "Los Alamos": [-37.6752, -73.3619],
+        "Tirúa": [-38.2975, -73.3943]
+      },
+      "Biobío": {
+        "Los Angeles": [-37.4034, -72.3281],
+        "Antuco": [-37.327, -71.3685],
+        "Cabrero": [-37.0625, -72.3814],
+        "Laja": [-37.3147, -72.5797],
+        "Mulchén": [-37.8383, -72.0962],
+        "Nacimiento": [-37.4849, -72.8234],
+        "Negrete": [-37.608, -72.5753],
+        "Quilaco": [-37.962, -71.5998],
+        "Quilleco": [-37.4359, -71.8611],
+        "San Rosendo": [-37.2163, -72.7205],
+        "Santa Bárbara": [-37.6201, -71.7494],
+        "Tucapel": [-37.2276, -71.7515],
+        "Yumbel": [-37.0916, -72.6144],
+        "Alto Biobío": [-37.8666, -71.3502]
+      }
+    },
+    "REGIÓN DE LA ARAUCANÍA": {
+      "Cautín": {
+        "Temuco": [-38.6727, -72.668],
+        "Carahue": [-38.6114, -73.2704],
+        "Cunco": [-38.9786, -71.9922],
+        "Curarrehue": [-39.3414, -71.5393],
+        "Freire": [-38.9553, -72.592],
+        "Galvarino": [-38.4474, -72.7949],
+        "Gorbea": [-39.1731, -72.6685],
+        "Lautaro": [-38.5434, -72.2892],
+        "Loncoche": [-39.3556, -72.5861],
+        "Melipeuco": [-38.8233, -71.6111],
+        "Nueva Imperial": [-38.7507, -72.9743],
+        "Padre Las Casas": [-38.8005, -72.5607],
+        "Perquenco": [-38.4294, -72.4376],
+        "Pitrufquén": [-39.0846, -72.878],
+        "Pucón": [-39.2698, -71.7928],
+        "Saavedra": [-38.8321, -73.2941],
+        "Teodoro Schmidt": [-39.0065, -73.1304],
+        "Toltén": [-39.2159, -73.0659],
+        "Vilcún": [-38.7068, -72.1186],
+        "Villarrica": [-39.302, -72.184],
+        "Cholchol": [-38.584, -72.9009]
+      },
+      "Malleco": {
+        "Angol": [-37.7717, -72.7971],
+        "Collipulli": [-38.0266, -72.1235],
+        "Curacautín": [-38.4279, -71.773],
+        "Ercilla": [-38.0839, -72.3527],
+        "Lonquimay": [-38.4741, -71.2392],
+        "Los Sauces": [-37.9823, -72.798],
+        "Lumaco": [-38.2868, -73.0452],
+        "Purén": [-38.0104, -73.0526],
+        "Renaico": [-37.7138, -72.5767],
+        "Traiguén": [-38.2466, -72.6574],
+        "Victoria": [-38.2804, -72.2322]
+      }
+    },
+    "REGIÓN DE LOS RÍOS": {
+      "Valdivia": {
+        "Valdivia": [-39.8469, -73.1016],
+        "Corral": [-39.9946, -73.3744],
+        "Lanco": [-39.5118, -72.6197],
+        "Los Lagos": [-39.8779, -72.5558],
+        "Máfil": [-39.6927, -72.8627],
+        "Mariquina": [-39.5094, -73.0186],
+        "Paillaco": [-40.0749, -72.8384],
+        "Panguipulli": [-39.714, -72.0294]
+      },
+      "Ranco": {
+        "La Unión": [-40.2023, -73.2258],
+        "Futrono": [-40.1189, -72.1165],
+        "Lago Ranco": [-40.373, -72.1662],
+        "Río Bueno": [-40.4977, -72.5294]
+      }
+    },
+    "REGIÓN DE LOS LAGOS": {
+      "Llanquihue": {
+        "Puerto Montt": [-41.4869, -72.7951],
+        "Calbuco": [-41.7042, -73.2518],
+        "Cochamó": [-41.77, -72.0666],
+        "Fresia": [-41.1546, -73.6032],
+        "Frutillar": [-41.0876, -73.0959],
+        "Los Muermos": [-41.3987, -73.5814],
+        "Llanquihue": [-41.2376, -73.1288],
+        "Maullín": [-41.651, -73.4796],
+        "Puerto Varas": [-41.1881, -72.3846]
+      },
+      "Chiloé": {
+        "Castro": [-42.4611, -73.8333],
+        "Ancud": [-42.0146, -73.7984],
+        "Chonchi": [-42.6826, -73.931],
+        "Curaco de Vélez": [-42.426, -73.5748],
+        "Dalcahue": [-42.3095, -73.833],
+        "Puqueldón": [-42.6276, -73.6338],
+        "Queilén": [-42.8178, -73.5985],
+        "Quellón": [-43.1133, -73.9642],
+        "Quemchi": [-42.1453, -73.5135],
+        "Quinchao": [-42.5182, -73.4396]
+      },
+      "Osorno": {
+        "Osorno": [-40.6099, -73.088],
+        "Puerto Octay": [-40.9328, -72.6],
+        "Purranque": [-40.936, -73.4557],
+        "Puyehue": [-40.7265, -72.3868],
+        "Río Negro": [-40.7704, -73.42],
+        "San Juan de la Costa": [-40.5076, -73.5613],
+        "San Pablo": [-40.4288, -73.1527]
+      },
+      "Palena": {
+        "Chaitén": [-43.1001, -72.5729],
+        "Futaleufú": [-43.1806, -72.011],
+        "Hualaihué": [-42.178, -72.3715],
+        "Palena": [-43.6832, -71.9843]
+      }
+    },
+    "REGIÓN DE AYSÉN DEL GENERAL CARLOS IBÁÑEZ DEL CAMPO": {
+      "Coyhaique": {
+        "Coyhaique": [-45.555, -71.9936],
+        "Lago Verde": [-44.494, -71.8338]
+      },
+      "Aysén": {
+        "Aysén": [-46.0892, -74.4008],
+        "Cisnes": [-44.3549, -72.6317],
+        "Guaitecas": [-43.8622, -73.991]
+      },
+      "Capitán Prat": {
+        "Cochrane": [-47.3587, -72.7424],
+        "O'Higgins": [-48.4764, -72.9018],
+        "Tortel": [-47.4807, -73.8549]
+      },
+      "General Carrera": {
+        "Chile Chico": [-46.7686, -72.5891],
+        "Río Ibáñez": [-46.3006, -72.485]
+      }
+    },
+    "REGIÓN DE MAGALLANES Y DE LA ANTÁRTICA CHILENA": {
+      "Magallanes": {
+        "Punta Arenas": [-53.3964, -71.4714],
+        "Laguna Blanca": [-52.3306, -71.2401],
+        "Río Verde": [-53.0029, -72.3488],
+        "San Gregorio": [-52.3211, -70.2181]
+      },
+      "Antártica Chilena": {
+        "Cabo de Hornos": [-54.7008, -70.1511]
+      },
+      "Tierra del Fuego": {
+        "Porvenir": [-53.3119, -69.3781],
+        "Primavera": [-52.8178, -69.3296],
+        "Timaukel": [-54.2006, -69.5367]
+      },
+      "Última Esperanza": {
+        "Natales": [-50.2699, -73.7189],
+        "Torres del Paine": [-51.0502, -72.8441]
+      }
+    }
+  },
+  "juzgados": {
+    "ARICA": ["Arica", "Camarones", "Putre", "General Lagos"],
+    "IQUIQUE": ["Iquique", "Alto Hospicio"],
+    "POZO ALMONTE": ["Pica", "Pozo Almonte", "Huara", "Colchane", "Camiña"],
+    "ANTOFAGASTA": ["Antofagasta", "Sierra Gorda"],
+    "TOCOPILLA": ["Tocopilla"],
+    "MARIA ELENA": ["María Elena"],
+    "MEJILLONES": ["Mejillones"],
+    "CALAMA": ["Calama", "Ollagüe", "San Pedro de Atacama"],
+    "TALTAL": ["Taltal"],
+    "COPIAPO": ["Copiapó", "Tierra Amarilla"],
+    "CHANARAL": ["Chañaral"],
+    "DIEGO DE ALMAGRO": ["Diego de Almagro"],
+    "CALDERA": ["Caldera"],
+    "FREIRINA": ["Freirina", "Huasco"],
+    "VALLENAR": ["Vallenar", "Alto del Carmen"],
+    "LA SERENA": ["La Serena", "La Higuera"],
+    "COQUIMBO": ["Coquimbo"],
+    "VICUNA": ["Vicuña", "Paihuano"],
+    "ANDACOLLO": ["Andacollo"],
+    "OVALLE": ["Ovalle", "Río Hurtado", "Monte Patria", "Punitaqui"],
+    "COMBARBALA": ["Combarbalá"],
+    "ILLAPEL": ["Illapel", "Salamanca"],
+    "LOS VILOS": ["Los Vilos", "Canela"],
+    "QUILPUE": ["Quilpué"],
+    "VILLA ALEMANA": ["Villa Alemana"],
+    "CASABLANCA": ["Casablanca", "El Quisco", "Algarrobo", "Curacaví"],
+    "LA LIGUA": ["La Ligua", "Cabildo", "Zapallar", "Papudo"],
+    "PETORCA": ["Petorca"],
+    "LOS ANDES": ["Los Andes", "Calle Larga", "Rinconada", "San Esteban"],
+    "SAN FELIPE": ["San Felipe", "Santa María", "Panquehue", "Llaillay", "Catemu"],
+    "PUTAENDO": ["Putaendo"],
+    "QUILLOTA": ["Quillota", "La Cruz"],
+    "QUINTERO": ["Quintero", "Puchuncaví"],
+    "LA CALERA": ["Calera", "Nogales", "Hijuelas"],
+    "LIMACHE": ["Limache", "Olmué"],
+    "SAN ANTONIO": ["San Antonio", "Cartagena", "El Tabo", "Santo Domingo"],
+    "RENGO": ["Rengo", "Requínoa", "Malloa", "Quinta de Tilcoco"],
+    "SAN VICENTE DE TAGUA TAGUA": ["San Vicente", "Pichidegua"],
+    "PEUMO": ["Peumo", "Las Cabras"],
+    "SAN FERNANDO": ["San Fernando", "Chimbarongo", "Placilla", "Nancagua"],
+    "SANTA CRUZ": ["Santa Cruz", "Chépica", "Lolol"],
+    "PICHILEMU": ["Pichilemu"],
+    "LITUECHE": ["Navidad", "Litueche", "La Estrella"],
+    "PERALILLO": ["Marchigüe", "Paredones", "Pumanque", "Palmilla", "Peralillo"],
+    "CURICO": ["Curicó", "Teno", "Romeral", "Rauco"],
+    "TALCA": ["Talca", "Pelarco", "Río Claro", "San Clemente", "Maule", "Pencahue", "San Rafael"],
+    "CONSTITUCION": ["Constitución", "Empedrado"],
+    "CUREPTO": ["Curepto"],
+    "LICANTEN": ["Licantén", "Hualañé", "Vichuquén"],
+    "MOLINA": ["Molina", "Sagrada Familia"],
+    "LINARES": ["Linares", "Yerbas Buenas", "Colbún", "Longaví"],
+    "SAN JAVIER": ["San Javier", "Villa Alegre"],
+    "CAUQUENES": ["Cauquenes"],
+    "CHANCO": ["Chanco", "Pelluhue"],
+    "PARRAL": ["Parral", "Retiro"],
+    "MULCHEN": ["Mulchén"],
+    "NACIMIENTO": ["Nacimiento", "Negrete"],
+    "LAJA": ["Laja", "San Rosendo"],
+    "YUMBEL": ["Yumbel"],
+    "TOME": ["Tomé"],
+    "FLORIDA": ["Florida"],
+    "SANTA JUANA": ["Santa Juana"],
+    "LEBU": ["Lebu", "Los Alamos"],
+    "ARAUCO": ["Arauco"],
+    "CURANILAHUE": ["Curanilahue"],
+    "CANETE": ["Cañete", "Contulmo", "Tirúa"],
+    "CABRERO": ["Cabrero"],
+    "ANGOL": ["Angol", "Renaico"],
+    "PUREN": ["Purén", "Los Sauces"],
+    "COLLIPULLI": ["Collipulli", "Ercilla"],
+    "TRAIGUEN": ["Traiguén", "Lumaco"],
+    "VICTORIA": ["Victoria"],
+    "CURACAUTIN": ["Curacautín", "Lonquimay"],
+    "TOLTEN": ["Toltén"],
+    "LONCOCHE": ["Loncoche"],
+    "PITRUFQUEN": ["Pitrufquén", "Gorbea"],
+    "VILLARRICA": ["Villarrica"],
+    "PUCON": ["Pucón", "Curarrehue"],
+    "LAUTARO": ["Lautaro", "Perquenco", "Galvarino"],
+    "CARAHUE": ["Carahue", "Saavedra"],
+    "NUEVA IMPERIAL": ["Nueva Imperial", "Cholchol", "Teodoro Schmidt"],
+    "PUERTO MONTT": ["Puerto Montt", "Cochamó"],
+    "OSORNO": ["Osorno", "San Pablo", "Puyehue", "Puerto Octay", "San Juan de la Costa"],
+    "RIO NEGRO": ["Río Negro", "Purranque"],
+    "PUERTO VARAS": ["Puerto Varas", "Llanquihue", "Frutillar", "Fresia"],
+    "CALBUCO": ["Calbuco"],
+    "MAULLIN": ["Maullín"],
+    "LOS MUERMOS": ["Los Muermos"],
+    "CASTRO": ["Castro", "Chonchi", "Dalcahue", "Puqueldón", "Queilén"],
+    "QUELLON": ["Quellón"],
+    "ANCUD": ["Ancud", "Quemchi"],
+    "CHAITEN": ["Chaitén", "Futaleufú", "Palena"],
+    "PUERTO CISNES": ["Cisnes", "Guaitecas", "Lago Verde"],
+    "CHILE CHICO": ["Chile Chico"],
+    "PUNTA ARENAS": ["Punta Arenas", "Laguna Blanca", "Río Verde", "San Gregorio"],
+    "PUERTO NATALES": ["Natales", "Torres del Paine"],
+    "PORVENIR": ["Porvenir", "Primavera", "Timaukel"],
+    "CABO DE HORNOS": ["Cabo de Hornos"],
+    "SAN BERNARDO": ["San Bernardo", "Calera de Tango"],
+    "TALAGANTE": ["Talagante", "El Monte", "Isla de Maipo"],
+    "PENAFLOR": ["Peñaflor", "Padre Hurtado"],
+    "MELIPILLA": ["Melipilla", "Alhué", "María Pinto", "San Pedro"],
+    "BUIN": ["Buin", "Paine"],
+    "COLINA": ["Colina", "Lampa", "Tiltil"]
+  }
+}
