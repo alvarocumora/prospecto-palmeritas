@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "fecha": "2026-12-29",
+  "numero": "44635",
+  "avisos": [
+    {
+      "tipo": "prorroga",
+      "cve": "2923050",
+      "pdf": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/29/44635/07/2923050.pdf",
+      "patente": "sin_verificar",
+      "sha256": "aad2cbd7d80620df2ca82fd255df04b9bcd77d621e8b0a4fd4db6a1263883c4c",
+      "estado": "sin_rol_explicito",
+      "campos_detectados": []
+    },
+    {
+      "tipo": "prorroga",
+      "cve": "2923033",
+      "pdf": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/29/44635/07/2923033.pdf",
+      "patente": "sin_verificar",
+      "sha256": "03199a27decba8d13ffa76fba2a0f7f1775b7a23621f497e2df507947130a459",
+      "estado": "sin_rol_explicito",
+      "campos_detectados": []
+    },
+    {
+      "tipo": "prorroga",
+      "cve": "2923039",
+      "pdf": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/29/44635/07/2923039.pdf",
+      "patente": "sin_verificar",
+      "sha256": "0293fcc9945cc19751b076727c133aa7d9be84857af1405482bb41f0aab065b0",
+      "estado": "sin_rol_explicito",
+      "campos_detectados": [
+        "fojas",
+        "numero",
+        "anio"
+      ]
+    },
+    {
+      "tipo": "prorroga",
+      "cve": "2923040",
+      "pdf": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/29/44635/07/2923040.pdf",
+      "patente": "sin_verificar",
+      "sha256": "23e545c35dd06fc674090fc6ccb30ed1e38d0409ad13f7cd9bc2bcc79cf29665",
+      "estado": "sin_rol_explicito",
+      "campos_detectados": [
+        "fojas",
+        "numero",
+        "anio"
+      ]
+    },
+    {
+      "tipo": "prorroga",
+      "cve": "2923051",
+      "pdf": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/29/44635/07/2923051.pdf",
+      "patente": "sin_verificar",
+      "sha256": "1e1bcf9e39d5ea2b2aeed08a5d010a6a4b7bfb00c3a5b11b7d47738d9eaf0393",
+      "estado": "sin_rol_explicito",
+      "campos_detectados": []
+    },
+    {
+      "tipo": "prorroga",
+      "cve": "2923067",
+      "pdf": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/29/44635/07/2923067.pdf",
+      "patente": "sin_verificar",
+      "sha256": "8aef90eed8ce81763ad7e73d0e60867588fffd8f868796c61f8cdf8e0a9588f6",
+      "estado": "unico",
+      "campos_detectados": [
+        "nombre",
+        "comuna",
+        "fojas",
+        "numero",
+        "anio"
+      ],
+      "metodo": "nombre_comuna_inscripcion",
+      "comuna": "CALDERA",
+      "id_concesion": "63868"
+    },
+    {
+      "tipo": "renuncia",
+      "cve": "2923152",
+      "pdf": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/29/44635/07/2923152.pdf",
+      "patente": "sin_verificar",
+      "sha256": "627b0f88003957c41a6be7f9165bda22a31044cd587416dc0d9951e130f89433",
+      "estado": "sin_rol_explicito",
+      "campos_detectados": []
+    },
+    {
+      "tipo": "renuncia",
+      "cve": "2923153",
+      "pdf": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/29/44635/07/2923153.pdf",
+      "patente": "sin_verificar",
+      "sha256": "295d34bd4d54d1eeb3556a111bc6dc09af0841719ef7ddfbd20a9fbe1f972a7a",
+      "estado": "sin_rol_explicito",
+      "campos_detectados": []
+    },
+    {
+      "tipo": "renuncia",
+      "cve": "2923154",
+      "pdf": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/29/44635/07/2923154.pdf",
+      "patente": "sin_verificar",
+      "sha256": "fa38d88906bcf002a7c9b7131a9dae3eff4175d053a4fd87ecc911dcd179d9ff",
+      "estado": "sin_rol_explicito",
+      "campos_detectados": []
+    },
+    {
+      "tipo": "renuncia",
+      "cve": "2923155",
+      "pdf": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/29/44635/07/2923155.pdf",
+      "patente": "sin_verificar",
+      "sha256": "94ab4e8ec83c59290084fb0f78a22aa450a057789c64c5e350ad4e2483a27d7a",
+      "estado": "sin_rol_explicito",
+      "campos_detectados": []
+    },
+    {
+      "tipo": "remate",
+      "cve": "2920533",
+      "pdf": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/29/44635/07/2920533.pdf",
+      "patente": "sin_verificar",
+      "sha256": "4765872fb9cbd508e1e9b91f665f4e95737dafd11684647ad40d7609dc92ec77",
+      "estado": "sin_rol_explicito"
+    }
+  ]
+}

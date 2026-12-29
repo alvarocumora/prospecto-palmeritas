@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "fecha": "2026-12-28",
+  "numero": "44634",
+  "avisos": [
+    {
+      "tipo": "renuncia",
+      "cve": "2922585",
+      "pdf": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/28/44634/07/2922585.pdf",
+      "patente": "sin_verificar",
+      "sha256": "46ec66d58ad52a418e4dbe0e82f2a67e8af3cd95a00e6a1681f95a3e0a9218a2",
+      "estado": "sin_rol_explicito",
+      "campos_detectados": []
+    },
+    {
+      "tipo": "remate",
+      "cve": "2920532",
+      "pdf": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/28/44634/07/2920532.pdf",
+      "patente": "sin_verificar",
+      "sha256": "237e95f05441c23e0979327e07b51de19e697b4ce5a09e7f087326eb351b5c55",
+      "estado": "sin_rol_explicito"
+    }
+  ]
+}
