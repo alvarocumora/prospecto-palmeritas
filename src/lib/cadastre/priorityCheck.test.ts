@@ -48,14 +48,14 @@ describe("evaluatePriority", () => {
         },
       ],
     });
-    expect(r.level).toBe("libre_indicativo");
+    expect(r.level).toBe("incompleto");
   });
   it("causas que no son de constitución (servidumbre) no generan riesgo OJV", () => {
     const r = evaluatePriority({
       ...base,
       filings: [{ label: "C-9", filedAt: "2026-10-01", matter: "Servidumbre minera", url: null }],
     });
-    expect(r.level).toBe("libre_indicativo");
+    expect(r.level).toBe("incompleto");
   });
   it("ordena por fecha de ingreso judicial y marca las anteriores a la propia", () => {
     const r = evaluatePriority({
@@ -72,6 +72,26 @@ describe("evaluatePriority", () => {
 });
 
 describe("cobertura de fuentes", () => {
+  it("un catastro sin cruces no acredita disponibilidad", () => {
+    expect(evaluatePriority(base).level).toBe("incompleto");
+    expect(evaluatePriority(base).reasons.join(" ")).toContain("cobertura histórica parcial");
+  });
+  it("preserva incluso un cruce geométrico anterior a la ventana reciente", () => {
+    const result = evaluatePriority({
+      ...base,
+      bulletins: [
+        {
+          label: "A",
+          publishedAt: "2018-01-01",
+          distanceKm: null,
+          insideGeometry: true,
+          url: null,
+        },
+      ],
+    });
+    expect(result.level).toBe("condicionado");
+    expect(result.claims[0].label).toBe("A");
+  });
   it("no declara libre cuando falla SERNAGEOMIN", () => {
     expect(evaluatePriority({ ...base, sernageomin: null }).level).toBe("incompleto");
   });

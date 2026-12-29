@@ -1,15 +1,20 @@
-"""Lee avisos desde una carpeta de PDF que ya están en el computador, sin descargar nada.
+"""Revisa PDF locales por CVE sin descargas.
 
-Sirve para la historia del Boletín (desde 2017) una vez que el Diario Oficial entregue los archivos o autorice
-su descarga. Cada PDF se llama como su CVE: `2867032.pdf`. Usa los mismos lectores y las mismas exigencias que
-la lectura diaria, y deja un directorio por mes con el formato de `data/boletin-cl`.
+Cada mes conserva un índice, los resultados del lector diario y una bitácora privada
+de huellas y versiones. Un error de extracción no detiene los otros documentos.
 """
+
 import argparse
+import hashlib
+import io
 import json
+import sqlite3
 from collections import defaultdict
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
-import boletin_utm
+import boletin_consenso as consenso
+import boletin_utm as utm
 from boletin_utm import SALIDAS, exigir, generar, guardar
 from project_bom_layer import PDF
 
@@ -29,85 +34,220 @@ def meses(archivo, desde=None, hasta=None):
 def indice_del_mes(rutas):
     ediciones, avisos, vistos = [], [], set()
     for ruta in rutas:
-        datos = json.loads(ruta.read_text(encoding="utf-8"))
-        exigir(datos["version"] == 1 and datos["fuente"] == "bom-cl")
-        ediciones += datos["ediciones"]
-        avisos += datos["avisos"]
-    for a in avisos:
-        exigir(a["cve"] not in vistos)
-        vistos.add(a["cve"])
-    return dict(version=1, fuente="bom-cl", actualizado=max(e["fecha"] for e in ediciones), ediciones=ediciones, avisos=avisos)
+        fecha, filas, recuento = utm.indice(ruta)
+        numero = ruta.stem[11:]
+        exigir(
+            ruta.name == f"{fecha.isoformat()}-{numero}.json" and recuento == {(fecha, numero): len(filas)}
+        )
+        exigir(not vistos.intersection(filas))
+        vistos.update(filas)
+        ediciones.append(dict(fecha=fecha.isoformat(), numero=numero, cantidad=len(filas)))
+        avisos.extend(filas.values())
+    return dict(
+        version=1, fuente="bom-cl", actualizado=ediciones[-1]["fecha"], ediciones=ediciones, avisos=avisos
+    )
+
+
+def contenido(archivo):
+    if archivo.is_symlink() or not archivo.is_file():
+        raise FileNotFoundError(archivo.stem)
+    with archivo.open("rb") as f:
+        datos = f.read(MAX_PDF + 1)
+    exigir(0 < len(datos) <= MAX_PDF)
+    return datos
+
+
+def extraer(datos):
+    from pypdf import PdfReader
+
+    pdf = PdfReader(io.BytesIO(datos))
+    exigir(0 < len(pdf.pages) <= 12)
+    paginas = []
+    for pagina in pdf.pages:
+        texto = pagina.extract_text()
+        # Una página escaneada podría contener una rectificación.
+        exigir(texto and texto.strip())
+        paginas.append(texto)
+        exigir(sum(map(len, paginas)) + len(paginas) - 1 <= 512 * 1024)
+    return "\n".join(paginas)
 
 
 def lector_local(carpeta):
-    """Texto de un PDF de la carpeta. Falla si no está: queda pendiente, no como leído sin resultado."""
     def leer_pdf(url):
         ruta = PDF.fullmatch(url)
         exigir(ruta)
-        archivo = carpeta / f"{ruta[3]}.pdf"
-        if not archivo.is_file() or archivo.is_symlink():
-            raise FileNotFoundError(ruta[3])
-        exigir(archivo.stat().st_size <= MAX_PDF)
-        from pypdf import PdfReader
-        pdf = PdfReader(archivo)
-        exigir(len(pdf.pages) <= 12)
-        texto = "\n".join(p.extract_text() or "" for p in pdf.pages)
-        exigir(len(texto) <= 512 * 1024)
-        return texto
+        return extraer(contenido(carpeta / f"{ruta[3]}.pdf"))
+
     return leer_pdf
 
 
+def interpretar(aviso, texto):
+    """Aísla el CVE para que el lector diario nunca reutilice resultados de otro original."""
+    _, numero = utm.identidad(aviso)
+    cve, tipo, fecha = aviso["cve"], aviso["tipo"], aviso["fecha"]
+    nombre, fuente = SALIDAS[tipo]
+    with TemporaryDirectory() as temporal:
+        tmp = Path(temporal).resolve()
+        guardar(
+            tmp / "recientes.json",
+            dict(
+                version=1,
+                fuente="bom-cl",
+                actualizado=fecha,
+                ediciones=[dict(fecha=fecha, numero=numero, cantidad=1)],
+                avisos=[aviso],
+            ),
+        )
+        generar(tmp, tipo=tipo, leer_pdf=lambda _: texto)
+        candidatos = utm.leer(tmp / nombre, fuente)["candidatos"]
+        fichas = utm.leer(tmp / nombre.replace("-utm", "-tramites"), "bom-cl-tramites")["avisos"]
+    ficha = fichas.get(cve, {})
+    if "sin_datum" in ficha:
+        normal = consenso.limpiar(texto)
+        _, husos = consenso.referencias(normal)
+        if len(husos) > 1 or not husos <= {18, 19} or consenso._NORTE.search(normal):
+            ficha["conflicto"] = True
+        elif husos:
+            ficha["huso_declarado"] = husos.pop()
+    return candidatos[0]["candidato"] if candidatos else None, ficha
+
+
+def revisar(aviso, datos, bitacora, leer_pdf, cuenta):
+    cve = aviso["cve"]
+    ruta = bitacora / f"{cve}.json"
+    anterior = utm.leer(ruta, "bom-cl-lectura") if ruta.exists() else None
+    clave = dict(
+        sha256=hashlib.sha256(datos).hexdigest(),
+        lector=utm.LECTOR,
+        version_ficha=utm.FICHA,
+        tipo=aviso["tipo"],
+        pdf=aviso["pdf"],
+    )
+    if anterior and anterior["clave"] == clave:
+        return anterior
+    cuenta["intentos"] += 1
+    try:
+        texto = leer_pdf(aviso["pdf"]) if leer_pdf else extraer(datos)
+        exigir(texto and texto.strip() and len(texto) <= 512 * 1024)
+    except (MemoryError, ImportError):
+        raise
+    except Exception:
+        # Solo se aísla la extracción. Una escritura fallida no puede parecer un PDF ilegible.
+        cuenta["errores"] += 1
+        return None
+    candidato, ficha = interpretar(aviso, texto)
+    if anterior:
+        # Archivar sin texto ni originales. Cambiar de huella no resuelve una contradicción.
+        previo = anterior["ficha"]
+        if (
+            previo.get("conflicto")
+            or (anterior["candidato"] is not None and anterior["candidato"] != candidato)
+            or ("sin_datum" in previo and previo["sin_datum"] != ficha.get("sin_datum"))
+            or ("huso_declarado" in previo and previo["huso_declarado"] != ficha.get("huso_declarado"))
+        ):
+            ficha["conflicto"] = True
+        sello = hashlib.sha256(ruta.read_bytes()).hexdigest()
+        guardar(bitacora / f"{cve}-{sello}.json", anterior)
+    registro = dict(version=1, fuente="bom-cl-lectura", clave=clave, candidato=candidato, ficha=ficha)
+    guardar(ruta, registro)
+    return registro
+
+
 def procesar(archivo, carpeta, salida, desde=None, hasta=None, *, leer_pdf=None):
-    """Un resumen por mes. Los meses sin ningún PDF en la carpeta se informan y no se crean."""
-    leer_pdf = leer_pdf or lector_local(carpeta)
-    presentes = {p.stem for p in carpeta.glob("*.pdf")}
+    """Reconstruye cada mes desde sus lecturas verificadas, incluso si un PDF se retiró."""
     resumen = {}
     for mes, rutas in meses(archivo, desde, hasta).items():
         datos = indice_del_mes(rutas)
-        faltan = {a["cve"] for a in datos["avisos"]} - presentes
-        cuenta = dict(avisos=len(datos["avisos"]), con_pdf=len(datos["avisos"]) - len(faltan))
-        resumen[mes] = cuenta
-        if not cuenta["con_pdf"]:
-            continue
         destino = salida / mes
-        destino.mkdir(parents=True, exist_ok=True)
-        guardar_indice(destino / "recientes.json", datos)
-        for tipo in SALIDAS:
-            if not any(a["tipo"] == tipo and a["cve"] in presentes for a in datos["avisos"]):
-                # Sin documentos de esta clase: un archivo vacío, para que la lista de dudosos los cuente.
-                if not (destino / SALIDAS[tipo][0]).exists():
-                    guardar(destino / SALIDAS[tipo][0], dict(version=1, fuente=SALIDAS[tipo][1],
-                                                            actualizado=datos["actualizado"], candidatos=[]))
+        bitacora = destino / "lecturas"
+        exigir(not destino.is_symlink() and not bitacora.is_symlink())
+        cuenta = dict(avisos=len(datos["avisos"]), con_pdf=0)
+        resumen[mes] = cuenta
+        resultados = {}
+        for aviso in datos["avisos"]:
+            cve = aviso["cve"]
+            try:
+                original = contenido(carpeta / f"{cve}.pdf")
+            except (OSError, ValueError):
                 continue
-            r = generar(destino, tipo=tipo, atraso=boletin_utm.MAX_FILAS, leer_pdf=leer_pdf, pausa=lambda _: None)
-            cuenta[tipo] = {k: r[k] for k in ("intentos", "errores", "candidatos")}
+            cuenta["con_pdf"] += 1
+            bitacora.mkdir(parents=True, exist_ok=True)
+            cifras = cuenta.setdefault(aviso["tipo"], dict(intentos=0, errores=0, candidatos=0, conflictos=0))
+            lectura = revisar(aviso, original, bitacora, leer_pdf, cifras)
+            if lectura:
+                resultados[cve] = (aviso, lectura)
+        if not destino.exists():
+            continue
+        guardar(destino / "recientes.json", datos)
+        for tipo, (nombre, fuente) in SALIDAS.items():
+            candidatos, fichas, vistos = [], {}, []
+            for cve, (aviso, r) in resultados.items():
+                if aviso["tipo"] != tipo:
+                    continue
+                fichas[cve] = r["ficha"]
+                if r["ficha"].get("conflicto"):
+                    cuenta[tipo]["conflictos"] += 1
+                elif r["candidato"]:
+                    candidatos.append(
+                        dict(
+                            cve=cve,
+                            fecha=aviso["fecha"],
+                            pdf=aviso["pdf"],
+                            candidato=utm.geometria(r["candidato"]),
+                        )
+                    )
+                    cuenta[tipo]["candidatos"] += 1
+                    continue
+                vistos.append(cve)
+            guardar(
+                destino / nombre,
+                dict(version=1, fuente=fuente, actualizado=datos["actualizado"], candidatos=candidatos),
+            )
+            guardar(
+                destino / nombre.replace("-utm", "-tramites"),
+                dict(version=1, fuente="bom-cl-tramites", avisos=fichas),
+            )
+            guardar(
+                destino / nombre.replace("-utm", "-revisados"),
+                dict(version=1, fuente="bom-cl-revisados", lector=utm.LECTOR, cves=sorted(vistos)),
+            )
     return resumen
 
 
-def guardar_indice(ruta, datos):
-    contenido = json.dumps(datos, ensure_ascii=False, separators=(",", ":")) + "\n"
-    exigir(len(contenido.encode()) <= boletin_utm.MAX_BYTES)
-    ruta.write_text(contenido, encoding="utf-8")
-
-
 def cobertura(archivo, inventario=None):
-    """Lo que falta por año: ediciones del inventario oficial sin índice y avisos indexados."""
-    archivadas, avisos = defaultdict(int), defaultdict(int)
-    for ruta in (archivo / "ediciones").glob("*.json"):
-        archivadas[ruta.name[:4]] += 1
-        avisos[ruta.name[:4]] += len(json.loads(ruta.read_text(encoding="utf-8"))["avisos"])
-    total = defaultdict(int)
-    if inventario:
-        for linea in inventario.read_text(encoding="utf-8").splitlines()[1:]:
-            total[linea[:4]] += 1
-    return {a: dict(ediciones=total.get(a), con_indice=archivadas[a], avisos=avisos[a]) for a in sorted({*total, *archivadas})}
+    """El cotejo nacional comparte el verificador de fechas, números y huellas del histórico."""
+    if inventario is None:
+        resultado = {}
+        for mes, rutas in meses(archivo).items():
+            datos = indice_del_mes(rutas)
+            fila = resultado.setdefault(mes[:4], dict(ediciones=None, con_indice=0, avisos=0))
+            fila["con_indice"] += len(datos["ediciones"])
+            fila["avisos"] += len(datos["avisos"])
+        return resultado
+    from motor_boletin import historico
+
+    db = sqlite3.connect(":memory:")
+    try:
+        db.executescript(historico.ESQUEMA)
+        historico.cargar_indice(db, archivo, inventario, "consulta-local")
+        return {
+            ano: dict(
+                ediciones=total, con_indice=coinciden, faltantes=faltan, adicionales=otras, avisos=avisos
+            )
+            for ano, total, coinciden, faltan, otras, avisos in db.execute(
+                """SELECT substr(mes,1,4), sum(inventariadas), sum(cotejadas), sum(faltantes),
+                          sum(adicionales), sum(avisos) FROM cobertura GROUP BY 1 ORDER BY 1"""
+            )
+        }
+    finally:
+        db.close()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archivo", type=Path, help="copia de la rama data/boletin-cl")
     parser.add_argument("carpeta", type=Path, nargs="?", help="carpeta con los PDF, uno por CVE")
-    parser.add_argument("salida", type=Path, nargs="?")
+    parser.add_argument("salida", type=Path, nargs="?", help="directorio privado, fuera de la rama de datos")
     parser.add_argument("--desde", help="mes AAAA-MM")
     parser.add_argument("--hasta", help="mes AAAA-MM")
     parser.add_argument("--inventario", type=Path)

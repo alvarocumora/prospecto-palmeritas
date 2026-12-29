@@ -4,6 +4,7 @@ on:
     paths:
       - ".github/workflows/boletin-backfill.yml"
       - "scripts/boletin-backfill.mjs"
+      - "scripts/motor_boletin/inventario.json"
       - "scripts/boletin-archivo.mjs"
       - "scripts/boletin-catalogo.mjs"
       - "scripts/boletin-seed.mjs"
@@ -72,7 +73,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Recuperar hasta un mes de ediciones aún no archivadas
+      - name: Recuperar hasta 31 ediciones pendientes en una ventana de 90 días
         id: seed
         env:
           MES: ${{ inputs.mes }}
@@ -145,9 +146,9 @@ jobs:
         run: |
           node --experimental-strip-types --input-type=module <<'JS'
           import { readFileSync, appendFileSync } from "node:fs";
-          import { seleccionarPendientes } from "./scripts/boletin-backfill.mjs";
+          import { leerInventario, seleccionarPendientes } from "./scripts/boletin-backfill.mjs";
           const catalogo = JSON.parse(readFileSync("archivo/catalogo.json", "utf8"));
-          const csv = readFileSync("config/boletin-seed/catalogo-2026-12-23.csv", "utf8");
+          const csv = leerInventario("config/boletin-seed/catalogo-2026-12-23.csv");
           const { cobertura: c } = seleccionarPendientes(csv, catalogo);
           appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
             "## Cobertura después de publicar",

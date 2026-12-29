@@ -17,6 +17,7 @@ import {
   Printer,
   ExternalLink,
 } from "lucide-react";
+import { BulletinCoveragePanel } from "@/features/catastro-public/BulletinCoveragePanel";
 import { BulletinLayer } from "@/features/catastro-public/BulletinLayer";
 import {
   CatastroWorkbench,
@@ -994,6 +995,12 @@ function NationalCatastroMap() {
                   setShowBulletin((v) => !v);
                 }}
               />
+            )}
+
+            {pais === "CL" && (
+              <div className="px-3 pb-2">
+                <BulletinCoveragePanel compact />
+              </div>
             )}
 
             {/* Filtros */}

@@ -1,105 +1,48 @@
-# Avisos del Boletín que el lector no pudo ubicar
+# Veta Catastro · Avisos del Boletín pendientes de revisión
 
-El lector diario dibuja solo los avisos que entiende por completo. Antes de este cambio, los demás no aparecían en
-ninguna parte: un lugar con avisos sin ubicar se veía igual que uno sin avisos.
+El [archivo histórico](boletin-motor.md) decide el estado de cada CVE. La alerta territorial sirve para revisar documentos. Un aviso ausente del mapa puede seguir en la cola de pendientes. Ninguno de estos controles acredita la disponibilidad del terreno o la vigencia de un derecho.
 
-Nada de lo que sigue descarga documentos. Trabaja con lo ya guardado en `data/boletin-cl` o con PDF que estén en una
-carpeta del computador.
+## Reconstrucción sin conexión
 
-## Medición
-
-Copia de `data/boletin-cl` del 28-12-2026, 16:35 UTC: 90 días, 49 ediciones, todos los avisos leídos.
-
-| Tipo          | Avisos    | Ubicados  | No dicen el datum | No entendidos |
-| ------------- | --------- | --------- | ----------------- | ------------- |
-| Pedimento     | 2.323     | 1.855     | 284               | 184           |
-| Manifestación | 1.574     | 1.078     | 228               | 268           |
-| Mensura       | 872       | 585       | 178               | 109           |
-| **Total**     | **4.769** | **3.518** | **690**           | **561**       |
-
-El motivo fino de cada rechazo no se guarda. Los registros de ejecución muestran los más repetidos: terreno sin
-rectángulo en torno al punto, acto o punto medio ambiguo, superficie que no coincide y linderos que no son correlativos.
-
-|                                              | Antes | Después |
-| -------------------------------------------- | ----- | ------- |
-| Avisos sin ubicar que se informan            | 0     | 1.251   |
-| De ellos, con las comunas donde pueden estar | 0     | 1.250   |
-| De ellos, con sus posiciones posibles        | 0     | 690     |
-
-El aviso restante solo trae la región, y vale para todas sus comunas.
-
-## Lista por comuna: `scripts/avisos_dudosos.py`
+Con Python 3.12 y una copia de Git limpia con todo el historial de la rama `data/boletin-cl`, ejecutar desde la raíz del código. La carpeta de salida debe ser nueva y estar fuera del archivo.
 
 ```sh
-python3 scripts/avisos_dudosos.py COPIA_DE_LA_RAMA dudosos.json --comunas
+python -B scripts/avisos_cobertura.py ../archivo ../corte
+python -B scripts/avisos_lote.py ../archivo --inventario config/boletin-seed/catalogo-2026-12-23.csv
+python -B scripts/avisos_dudosos.py ../archivo ../recientes-dudosos.json --comunas
 ```
 
-- La comuna sale del juzgado de la causa (`config/avisos-lugares.json`). Sin juzgado, vale toda la provincia; sin
-  provincia, toda la región. Ante la duda se nombran más comunas, no menos.
-- Un aviso sin datum lleva el mismo terreno en PSAD56 y en WGS84. El huso se deduce de la región que nombra el índice;
-  si calzan los dos, van los dos. Contrastado con los 3.518 avisos ubicados: el huso que declara el aviso estuvo siempre
-  entre los deducidos, y fue el único en 3.424.
-- No escribe nombres, titulares ni texto de los avisos.
-- `.github/workflows/avisos-dudosos.yml` publica la lista en `data/boletin-cl`. Nace apagado: se enciende con la variable
-  `AVISOS_DUDOSOS_ENABLED=true`.
+- El primer comando coteja por fecha, edición y huella. Genera el histórico y una fila por pendiente en `pendientes-territorio.jsonl`. Este detalle y la base SQLite son para revisión privada. El archivo público `cobertura.json` solo contiene agregados, fechas y límites.
+- El segundo comando cuenta las ediciones adicionales por separado. El tercero es una vista de la ventana reciente de 90 días. Nunca se debe usar su total como cobertura histórica.
+- En el [corte de datos del 29 de diciembre de 2026](https://github.com/alvarocumora/prospecto-palmeritas/tree/bac6335b679f73e24bece2a8cfba1780dbe04679) hay 34.580 avisos en 452 ediciones. Se cotejaron 450 de las 1.907 inventariadas al 23 de diciembre y dos son posteriores. Quedan 1.457 ediciones por incorporar. Falta además el inventario del 1 de enero al 2 de julio de 2017. La última fecha publicada en esta copia es el 28 de diciembre.
+- De los 30.902 avisos pendientes, 29.501 carecen de lectura registrada, 810 tienen datum sin resolver y 591 siguen sin ubicar tras la lectura. Las 3.678 geometrías restantes son referenciales. La incorporación de índices por sí sola no resuelve los PDF.
+- El juzgado puede ampliar el ámbito del índice y sirve para ordenar la revisión. Cada CVE puede estar en varias comunas. Sumar una sola vez los casos de `sin_territorio` a cualquier consulta local. No sumar comunas para estimar el total nacional. Si una comuna no aparece, mantener la advertencia.
+- Las hipótesis de posición no acreditan el datum. Respetar el huso expreso y revisar la etapa del expediente y el [artículo 16 del Reglamento del Código de Minería](https://www.bcn.cl/leychile/navegar?idNorma=7227). Una lectura fallida no prueba una omisión. Los casos australes que pueden requerir SAD69 quedan sin dibujo hasta verificar la transformación.
 
-## Historia desde 2017: `scripts/avisos_lote.py`
+## Operación
 
-Lee por meses una carpeta de PDF llamados como su CVE, con los mismos lectores y exigencias del día a día. Se puede
-interrumpir y retomar: lo que no tiene PDF queda como «sin leer».
+El flujo `avisos-dudosos.yml` comprueba los casos de regresión, reconstruye el corte y publica el agregado en la rama de datos tras integrar cambios y cuatro veces al día. No descarga PDF ni llama a un proveedor de IA. Respeta el bloqueo global `BOM_GIT_ENABLED=false` y permite detener solo este agregado mediante `BOM_COBERTURA_ENABLED=false`. La lista detallada de la ventana reciente en `dudosos.json` sigue desactivada salvo que se configure `AVISOS_DUDOSOS_ENABLED=true`. El envío a Git se hace sin forzar. Una corrida fallida exige revisar la fecha de la última copia.
+
+El portal consulta el resumen nacional y filtra las comunas localmente. El cruce con una concesión conocida conserva prioridad. En ausencia de coincidencias se mantiene el estado sin confirmar. El Boletín no incluye presentaciones aún sin publicar. Los pedimentos, manifestaciones y solicitudes de mensura archivados no cubren todas las actuaciones posteriores.
+
+## Lectura de documentos autorizados
 
 ```sh
-python3 scripts/avisos_lote.py COPIA_DE_LA_RAMA CARPETA_CON_PDF SALIDA --desde 2017-07 --hasta 2017-12
+python -B scripts/avisos_lote.py ../archivo ../originales ../lecturas --desde 2017-07 --hasta 2017-12
+python -B scripts/avisos_ia.py ../originales
 ```
 
-No incluye descarga. El [`robots.txt` del Diario Oficial](https://www.diariooficial.interior.gob.cl/robots.txt), leído el
-28-12-2026, excluye las publicaciones de la sección del Boletín de Minería, así que los archivos deben llegar por
-autorización o entrega del propio Diario Oficial.
+Cada original debe llamarse como su CVE. El lector usa pypdf y guarda las huellas por archivo, la versión del lector y el registro anterior cuando hay cambios. La carpeta de lecturas es privada. Las páginas ilegibles, contradicciones, archivos retirados y resultados parciales necesitan revisión. El proceso de propuestas no escribe geometrías públicas.
 
-## Segunda lectura con IA: `scripts/avisos_ia.py`
+La segunda orden solo estima. El envío de texto requiere la opción explícita de envío, presupuesto positivo y reserva suficiente. Verificar las tarifas y los límites del proveedor antes de usarlo. La reserva local no garantiza el cargo final. Un escaneo completo nunca se adjunta. Ante páginas incompletas o CVE discordantes, revisar localmente. Dos propuestas de escaneo requieren también una transcripción independiente cotejada con el CVE. Revisar siempre las fuentes y la confidencialidad de los fragmentos.
 
-La IA copia las medidas y el programa decide. Una lectura se acepta solo si:
+La automatización de documentos originales depende del canal de acceso acordado con el [Diario Oficial](https://www.diariooficial.interior.gob.cl/condiciones/). El flujo de recuperación histórica trabaja con índices.
 
-1. las hectáreas calzan con los lados o con el perímetro;
-2. cada cifra está escrita en el aviso y en la cita que entrega la IA;
-3. el aviso nombra datum y huso sin contradicción (la IA nunca los elige);
-4. el lugar cae en la región del aviso.
+## Pruebas
 
-Un documento escaneado no tiene texto para comprobar: exige dos lecturas independientes iguales.
+```sh
+python -B -m unittest discover -s tests/boletin -p 'test_avisos*.py'
+python -B -m unittest discover -s scripts/motor_boletin
+```
 
-### Muestra
-
-| Muestra                                            | Bien leídos | Bien descartados | No leídos | Mal ubicados |
-| -------------------------------------------------- | ----------- | ---------------- | --------- | ------------ |
-| 20 textos con redacción del Boletín, lector actual | 3 de 11     | 8 de 9           | 8         | 1            |
-| 20 textos, IA con comprobación                     | 9 de 11     | 9 de 9           | 2         | 0            |
-| 14 inscripciones escaneadas, IA con comprobación   | 14 de 14    | -                | 0         | 0            |
-
-- Los 20 textos usan frases del Boletín con cifras inventadas, elegidas por difíciles. No representan la proporción real.
-- «Bien leído» incluye dos avisos sin datum, con sus medidas correctas y sin ubicarlos.
-- Los dos no leídos por la IA: lados en kilómetros, y un perímetro que el recorte cortaba al final (el lector actual sí lo lee). Ambos corregidos después; el
-  primero ya pasa y el segundo no se volvió a leer con IA.
-- La muestra se leyó sin usar la API de pago.
-- **Falta probar con los 561 avisos reales no entendidos**: su texto no se guarda.
-
-### Costo
-
-`python3 scripts/avisos_ia.py CARPETA` estima el costo sin enviar nada. Para gastar hay que pedirlo con `--enviar` y un
-`--tope-usd`. Estimación para 561 avisos, por lotes, con tokens supuestos (se miden con una primera tanda chica):
-
-| Modelo            | Todos con texto | Todos escaneados |
-| ----------------- | --------------- | ---------------- |
-| claude-opus-5-6   | US$ 7,97        | US$ 30,29        |
-| claude-sonnet-5-6 | US$ 3,98        | US$ 15,15        |
-| claude-haiku-5-5  | US$ 0,20        | US$ 0,76         |
-
-Al proveedor van solo los tramos con medidas, sin RUT ni correos. Un nombre escrito al lado de una medida puede ir
-incluido. Los escaneados van completos.
-
-## Dos fallas del lector actual, sin corregir aquí
-
-- «Datum WGS84 (SIRGAS-Chile)» se rechaza como referencia contradictoria. Pasa en `boletin_consenso.referencias`.
-- «El terreno se ubica a 500 metros al Norte del punto de interés» se lee como centrado en el punto. Pasa en
-  `boletin_consenso.leer`; la segunda lectura ya lo descarta.
-
-Van aparte porque un cambio en esos archivos hace que las pruebas automáticas descarguen PDF.
+Las pruebas incluyen los 13 riesgos de la auditoría y un control válido. Los casos son sintéticos. Para medir precisión con originales, contrastar también avisos ya ubicados, cubrir distintos años y zonas y registrar las diferencias con las fuentes oficiales. Un contraste con MINFO requiere acceso autorizado.

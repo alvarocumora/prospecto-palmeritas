@@ -23,7 +23,6 @@ const TONE: Record<string, string> = {
   ocupado: "border-destructive text-destructive",
   riesgo_ojv: "border-accent-brand text-accent-brand",
   condicionado: "border-im-gold text-im-gold",
-  libre_indicativo: "border-hairline text-content",
 };
 
 export function PriorityCheckPanel({

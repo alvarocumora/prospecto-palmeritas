@@ -12,6 +12,7 @@ import {
   FileDown,
 } from "lucide-react";
 import { generateHolderProfilePdf } from "@/lib/pdf/holder-profile";
+import { BulletinCoveragePanel } from "@/features/catastro-public/BulletinCoveragePanel";
 import { PriorityCheckPanel } from "@/features/catastro-priority/PriorityCheckPanel";
 import { LegalAlertsFeed } from "@/components/ops/LegalAlertsFeed";
 import { useProjects } from "@/hooks/useProjects";
@@ -154,9 +155,11 @@ function BoletinModule() {
         </div>
       </div>
 
+      <BulletinCoveragePanel />
+
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-        <Stat label="Publicaciones totales" value={String(bulletins.length)} />
+        <Stat label="Publicaciones del portal" value={String(bulletins.length)} />
         <Stat
           label="Alertas no leídas"
           value={String(unreadAlerts.length)}

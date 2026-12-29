@@ -1,22 +1,52 @@
-name: Avisos del Boletín sin ubicar
-
-# Forma `dudosos.json` con lo que ya está en `data/boletin-cl`. No consulta el Diario Oficial ni abre ningún PDF.
-# Nace apagado: solo corre si la variable AVISOS_DUDOSOS_ENABLED del repositorio vale `true`.
+name: Cobertura de Veta y avisos sin ubicar
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/avisos-dudosos.yml"
+      - "scripts/avisos_*.py"
+      - "tests/boletin/test_avisos*.py"
+      - "scripts/motor_boletin/**"
+      - "config/avisos-lugares.json"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/avisos-dudosos.yml"
+      - "scripts/avisos_*.py"
+      - "scripts/motor_boletin/**"
+      - "config/avisos-lugares.json"
   schedule:
-    - cron: "20 15,23 * * *"
+    - cron: "20 5,11,17,23 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  publicar:
-    if: >-
-      github.repository == 'alvarocumora/prospecto-palmeritas' && github.ref == 'refs/heads/main' &&
-      vars.AVISOS_DUDOSOS_ENABLED == 'true'
+  verificar:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -B -m unittest discover -s tests/boletin -p 'test_avisos*.py'
+      - run: python -B -m unittest discover -s scripts/motor_boletin
+      - name: Cotejar sin guardar documentos en el PR
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          git clone --quiet --no-tags --single-branch --branch data/boletin-cl https://github.com/alvarocumora/prospecto-palmeritas.git "$RUNNER_TEMP/archivo"
+          python -B scripts/avisos_cobertura.py "$RUNNER_TEMP/archivo" "$RUNNER_TEMP/corte"
+  publicar:
+    needs: verificar
+    if: >-
+      github.repository == 'alvarocumora/prospecto-palmeritas' && github.ref == 'refs/heads/main' &&
+      github.event_name != 'pull_request' && vars.BOM_GIT_ENABLED != 'false' &&
+      vars.BOM_COBERTURA_ENABLED != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     concurrency:
       group: publicar-boletin-cl
       cancel-in-progress: false
@@ -26,20 +56,34 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: actions/checkout@v4
         with:
           ref: data/boletin-cl
           path: archivo
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python3 -m unittest discover -s tests/boletin -p test_avisos_dudosos.py
-      - name: Guardar la lista
+      - name: Revisar todas las ediciones y publicar solo agregados
+        env:
+          LISTA_RECIENTE: ${{ vars.AVISOS_DUDOSOS_ENABLED }}
         run: |
-          python3 scripts/avisos_dudosos.py archivo archivo/dudosos.json
+          set -euo pipefail
+          if [[ "$(git -C archivo rev-parse --is-shallow-repository)" == true ]]; then
+            git -C archivo fetch --no-tags --unshallow origin refs/heads/data/boletin-cl
+          fi
+          python -B scripts/avisos_cobertura.py archivo "$RUNNER_TEMP/corte"
+          test ! -L archivo/cobertura.json
+          cp "$RUNNER_TEMP/corte/cobertura.json" archivo/cobertura.json
+          git -C archivo add -- cobertura.json
+          if [[ "$LISTA_RECIENTE" == true ]]; then
+            python -B scripts/avisos_dudosos.py archivo archivo/dudosos.json
+            git -C archivo add -- dudosos.json
+          fi
           cd archivo
-          git add -- dudosos.json
           if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
+          git diff --cached --name-only | while IFS= read -r ruta; do
+            [[ "$ruta" == cobertura.json || "$ruta" == dudosos.json ]] || exit 1
+          done
           git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
-            commit -m "Boletín · avisos sin ubicar por comuna"
+            commit -m "Boletín · actualizar el control de cobertura de Veta"
           git push origin HEAD:refs/heads/data/boletin-cl
