@@ -152,7 +152,29 @@ class Cruce(unittest.TestCase):
         self.assertEqual(r["id_concesion"], "147785")
         self.assertNotIn("HITAN", str(r))
         self.assertEqual(r["patente"], "sin_verificar")
-        consultar.side_effect = [[{"attributes": atributos}], TimeoutError()]
+        consultar.side_effect = [
+            [{"attributes": atributos}],
+            TimeoutError(),
+            TimeoutError(),
+            TimeoutError(),
+        ]
         r = leer("renuncia")
         self.assertEqual(r["estado"], "catastro_pendiente")
         self.assertNotIn("comuna", r)
+
+    @patch("time.sleep")
+    def test_reintentos(self, pausa):
+        from unittest.mock import Mock
+        from urllib.error import HTTPError
+
+        def error(codigo):
+            return HTTPError("https://example.org", codigo, "", {}, None)
+
+        consulta = Mock(side_effect=[error(500), TimeoutError(), b"ok"])
+        self.assertEqual(actos.reintentar(consulta), b"ok")
+        self.assertEqual(consulta.call_count, 3)
+        for codigo, cantidad in [(503, 3), (403, 1), (429, 1)]:
+            intento = Mock(side_effect=error(codigo))
+            with self.assertRaises(HTTPError):
+                actos.reintentar(intento)
+            self.assertEqual(intento.call_count, cantidad)

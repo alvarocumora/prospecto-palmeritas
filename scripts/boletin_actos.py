@@ -13,6 +13,7 @@ import unicodedata
 from datetime import date
 from html import unescape
 from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
+from urllib.error import HTTPError, URLError
 from urllib.request import build_opener
 
 import actos_inscripcion
@@ -28,7 +29,25 @@ ENLACE = re.compile(
 )
 
 
+def reintentar(consulta, *args):
+    """Solo lecturas idempotentes. Un error definitivo conserva el lote previo."""
+    for intento in range(3):
+        try:
+            return consulta(*args)
+        except (OSError, URLError) as error:
+            if intento == 2 or (
+                isinstance(error, HTTPError)
+                and error.code not in {408, 500, 502, 503, 504}
+            ):
+                raise
+            time.sleep(3 * 2**intento)
+
+
 def leer(url, limite=6000000):
+    return reintentar(_descargar, url, limite)
+
+
+def _descargar(url, limite):
     with build_opener(NoRedirect()).open(url, timeout=20) as res:
         datos = res.read(limite + 1)
         if res.status != 200 or not datos or len(datos) > limite:
@@ -197,6 +216,26 @@ def segunda_lectura(fila, texto):
     """Nunca sustituir un rol presente, ni elegir una concesión de una nómina."""
     if fila["tipo"] == "remate" or ETIQUETA.search(texto) or TODOS.search(texto):
         return
+    if os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
+        # Conteos de fórmulas legales para evaluar cobertura sin registrar texto de avisos.
+        palabras = (
+            "COMUNA",
+            "UBICADA",
+            "DENOMINADA",
+            "CONCESION",
+            "FOJAS",
+            "INSCRITA",
+            "DESCUBRIMIENTOS",
+            "CONSERVADOR",
+            "SITUADA",
+            "REGISTRO",
+            "NOMBRE",
+        )
+        print(
+            "Indicadores",
+            fila["tipo"],
+            {k: texto.split().count(k) for k in palabras if k in texto.split()},
+        )
     datos = actos_inscripcion.extraer(texto)
     # El texto extraído se usa en memoria. El JSON sólo conserva qué campos había.
     fila["campos_detectados"] = [
@@ -208,7 +247,8 @@ def segunda_lectura(fila, texto):
     try:
         candidatos = []
         for vista in VISTAS:
-            respuesta = catastro.consultar(
+            respuesta = reintentar(
+                catastro.consultar,
                 vista,
                 [datos["nombre"]],
                 [datos] if datos.get("numero") and datos.get("anio") else [],
