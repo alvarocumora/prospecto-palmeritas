@@ -31,23 +31,12 @@ const watch = (page, label) => {
     if (/hydrat|did not match/i.test(m.text())) errors.push(`${label}: ${m.text().slice(0, 400)}`);
   });
 };
-const shot = async (page, name, options = {}) => {
-  await page.screenshot({
+const shot = (page, name, options = {}) =>
+  page.screenshot({
     path: path.join(output, `${name}.png`),
     animations: "disabled",
     ...options,
   });
-  const j = await page.screenshot({
-    type: "jpeg",
-    quality: 62,
-    scale: "css",
-    animations: "disabled",
-    ...options,
-  }); // TEMP
-  j.toString("base64")
-    .match(/.{1,3000}/g)
-    .forEach((l, i) => console.log(`IMG|${name}|${i}|${l}`)); // TEMP
-};
 
 async function openMaps(page) {
   for (const id of ["example-ridge", "example-valley"]) {
