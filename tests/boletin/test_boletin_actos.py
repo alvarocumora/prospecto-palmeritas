@@ -118,3 +118,63 @@ class Cruce(unittest.TestCase):
                 lambda u: (enlace if "subseccion" in u else portada).encode(),
             )
             self.assertEqual(datos["1234567"], (tipo, URL))
+
+    @patch("time.sleep")
+    @patch.object(actos.catastro, "validar", side_effect=lambda filas, v: filas)
+    @patch.object(actos.catastro, "consultar")
+    @patch.object(actos, "documento")
+    def test_rescate_sin_publicar_identificadores_del_texto(
+        self, pdf, consultar, validar, pausa
+    ):
+        texto = (
+            'CONCESION MINERA DENOMINADA "HITAN 5", UBICADA EN LA COMUNA DE DIEGO DE ALMAGRO, '
+            "INSCRITA A FOJAS 1763 N° 1232 DEL REGISTRO DE DESCUBRIMIENTOS DEL ANO 1998."
+        )
+        pdf.return_value = ("a" * 64, texto)
+        atributos = dict(
+            NOMBRE="HITAN 5",
+            COMUNA="DIEGO DE ALMAGRO",
+            FOJAS="1763",
+            NRO_INSCRIPCION="1232",
+            ANO_INSCRIPCION="1998",
+            ID_CONCESION="147785",
+        )
+        consultar.return_value = [{"attributes": atributos}]
+
+        def leer(tipo):
+            return actos.procesar("2026-12-29", "44635", {"1234567": (tipo, URL)})[
+                "avisos"
+            ][0]
+
+        self.assertNotIn("comuna", leer("remate"))
+        consultar.assert_not_called()
+        r = leer("prorroga")
+        self.assertEqual(r["id_concesion"], "147785")
+        self.assertNotIn("HITAN", str(r))
+        self.assertEqual(r["patente"], "sin_verificar")
+        consultar.side_effect = [
+            [{"attributes": atributos}],
+            TimeoutError(),
+            TimeoutError(),
+            TimeoutError(),
+        ]
+        r = leer("renuncia")
+        self.assertEqual(r["estado"], "catastro_pendiente")
+        self.assertNotIn("comuna", r)
+
+    @patch("time.sleep")
+    def test_reintentos(self, pausa):
+        from unittest.mock import Mock
+        from urllib.error import HTTPError
+
+        def error(codigo):
+            return HTTPError("https://example.org", codigo, "", {}, None)
+
+        consulta = Mock(side_effect=[error(500), TimeoutError(), b"ok"])
+        self.assertEqual(actos.reintentar(consulta), b"ok")
+        self.assertEqual(consulta.call_count, 3)
+        for codigo, cantidad in [(503, 3), (403, 1), (429, 1)]:
+            intento = Mock(side_effect=error(codigo))
+            with self.assertRaises(HTTPError):
+                actos.reintentar(intento)
+            self.assertEqual(intento.call_count, cantidad)

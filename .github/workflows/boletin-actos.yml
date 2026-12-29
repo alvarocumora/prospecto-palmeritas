@@ -4,6 +4,10 @@ on:
     paths:
       - .github/workflows/boletin-actos.yml
       - scripts/boletin_actos.py
+      - scripts/actos_inscripcion.py
+      - tests/boletin/test_actos_inscripcion.py
+      - scripts/patentes_tgr.py
+      - tests/boletin/test_patentes_tgr.py
       - tests/boletin/test_boletin_actos.py
   workflow_dispatch:
   schedule:
@@ -31,6 +35,8 @@ jobs:
             /recientes.json
           sparse-checkout-cone-mode: false
       - run: python3 -m unittest discover -s tests/boletin -p test_boletin_actos.py
+      - run: python3 -m unittest discover -s tests/boletin -p test_actos_inscripcion.py
+      - run: python3 -m unittest discover -s tests/boletin -p test_patentes_tgr.py
       - run: python3 scripts/boletin_actos.py
       - uses: actions/upload-artifact@v4
         with:
