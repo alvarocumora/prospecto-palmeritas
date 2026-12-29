@@ -14,3 +14,11 @@ Los PDF se descargan en memoria desde el Diario Oficial y se comprueba el CVE de
 ## Patentes
 
 La [Tesorería General de la República](https://tgr.gob.cl/patentes-mineras/) ofrece «Generar Certificado por ROL» y [consulta de formularios por rol](https://tgr.gob.cl/tramites-tgr/consulta-formularios-de-pago-por-rol/). La comprobación requiere revisar el rol, período y contenido del certificado. Este proceso no accede a cuentas ni automatiza esa consulta. Todo aviso conserva `patente=sin_verificar`, incluso cuando figura en una nómina de remate.
+
+## Segunda lectura por inscripción minera
+
+Para renuncias, prórrogas y sentencias con CVE verificado y sin rol minero reconocible se busca una única concesión nombrada junto a la comuna del terreno. Quedan excluidas las nóminas de remate y las referencias contradictorias. Una dirección de notificación o la sede del juzgado no bastan.
+
+El campo `campos_detectados` indica qué datos se reconocieron, sin guardar sus valores extraídos. Con nombre y comuna se consultan ambas vistas. Si también constan fojas, número y año, se busca además el asiento. Se exige concordancia de los cinco datos y el mismo ID en las dos vistas para `unico` con `metodo=nombre_comuna_inscripcion`. Cuando falta la inscripción y las vistas coinciden en una sola concesión, `candidato_sin_inscripcion` queda para revisión sin ID ni comuna publicados. Una respuesta truncada o una consulta fallida impide publicar el lote.
+
+La [consulta asistida en Tesorería](patentes-tgr.md) se ejecuta aparte con el rol validado y el período que interesa. No se usa automáticamente el año del aviso.

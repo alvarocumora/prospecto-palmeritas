@@ -15,6 +15,8 @@ from html import unescape
 from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
 from urllib.request import build_opener
 
+import actos_inscripcion
+import boletin_catastro as catastro
 from boletin_catastro import SERVICIO, VISTAS
 from project_bom_layer import NoRedirect, PDF
 from review_bom_pdf import verified
@@ -191,6 +193,40 @@ def extraer(texto, patron=MINERO):
     }
 
 
+def segunda_lectura(fila, texto):
+    """Nunca sustituir un rol presente, ni elegir una concesión de una nómina."""
+    if fila["tipo"] == "remate" or ETIQUETA.search(texto) or TODOS.search(texto):
+        return
+    datos = actos_inscripcion.extraer(texto)
+    # El texto extraído se usa en memoria. El JSON sólo conserva qué campos había.
+    fila["campos_detectados"] = [
+        k for k in ("nombre", "comuna", "fojas", "numero", "anio") if datos.get(k)
+    ]
+    if not datos.get("comuna") or not catastro.nombre(datos.get("nombre")):
+        return
+    fila["metodo"] = "nombre_comuna_inscripcion"
+    try:
+        candidatos = []
+        for vista in VISTAS:
+            respuesta = catastro.consultar(
+                vista,
+                [datos["nombre"]],
+                [datos] if datos.get("numero") and datos.get("anio") else [],
+            )
+            candidatos.extend(
+                dict(f["attributes"], _vista=vista)
+                for f in catastro.validar(respuesta, vista)
+            )
+    except Exception as error:
+        print("Vista incompleta", fila["cve"], type(error).__name__)
+        fila["estado"] = "catastro_pendiente"
+        return
+    resultado = actos_inscripcion.cotejar(datos, candidatos)
+    fila["estado"] = resultado["estado"]
+    if resultado["estado"] == "unico":
+        fila.update(comuna=resultado["comuna"], id_concesion=resultado["id_concesion"])
+
+
 def procesar(fecha, numero, avisos):
     filas = []
     derechos = {}
@@ -224,6 +260,7 @@ def procesar(fecha, numero, avisos):
         roles = extraer(texto)
         if not roles:
             fila["estado"] = "sin_rol_explicito"
+            segunda_lectura(fila, texto)
             continue
         if (
             len(roles) > 1
@@ -256,6 +293,7 @@ def main():
     logging.disable(logging.CRITICAL)
     salida = Path("salida")
     salida.mkdir(exist_ok=True)
+    campos = Counter()
     cuenta = {t: Counter() for t in ACTOS}
     with open("archivo/recientes.json") as archivo:
         ediciones = json.load(archivo)["ediciones"][:3]
@@ -291,6 +329,7 @@ def main():
         informe = procesar(fecha, numero, avisos)
         print(fecha, len(avisos), "avisos")
         for fila in informe["avisos"]:
+            campos.update(fila.get("campos_detectados", []))
             cuenta[fila["tipo"]][fila["estado"]] += 1
             for d in fila.get("derechos", []):
                 print(
@@ -312,6 +351,7 @@ def main():
         (salida / f"{fecha}-{numero}.json").write_text(
             json.dumps(informe, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
         )
+    print("Campos en la segunda lectura", dict(campos))
     for tipo, estados in cuenta.items():
         print(tipo, sum(estados.values()), dict(estados))
     if fallas:
