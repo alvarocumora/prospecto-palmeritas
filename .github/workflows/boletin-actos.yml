@@ -20,4 +20,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 -m pip install pypdf==6.21.4
+      - uses: actions/checkout@v4
+        with:
+          ref: data/boletin-cl
+          path: archivo
+          persist-credentials: false
+          sparse-checkout: |
+            /recientes.json
+          sparse-checkout-cone-mode: false
       - run: python3 scripts/boletin_actos.py
