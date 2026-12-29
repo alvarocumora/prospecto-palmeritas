@@ -38,6 +38,9 @@ export const supplierSheetUrl = (token: string) => publicUrl(`/ficha-proveedor/$
  */
 export const verifyShareUrl = (token: string) => publicUrl(`/verificar/ficha/${token}`);
 
+/** Link privado de una revisión registral para el cliente (página en inglés). */
+export const reviewUrl = (token: string) => publicUrl(`/review/${token}`);
+
 export const projectSheetUrl = (token: string) => publicUrl(`/proyecto/${token}`);
 
 /** Link canónico para verificación pública de cumplimiento NI 43-101. */

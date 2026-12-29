@@ -63,6 +63,7 @@ export type WorkspaceTab = {
   exact?: boolean;
   capability?: ProjectCapability;
   hideForInvestor?: boolean;
+  superAdminOnly?: boolean;
 };
 
 export type WorkspaceEntry = {
@@ -115,6 +116,7 @@ export const WORKSPACE_NAV: WorkspaceEntry[] = [
       { label: "Watchlist", to: "/catastro/app/watchlist" },
       { label: "Oportunidades IA", to: "/dashboard/opportunities" },
       { label: "Capas GIS", to: "/dashboard/marketplace" },
+      { label: "Revisiones registrales", to: "/dashboard/revisiones", superAdminOnly: true },
     ],
   },
   {
