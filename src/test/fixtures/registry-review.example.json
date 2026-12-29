@@ -1,0 +1,1004 @@
+{
+  "format": "geocapitals-registry-review/1",
+  "client": {
+    "title": "Example Ridge and Example Valley",
+    "preparedFor": "Example Client, Inc.",
+    "attention": "Attention: Example Reader",
+    "date": "2025-01-15",
+    "intro": "Invented review used to test this page. It is not about any real project.",
+    "source": {
+      "name": "Example cadastre",
+      "readOn": "2025-01-15",
+      "updatedOn": "2024-12-01",
+      "relief": "Relief: NASA SRTM."
+    },
+    "projects": [
+      {
+        "key": "example-ridge",
+        "name": "Example Ridge",
+        "place": "Fictional district, for testing only",
+        "finding": "The project was filed first. A second holder filed over the same 900 hectares 45 days later.",
+        "body": [
+          "This is invented content. It exists so the page can be tested without loading any real review.",
+          "The concessions, holders, dates and national IDs on this page do not correspond to any real project."
+        ],
+        "groups": [
+          {
+            "key": "own",
+            "holder": "Example Holder One SpA",
+            "label": "EXAMPLE",
+            "type": "Exploration",
+            "status": "Granted",
+            "role": "project",
+            "filed": "2024-01-10",
+            "labelAt": [-69.85455, -26.939164]
+          },
+          {
+            "key": "over",
+            "holder": "Compañía Minera de Ejemplo con un Nombre Bastante Largo Limitada",
+            "label": "NORTH, Holder Two",
+            "type": "Exploration",
+            "status": "Granted",
+            "role": "overlap",
+            "filed": "2024-02-24",
+            "note": "These five cover the 900 hectares of the project."
+          },
+          {
+            "key": "next",
+            "holder": "Compañía Minera de Ejemplo con un Nombre Bastante Largo Limitada",
+            "label": "NORTH, Holder Two",
+            "type": "Exploration",
+            "status": "Granted",
+            "role": "adjacent",
+            "filed": "2024-02-24",
+            "labelAt": [-69.86465, -26.910268]
+          }
+        ],
+        "concessions": [
+          {
+            "name": "EXAMPLE 1",
+            "id": "000073517-0",
+            "group": "own",
+            "hectares": 300,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.8697, -26.95],
+                  [-69.8596, -26.95],
+                  [-69.8596, -26.92291],
+                  [-69.8697, -26.92291],
+                  [-69.8697, -26.95]
+                ]
+              ]
+            },
+            "tag": "1",
+            "expires": "2029-01-08"
+          },
+          {
+            "name": "EXAMPLE 2",
+            "id": "000058548-0",
+            "group": "own",
+            "hectares": 300,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.8596, -26.95],
+                  [-69.8495, -26.95],
+                  [-69.8495, -26.92291],
+                  [-69.8596, -26.92291],
+                  [-69.8596, -26.95]
+                ]
+              ]
+            },
+            "tag": "2",
+            "expires": "2029-01-08"
+          },
+          {
+            "name": "EXAMPLE 3",
+            "id": "000099370-0",
+            "group": "own",
+            "hectares": 300,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.8495, -26.95],
+                  [-69.8394, -26.95],
+                  [-69.8394, -26.92291],
+                  [-69.8495, -26.92291],
+                  [-69.8495, -26.95]
+                ]
+              ]
+            },
+            "tag": "3",
+            "expires": "2029-01-08"
+          },
+          {
+            "name": "EXAMPLE NORTH 11",
+            "id": "000080739-0",
+            "group": "over",
+            "hectares": 300,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.8798, -26.95],
+                  [-69.8495, -26.95],
+                  [-69.8495, -26.94097],
+                  [-69.8798, -26.94097],
+                  [-69.8798, -26.95]
+                ]
+              ]
+            },
+            "tag": "11",
+            "expires": "2029-03-27"
+          },
+          {
+            "name": "EXAMPLE NORTH 12",
+            "id": "000099583-0",
+            "group": "over",
+            "hectares": 300,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.8798, -26.94097],
+                  [-69.8495, -26.94097],
+                  [-69.8495, -26.93194],
+                  [-69.8798, -26.93194],
+                  [-69.8798, -26.94097]
+                ]
+              ]
+            },
+            "tag": "12",
+            "expires": "2029-03-27"
+          },
+          {
+            "name": "EXAMPLE NORTH 13",
+            "id": "000038062-0",
+            "group": "over",
+            "hectares": 300,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.8798, -26.93194],
+                  [-69.8495, -26.93194],
+                  [-69.8495, -26.92291],
+                  [-69.8798, -26.92291],
+                  [-69.8798, -26.93194]
+                ]
+              ]
+            },
+            "tag": "13",
+            "expires": "2029-03-27"
+          },
+          {
+            "name": "EXAMPLE NORTH 14",
+            "id": "000066395-0",
+            "group": "over",
+            "hectares": 300,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.8495, -26.95],
+                  [-69.8192, -26.95],
+                  [-69.8192, -26.94097],
+                  [-69.8495, -26.94097],
+                  [-69.8495, -26.95]
+                ]
+              ]
+            },
+            "tag": "14",
+            "expires": "2029-03-27"
+          },
+          {
+            "name": "EXAMPLE NORTH 15",
+            "id": "000088620-0",
+            "group": "over",
+            "hectares": 300,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.8495, -26.94097],
+                  [-69.8192, -26.94097],
+                  [-69.8192, -26.93194],
+                  [-69.8495, -26.93194],
+                  [-69.8495, -26.94097]
+                ]
+              ]
+            },
+            "tag": "15",
+            "expires": "2029-03-27"
+          },
+          {
+            "name": "EXAMPLE NORTH 21",
+            "id": "000032070-0",
+            "group": "next",
+            "hectares": 300,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.9101, -26.95],
+                  [-69.8798, -26.95],
+                  [-69.8798, -26.94097],
+                  [-69.9101, -26.94097],
+                  [-69.9101, -26.95]
+                ]
+              ]
+            },
+            "tag": "21",
+            "expires": "2029-03-28"
+          },
+          {
+            "name": "EXAMPLE NORTH 22",
+            "id": "000079391-0",
+            "group": "next",
+            "hectares": 300,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.9101, -26.94097],
+                  [-69.8798, -26.94097],
+                  [-69.8798, -26.93194],
+                  [-69.9101, -26.93194],
+                  [-69.9101, -26.94097]
+                ]
+              ]
+            },
+            "tag": "22",
+            "expires": "2029-03-28"
+          },
+          {
+            "name": "EXAMPLE NORTH 23",
+            "id": "000020152-0",
+            "group": "next",
+            "hectares": 300,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.9101, -26.93194],
+                  [-69.8798, -26.93194],
+                  [-69.8798, -26.92291],
+                  [-69.9101, -26.92291],
+                  [-69.9101, -26.93194]
+                ]
+              ]
+            },
+            "tag": "23",
+            "expires": "2029-03-28"
+          },
+          {
+            "name": "EXAMPLE NORTH 24",
+            "id": "000079944-0",
+            "group": "next",
+            "hectares": 300,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.8798, -26.92291],
+                  [-69.8495, -26.92291],
+                  [-69.8495, -26.91388],
+                  [-69.8798, -26.91388],
+                  [-69.8798, -26.92291]
+                ]
+              ]
+            },
+            "tag": "24",
+            "expires": "2029-03-28"
+          },
+          {
+            "name": "EXAMPLE NORTH 25",
+            "id": "000077529-0",
+            "group": "next",
+            "hectares": 300,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.8798, -26.91388],
+                  [-69.8495, -26.91388],
+                  [-69.8495, -26.90485],
+                  [-69.8798, -26.90485],
+                  [-69.8798, -26.91388]
+                ]
+              ]
+            },
+            "tag": "25",
+            "expires": "2029-03-28"
+          }
+        ],
+        "timeline": {
+          "title": "How the ground came open",
+          "intro": "Invented sequence with three close dates, which is the hardest case to lay out.",
+          "from": "2023-01-01",
+          "to": "2024-09-01",
+          "bands": [
+            {
+              "from": "2023-01-01",
+              "to": "2023-09-01",
+              "tone": "former",
+              "label": "Earlier concessions"
+            },
+            {
+              "from": "2023-09-01",
+              "to": "2024-01-10",
+              "tone": "open",
+              "label": "Open ground"
+            },
+            {
+              "from": "2024-01-10",
+              "to": "2024-09-01",
+              "tone": "project",
+              "label": "EXAMPLE on file"
+            }
+          ],
+          "events": [
+            {
+              "date": "2023-02-01",
+              "label": "February 1, 2023",
+              "text": "The auction list is published with the annual fee unpaid.",
+              "tone": "former"
+            },
+            {
+              "date": "2023-09-01",
+              "label": "September 1, 2023",
+              "text": "The court declares the ground open.",
+              "tone": "open"
+            },
+            {
+              "date": "2023-09-12",
+              "label": "September 12, 2023",
+              "text": "The decision is certified as final and the order is sent to the Registrar and to the cadastre.",
+              "tone": "open"
+            },
+            {
+              "date": "2023-10-05",
+              "label": "October 5, 2023",
+              "text": "The order is sent.",
+              "tone": "open"
+            },
+            {
+              "date": "2024-01-10",
+              "label": "January 10, 2024",
+              "text": "EXAMPLE 1, 2 and 3 are filed.",
+              "tone": "project"
+            },
+            {
+              "date": "2024-02-24",
+              "label": "February 24, 2024",
+              "text": "Holder Two files over the same ground.",
+              "tone": "other"
+            },
+            {
+              "date": null,
+              "label": "Date not seen",
+              "text": "The Registrar cancels the earlier registrations. To be verified.",
+              "tone": "neutral"
+            }
+          ]
+        },
+        "toVerify": [
+          {
+            "title": "Cancellation at the Registrar",
+            "text": "The date has not been seen."
+          },
+          {
+            "title": "The full list",
+            "text": "The list of concessions with ID and holder is needed to complete the match."
+          }
+        ]
+      },
+      {
+        "key": "example-valley",
+        "name": "Example Valley",
+        "place": "Fictional district, for testing only",
+        "finding": "Four granted concessions are the base of the project. The announced list is not matched yet.",
+        "body": ["Invented content for a narrow strip of small concessions beside large ones."],
+        "groups": [
+          {
+            "key": "small",
+            "holder": "Example Holder Three SpA",
+            "label": "Holder Three",
+            "type": "Exploitation",
+            "status": "Granted",
+            "role": "project",
+            "labelAt": [-69.90909, -26.945485],
+            "labelTo": [-69.89697, -26.945485]
+          },
+          {
+            "key": "proc",
+            "holder": "Example Holder Three SpA",
+            "label": "VALLEY I, II",
+            "type": "Exploration",
+            "status": "In process",
+            "role": "project",
+            "labelAt": [-69.90909, -26.87776],
+            "labelTo": [-69.89596, -26.87776]
+          },
+          {
+            "key": "rel",
+            "holder": "Example Holder Four SpA",
+            "label": "VALLEY 1/42",
+            "type": "Exploitation",
+            "status": "Granted",
+            "role": "related",
+            "labelAt": [-69.87071, -26.90485],
+            "note": "It is not known whether it is part of the project.",
+            "labelTo": [-69.88283, -26.90485]
+          },
+          {
+            "key": "ov",
+            "holder": "Example Person Five",
+            "label": "ONE to THREE",
+            "type": "Exploration",
+            "status": "Granted",
+            "role": "overlap",
+            "filed": "2024-10-28",
+            "labelAt": [-69.87071, -26.93194],
+            "labelTo": [-69.87475, -26.93194]
+          },
+          {
+            "key": "nd",
+            "holder": "Example Holder Six SpA",
+            "label": "NOT DRAWN 1/40",
+            "type": "Exploitation",
+            "status": "In process",
+            "role": "overlap",
+            "note": "Not drawn on the map."
+          }
+        ],
+        "concessions": [
+          {
+            "name": "SMALL 1/20",
+            "id": "000048372-0",
+            "group": "small",
+            "hectares": 100,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.9, -26.95],
+                  [-69.8899, -26.95],
+                  [-69.8899, -26.94097],
+                  [-69.9, -26.94097],
+                  [-69.9, -26.95]
+                ]
+              ]
+            }
+          },
+          {
+            "name": "SMALL 21/38",
+            "id": "000050475-0",
+            "group": "small",
+            "hectares": 90,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.9, -26.94097],
+                  [-69.89394, -26.94097],
+                  [-69.89394, -26.927425],
+                  [-69.9, -26.927425],
+                  [-69.9, -26.94097]
+                ]
+              ]
+            }
+          },
+          {
+            "name": "SMALL 39",
+            "id": "000049896-0",
+            "group": "small",
+            "hectares": 8,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.88586, -26.927425],
+                  [-69.88384, -26.927425],
+                  [-69.88384, -26.923813],
+                  [-69.88586, -26.923813],
+                  [-69.88586, -26.927425]
+                ]
+              ]
+            }
+          },
+          {
+            "name": "SMALL 40/47",
+            "id": "000049268-0",
+            "group": "small",
+            "hectares": 68,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.8899, -26.948194],
+                  [-69.88485, -26.948194],
+                  [-69.88485, -26.935913],
+                  [-69.8899, -26.935913],
+                  [-69.8899, -26.948194]
+                ]
+              ]
+            }
+          },
+          {
+            "name": "VALLEY I",
+            "id": "000049866-0",
+            "group": "proc",
+            "hectares": 200,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.9, -26.88679],
+                  [-69.8899, -26.88679],
+                  [-69.8899, -26.86873],
+                  [-69.9, -26.86873],
+                  [-69.9, -26.88679]
+                ]
+              ]
+            },
+            "expires": "2028-05-03"
+          },
+          {
+            "name": "VALLEY II",
+            "id": "000084520-0",
+            "group": "proc",
+            "hectares": 200,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.8899, -26.88679],
+                  [-69.8798, -26.88679],
+                  [-69.8798, -26.86873],
+                  [-69.8899, -26.86873],
+                  [-69.8899, -26.88679]
+                ]
+              ]
+            },
+            "expires": "2028-01-25"
+          },
+          {
+            "name": "VALLEY 1/42",
+            "id": "000074908-0",
+            "group": "rel",
+            "hectares": 520,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.9, -26.92291],
+                  [-69.8798, -26.92291],
+                  [-69.8798, -26.89582],
+                  [-69.9, -26.89582],
+                  [-69.9, -26.92291]
+                ],
+                [
+                  [-69.89394, -26.91388],
+                  [-69.89394, -26.90485],
+                  [-69.88586, -26.90485],
+                  [-69.88586, -26.91388],
+                  [-69.89394, -26.91388]
+                ]
+              ]
+            }
+          },
+          {
+            "name": "ONE",
+            "id": "000073686-0",
+            "group": "ov",
+            "hectares": 300,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.90505, -26.954515],
+                  [-69.87475, -26.954515],
+                  [-69.87475, -26.945485],
+                  [-69.90505, -26.945485],
+                  [-69.90505, -26.954515]
+                ]
+              ]
+            },
+            "expires": "2029-03"
+          },
+          {
+            "name": "TWO",
+            "id": "000030923-0",
+            "group": "ov",
+            "hectares": 300,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.90505, -26.945485],
+                  [-69.87475, -26.945485],
+                  [-69.87475, -26.936455],
+                  [-69.90505, -26.936455],
+                  [-69.90505, -26.945485]
+                ]
+              ]
+            }
+          },
+          {
+            "name": "THREE",
+            "id": "000082898-0",
+            "group": "ov",
+            "hectares": 1500,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.90505, -26.936455],
+                  [-69.87475, -26.936455],
+                  [-69.87475, -26.891305],
+                  [-69.90505, -26.891305],
+                  [-69.90505, -26.936455]
+                ]
+              ]
+            }
+          },
+          {
+            "name": "NOT DRAWN 1/40",
+            "id": "000073235-0",
+            "group": "nd",
+            "hectares": 400,
+            "geometry": null
+          }
+        ],
+        "toVerify": [
+          {
+            "title": "VALLEY I and II",
+            "text": "The cadastre shows them as in process but already gives expiry dates."
+          }
+        ]
+      }
+    ],
+    "upcoming": {
+      "title": "Dates to keep in view",
+      "from": "2027-01-01",
+      "to": "2029-03-01",
+      "bands": [
+        {
+          "from": "2027-01-01",
+          "to": "2028-01-08",
+          "tone": "neutral"
+        },
+        {
+          "from": "2028-01-08",
+          "to": "2028-07-08",
+          "tone": "project",
+          "label": "Extension"
+        },
+        {
+          "from": "2028-07-08",
+          "to": "2029-03-01",
+          "tone": "neutral"
+        }
+      ],
+      "events": [
+        {
+          "date": "2027-03-01",
+          "label": "March 2027",
+          "text": "Annual fee.",
+          "tone": "open"
+        },
+        {
+          "date": "2028-01-08",
+          "label": "January 8, 2028",
+          "text": "The extension window opens.",
+          "tone": "project"
+        },
+        {
+          "date": "2029-01-08",
+          "label": "January 8, 2029",
+          "text": "EXAMPLE 1, 2 and 3 expire.",
+          "tone": "project"
+        }
+      ]
+    },
+    "read": "Nothing. This is an example.",
+    "notSeen": "Everything. This is an example.",
+    "disclaimer": "Example data. Not a real review."
+  },
+  "internal": {
+    "source": {
+      "name": "Example cadastre",
+      "readOn": "2025-01-15",
+      "updatedOn": "2024-12-01",
+      "relief": "Relief: NASA SRTM."
+    },
+    "projects": [
+      {
+        "key": "int-example-valley",
+        "name": "Example Valley",
+        "place": "Fictional district, for testing only",
+        "finding": "Four granted concessions are the base of the project. The announced list is not matched yet.",
+        "body": ["Invented content for a narrow strip of small concessions beside large ones."],
+        "groups": [
+          {
+            "key": "small",
+            "holder": "Example Holder Three SpA",
+            "label": "Holder Three",
+            "type": "Exploitation",
+            "status": "Granted",
+            "role": "project",
+            "labelAt": [-69.90909, -26.945485],
+            "labelTo": [-69.89697, -26.945485]
+          },
+          {
+            "key": "proc",
+            "holder": "Example Holder Three SpA",
+            "label": "VALLEY I, II",
+            "type": "Exploration",
+            "status": "In process",
+            "role": "project",
+            "labelAt": [-69.90909, -26.87776],
+            "labelTo": [-69.89596, -26.87776]
+          },
+          {
+            "key": "rel",
+            "holder": "Example Holder Four SpA",
+            "label": "VALLEY 1/42",
+            "type": "Exploitation",
+            "status": "Granted",
+            "role": "related",
+            "labelAt": [-69.87071, -26.90485],
+            "note": "It is not known whether it is part of the project.",
+            "labelTo": [-69.88283, -26.90485]
+          },
+          {
+            "key": "ov",
+            "holder": "Example Person Five",
+            "label": "ONE to THREE",
+            "type": "Exploration",
+            "status": "Granted",
+            "role": "overlap",
+            "filed": "2024-10-28",
+            "labelAt": [-69.87071, -26.93194],
+            "labelTo": [-69.87475, -26.93194]
+          },
+          {
+            "key": "nd",
+            "holder": "Example Holder Six SpA",
+            "label": "NOT DRAWN 1/40",
+            "type": "Exploitation",
+            "status": "In process",
+            "role": "overlap",
+            "note": "Not drawn on the map."
+          }
+        ],
+        "concessions": [
+          {
+            "name": "SMALL 1/20",
+            "id": "000048372-0",
+            "group": "small",
+            "hectares": 100,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.9, -26.95],
+                  [-69.8899, -26.95],
+                  [-69.8899, -26.94097],
+                  [-69.9, -26.94097],
+                  [-69.9, -26.95]
+                ]
+              ]
+            }
+          },
+          {
+            "name": "SMALL 21/38",
+            "id": "000050475-0",
+            "group": "small",
+            "hectares": 90,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.9, -26.94097],
+                  [-69.89394, -26.94097],
+                  [-69.89394, -26.927425],
+                  [-69.9, -26.927425],
+                  [-69.9, -26.94097]
+                ]
+              ]
+            }
+          },
+          {
+            "name": "SMALL 39",
+            "id": "000049896-0",
+            "group": "small",
+            "hectares": 8,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.88586, -26.927425],
+                  [-69.88384, -26.927425],
+                  [-69.88384, -26.923813],
+                  [-69.88586, -26.923813],
+                  [-69.88586, -26.927425]
+                ]
+              ]
+            }
+          },
+          {
+            "name": "SMALL 40/47",
+            "id": "000049268-0",
+            "group": "small",
+            "hectares": 68,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.8899, -26.948194],
+                  [-69.88485, -26.948194],
+                  [-69.88485, -26.935913],
+                  [-69.8899, -26.935913],
+                  [-69.8899, -26.948194]
+                ]
+              ]
+            }
+          },
+          {
+            "name": "VALLEY I",
+            "id": "000049866-0",
+            "group": "proc",
+            "hectares": 200,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.9, -26.88679],
+                  [-69.8899, -26.88679],
+                  [-69.8899, -26.86873],
+                  [-69.9, -26.86873],
+                  [-69.9, -26.88679]
+                ]
+              ]
+            },
+            "expires": "2028-05-03"
+          },
+          {
+            "name": "VALLEY II",
+            "id": "000084520-0",
+            "group": "proc",
+            "hectares": 200,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.8899, -26.88679],
+                  [-69.8798, -26.88679],
+                  [-69.8798, -26.86873],
+                  [-69.8899, -26.86873],
+                  [-69.8899, -26.88679]
+                ]
+              ]
+            },
+            "expires": "2028-01-25"
+          },
+          {
+            "name": "VALLEY 1/42",
+            "id": "000074908-0",
+            "group": "rel",
+            "hectares": 520,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.9, -26.92291],
+                  [-69.8798, -26.92291],
+                  [-69.8798, -26.89582],
+                  [-69.9, -26.89582],
+                  [-69.9, -26.92291]
+                ],
+                [
+                  [-69.89394, -26.91388],
+                  [-69.89394, -26.90485],
+                  [-69.88586, -26.90485],
+                  [-69.88586, -26.91388],
+                  [-69.89394, -26.91388]
+                ]
+              ]
+            }
+          },
+          {
+            "name": "ONE",
+            "id": "000073686-0",
+            "group": "ov",
+            "hectares": 300,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.90505, -26.954515],
+                  [-69.87475, -26.954515],
+                  [-69.87475, -26.945485],
+                  [-69.90505, -26.945485],
+                  [-69.90505, -26.954515]
+                ]
+              ]
+            },
+            "expires": "2029-03"
+          },
+          {
+            "name": "TWO",
+            "id": "000030923-0",
+            "group": "ov",
+            "hectares": 300,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.90505, -26.945485],
+                  [-69.87475, -26.945485],
+                  [-69.87475, -26.936455],
+                  [-69.90505, -26.936455],
+                  [-69.90505, -26.945485]
+                ]
+              ]
+            }
+          },
+          {
+            "name": "THREE",
+            "id": "000082898-0",
+            "group": "ov",
+            "hectares": 1500,
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [-69.90505, -26.936455],
+                  [-69.87475, -26.936455],
+                  [-69.87475, -26.891305],
+                  [-69.90505, -26.891305],
+                  [-69.90505, -26.936455]
+                ]
+              ]
+            }
+          },
+          {
+            "name": "NOT DRAWN 1/40",
+            "id": "000073235-0",
+            "group": "nd",
+            "hectares": 400,
+            "geometry": null
+          }
+        ],
+        "toVerify": [
+          {
+            "title": "VALLEY I and II",
+            "text": "The cadastre shows them as in process but already gives expiry dates."
+          }
+        ]
+      }
+    ],
+    "notes": [
+      {
+        "title": "INTERNAL-ONLY note",
+        "text": "INTERNAL-ONLY-MARKER: this text must never reach the shared page."
+      }
+    ],
+    "tables": [
+      {
+        "title": "INTERNAL-ONLY table",
+        "columns": ["Name", "Hectares"],
+        "rows": [
+          ["EXAMPLE 1", 300],
+          ["EXAMPLE 2", null]
+        ]
+      }
+    ]
+  }
+}

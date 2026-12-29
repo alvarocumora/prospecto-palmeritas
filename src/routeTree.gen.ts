@@ -65,6 +65,7 @@ import { Route as OperacionTokenRouteImport } from './routes/operacion.$token'
 import { Route as ProveedorTokenRouteImport } from './routes/proveedor.$token'
 import { Route as ProyectoTokenRouteImport } from './routes/proyecto.$token'
 import { Route as ProyectosListingIdRouteImport } from './routes/proyectos.$listingId'
+import { Route as ReviewTokenRouteImport } from './routes/review.$token'
 import { Route as RfqsIndexRouteImport } from './routes/rfqs.index'
 import { Route as ServiciosLegalMineroRouteImport } from './routes/servicios.legal-minero'
 import { Route as TerminalCapitalRaiseRouteImport } from './routes/terminal.capital-raise'
@@ -129,6 +130,7 @@ import { Route as AuthenticatedDashboardProveedorRouteImport } from './routes/_a
 import { Route as AuthenticatedDashboardQaqcRouteImport } from './routes/_authenticated.dashboard.qaqc'
 import { Route as AuthenticatedDashboardQpsRouteImport } from './routes/_authenticated.dashboard.qps'
 import { Route as AuthenticatedDashboardReportsRouteImport } from './routes/_authenticated.dashboard.reports'
+import { Route as AuthenticatedDashboardRevisionesRouteImport } from './routes/_authenticated.dashboard.revisiones'
 import { Route as AuthenticatedDashboardSamplingRouteImport } from './routes/_authenticated.dashboard.sampling'
 import { Route as AuthenticatedDashboardSat3dRouteImport } from './routes/_authenticated.dashboard.sat3d'
 import { Route as AuthenticatedDashboardSatelliteIntelRouteImport } from './routes/_authenticated.dashboard.satellite-intel'
@@ -175,6 +177,7 @@ import { Route as AuthenticatedDashboardProjectsCompararRouteImport } from './ro
 import { Route as AuthenticatedDashboardProjectsNuevoRouteImport } from './routes/_authenticated.dashboard.projects_.nuevo'
 import { Route as AuthenticatedDashboardProveedoresIndexRouteImport } from './routes/_authenticated.dashboard.proveedores.index'
 import { Route as AuthenticatedDashboardProveedoresIdRouteImport } from './routes/_authenticated.dashboard.proveedores.$id'
+import { Route as AuthenticatedDashboardRevisionesReviewIdRouteImport } from './routes/_authenticated.dashboard.revisiones_.$reviewId'
 import { Route as AuthenticatedDashboardRfqsIndexRouteImport } from './routes/_authenticated.dashboard.rfqs.index'
 import { Route as AuthenticatedDashboardRfqsIdRouteImport } from './routes/_authenticated.dashboard.rfqs.$id'
 import { Route as AuthenticatedDashboardRfqsNuevoRouteImport } from './routes/_authenticated.dashboard.rfqs.nuevo'
@@ -477,6 +480,11 @@ const ProyectosListingIdRoute = ProyectosListingIdRouteImport.update({
   id: '/$listingId',
   path: '/$listingId',
   getParentRoute: () => ProyectosRoute,
+} as any)
+const ReviewTokenRoute = ReviewTokenRouteImport.update({
+  id: '/review/$token',
+  path: '/review/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const RfqsIndexRoute = RfqsIndexRouteImport.update({
   id: '/rfqs/',
@@ -853,6 +861,12 @@ const AuthenticatedDashboardReportsRoute =
     path: '/dashboard/reports',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedDashboardRevisionesRoute =
+  AuthenticatedDashboardRevisionesRouteImport.update({
+    id: '/dashboard/revisiones',
+    path: '/dashboard/revisiones',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedDashboardSamplingRoute =
   AuthenticatedDashboardSamplingRouteImport.update({
     id: '/dashboard/sampling',
@@ -1112,6 +1126,12 @@ const AuthenticatedDashboardProveedoresIdRoute =
     path: '/dashboard/proveedores/$id',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedDashboardRevisionesReviewIdRoute =
+  AuthenticatedDashboardRevisionesReviewIdRouteImport.update({
+    id: '/dashboard/revisiones_/$reviewId',
+    path: '/dashboard/revisiones/$reviewId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedDashboardRfqsIndexRoute =
   AuthenticatedDashboardRfqsIndexRouteImport.update({
     id: '/dashboard/rfqs/',
@@ -1287,6 +1307,7 @@ export interface FileRoutesByFullPath {
   '/proveedor/$token': typeof ProveedorTokenRoute
   '/proyecto/$token': typeof ProyectoTokenRoute
   '/proyectos/$listingId': typeof ProyectosListingIdRoute
+  '/review/$token': typeof ReviewTokenRoute
   '/servicios/legal-minero': typeof ServiciosLegalMineroRoute
   '/terminal/capital-raise': typeof TerminalCapitalRaiseRoute
   '/terminal/market': typeof TerminalMarketRoute
@@ -1353,6 +1374,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/qaqc': typeof AuthenticatedDashboardQaqcRoute
   '/dashboard/qps': typeof AuthenticatedDashboardQpsRoute
   '/dashboard/reports': typeof AuthenticatedDashboardReportsRoute
+  '/dashboard/revisiones': typeof AuthenticatedDashboardRevisionesRoute
   '/dashboard/sampling': typeof AuthenticatedDashboardSamplingRoute
   '/dashboard/sat3d': typeof AuthenticatedDashboardSat3dRoute
   '/dashboard/satellite-intel': typeof AuthenticatedDashboardSatelliteIntelRoute
@@ -1397,6 +1419,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/projects/comparar': typeof AuthenticatedDashboardProjectsCompararRoute
   '/dashboard/projects/nuevo': typeof AuthenticatedDashboardProjectsNuevoRoute
   '/dashboard/proveedores/$id': typeof AuthenticatedDashboardProveedoresIdRoute
+  '/dashboard/revisiones/$reviewId': typeof AuthenticatedDashboardRevisionesReviewIdRoute
   '/dashboard/rfqs/$id': typeof AuthenticatedDashboardRfqsIdRoute
   '/dashboard/rfqs/nuevo': typeof AuthenticatedDashboardRfqsNuevoRoute
   '/dashboard/sourcing/$requestId': typeof AuthenticatedDashboardSourcingRequestIdRoute
@@ -1475,6 +1498,7 @@ export interface FileRoutesByTo {
   '/proveedor/$token': typeof ProveedorTokenRoute
   '/proyecto/$token': typeof ProyectoTokenRoute
   '/proyectos/$listingId': typeof ProyectosListingIdRoute
+  '/review/$token': typeof ReviewTokenRoute
   '/servicios/legal-minero': typeof ServiciosLegalMineroRoute
   '/terminal/capital-raise': typeof TerminalCapitalRaiseRoute
   '/terminal/market': typeof TerminalMarketRoute
@@ -1541,6 +1565,7 @@ export interface FileRoutesByTo {
   '/dashboard/qaqc': typeof AuthenticatedDashboardQaqcRoute
   '/dashboard/qps': typeof AuthenticatedDashboardQpsRoute
   '/dashboard/reports': typeof AuthenticatedDashboardReportsRoute
+  '/dashboard/revisiones': typeof AuthenticatedDashboardRevisionesRoute
   '/dashboard/sampling': typeof AuthenticatedDashboardSamplingRoute
   '/dashboard/sat3d': typeof AuthenticatedDashboardSat3dRoute
   '/dashboard/satellite-intel': typeof AuthenticatedDashboardSatelliteIntelRoute
@@ -1585,6 +1610,7 @@ export interface FileRoutesByTo {
   '/dashboard/projects/comparar': typeof AuthenticatedDashboardProjectsCompararRoute
   '/dashboard/projects/nuevo': typeof AuthenticatedDashboardProjectsNuevoRoute
   '/dashboard/proveedores/$id': typeof AuthenticatedDashboardProveedoresIdRoute
+  '/dashboard/revisiones/$reviewId': typeof AuthenticatedDashboardRevisionesReviewIdRoute
   '/dashboard/rfqs/$id': typeof AuthenticatedDashboardRfqsIdRoute
   '/dashboard/rfqs/nuevo': typeof AuthenticatedDashboardRfqsNuevoRoute
   '/dashboard/sourcing/$requestId': typeof AuthenticatedDashboardSourcingRequestIdRoute
@@ -1665,6 +1691,7 @@ export interface FileRoutesById {
   '/proveedor/$token': typeof ProveedorTokenRoute
   '/proyecto/$token': typeof ProyectoTokenRoute
   '/proyectos/$listingId': typeof ProyectosListingIdRoute
+  '/review/$token': typeof ReviewTokenRoute
   '/servicios/legal-minero': typeof ServiciosLegalMineroRoute
   '/terminal/capital-raise': typeof TerminalCapitalRaiseRoute
   '/terminal/market': typeof TerminalMarketRoute
@@ -1731,6 +1758,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/qaqc': typeof AuthenticatedDashboardQaqcRoute
   '/_authenticated/dashboard/qps': typeof AuthenticatedDashboardQpsRoute
   '/_authenticated/dashboard/reports': typeof AuthenticatedDashboardReportsRoute
+  '/_authenticated/dashboard/revisiones': typeof AuthenticatedDashboardRevisionesRoute
   '/_authenticated/dashboard/sampling': typeof AuthenticatedDashboardSamplingRoute
   '/_authenticated/dashboard/sat3d': typeof AuthenticatedDashboardSat3dRoute
   '/_authenticated/dashboard/satellite-intel': typeof AuthenticatedDashboardSatelliteIntelRoute
@@ -1775,6 +1803,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/projects_/comparar': typeof AuthenticatedDashboardProjectsCompararRoute
   '/_authenticated/dashboard/projects_/nuevo': typeof AuthenticatedDashboardProjectsNuevoRoute
   '/_authenticated/dashboard/proveedores/$id': typeof AuthenticatedDashboardProveedoresIdRoute
+  '/_authenticated/dashboard/revisiones_/$reviewId': typeof AuthenticatedDashboardRevisionesReviewIdRoute
   '/_authenticated/dashboard/rfqs/$id': typeof AuthenticatedDashboardRfqsIdRoute
   '/_authenticated/dashboard/rfqs/nuevo': typeof AuthenticatedDashboardRfqsNuevoRoute
   '/_authenticated/dashboard/sourcing_/$requestId': typeof AuthenticatedDashboardSourcingRequestIdRoute
@@ -1855,6 +1884,7 @@ export interface FileRouteTypes {
     | '/proveedor/$token'
     | '/proyecto/$token'
     | '/proyectos/$listingId'
+    | '/review/$token'
     | '/servicios/legal-minero'
     | '/terminal/capital-raise'
     | '/terminal/market'
@@ -1921,6 +1951,7 @@ export interface FileRouteTypes {
     | '/dashboard/qaqc'
     | '/dashboard/qps'
     | '/dashboard/reports'
+    | '/dashboard/revisiones'
     | '/dashboard/sampling'
     | '/dashboard/sat3d'
     | '/dashboard/satellite-intel'
@@ -1965,6 +1996,7 @@ export interface FileRouteTypes {
     | '/dashboard/projects/comparar'
     | '/dashboard/projects/nuevo'
     | '/dashboard/proveedores/$id'
+    | '/dashboard/revisiones/$reviewId'
     | '/dashboard/rfqs/$id'
     | '/dashboard/rfqs/nuevo'
     | '/dashboard/sourcing/$requestId'
@@ -2043,6 +2075,7 @@ export interface FileRouteTypes {
     | '/proveedor/$token'
     | '/proyecto/$token'
     | '/proyectos/$listingId'
+    | '/review/$token'
     | '/servicios/legal-minero'
     | '/terminal/capital-raise'
     | '/terminal/market'
@@ -2109,6 +2142,7 @@ export interface FileRouteTypes {
     | '/dashboard/qaqc'
     | '/dashboard/qps'
     | '/dashboard/reports'
+    | '/dashboard/revisiones'
     | '/dashboard/sampling'
     | '/dashboard/sat3d'
     | '/dashboard/satellite-intel'
@@ -2153,6 +2187,7 @@ export interface FileRouteTypes {
     | '/dashboard/projects/comparar'
     | '/dashboard/projects/nuevo'
     | '/dashboard/proveedores/$id'
+    | '/dashboard/revisiones/$reviewId'
     | '/dashboard/rfqs/$id'
     | '/dashboard/rfqs/nuevo'
     | '/dashboard/sourcing/$requestId'
@@ -2232,6 +2267,7 @@ export interface FileRouteTypes {
     | '/proveedor/$token'
     | '/proyecto/$token'
     | '/proyectos/$listingId'
+    | '/review/$token'
     | '/servicios/legal-minero'
     | '/terminal/capital-raise'
     | '/terminal/market'
@@ -2298,6 +2334,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/qaqc'
     | '/_authenticated/dashboard/qps'
     | '/_authenticated/dashboard/reports'
+    | '/_authenticated/dashboard/revisiones'
     | '/_authenticated/dashboard/sampling'
     | '/_authenticated/dashboard/sat3d'
     | '/_authenticated/dashboard/satellite-intel'
@@ -2342,6 +2379,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/projects_/comparar'
     | '/_authenticated/dashboard/projects_/nuevo'
     | '/_authenticated/dashboard/proveedores/$id'
+    | '/_authenticated/dashboard/revisiones_/$reviewId'
     | '/_authenticated/dashboard/rfqs/$id'
     | '/_authenticated/dashboard/rfqs/nuevo'
     | '/_authenticated/dashboard/sourcing_/$requestId'
@@ -2419,6 +2457,7 @@ export interface RootRouteChildren {
   OperacionTokenRoute: typeof OperacionTokenRoute
   ProveedorTokenRoute: typeof ProveedorTokenRoute
   ProyectoTokenRoute: typeof ProyectoTokenRoute
+  ReviewTokenRoute: typeof ReviewTokenRoute
   ServiciosLegalMineroRoute: typeof ServiciosLegalMineroRoute
   TerminalSlugRoute: typeof TerminalSlugRoute
   VerificarRefRoute: typeof VerificarRefRoute
@@ -2855,6 +2894,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/proyectos/$listingId'
       preLoaderRoute: typeof ProyectosListingIdRouteImport
       parentRoute: typeof ProyectosRoute
+    }
+    '/review/$token': {
+      id: '/review/$token'
+      path: '/review/$token'
+      fullPath: '/review/$token'
+      preLoaderRoute: typeof ReviewTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/rfqs/': {
       id: '/rfqs/'
@@ -3304,6 +3350,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardReportsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/dashboard/revisiones': {
+      id: '/_authenticated/dashboard/revisiones'
+      path: '/dashboard/revisiones'
+      fullPath: '/dashboard/revisiones'
+      preLoaderRoute: typeof AuthenticatedDashboardRevisionesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/dashboard/sampling': {
       id: '/_authenticated/dashboard/sampling'
       path: '/dashboard/sampling'
@@ -3626,6 +3679,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardProveedoresIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/dashboard/revisiones_/$reviewId': {
+      id: '/_authenticated/dashboard/revisiones_/$reviewId'
+      path: '/dashboard/revisiones/$reviewId'
+      fullPath: '/dashboard/revisiones/$reviewId'
+      preLoaderRoute: typeof AuthenticatedDashboardRevisionesReviewIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/dashboard/rfqs/': {
       id: '/_authenticated/dashboard/rfqs/'
       path: '/dashboard/rfqs'
@@ -3920,6 +3980,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDashboardQaqcRoute: typeof AuthenticatedDashboardQaqcRoute
   AuthenticatedDashboardQpsRoute: typeof AuthenticatedDashboardQpsRoute
   AuthenticatedDashboardReportsRoute: typeof AuthenticatedDashboardReportsRoute
+  AuthenticatedDashboardRevisionesRoute: typeof AuthenticatedDashboardRevisionesRoute
   AuthenticatedDashboardSamplingRoute: typeof AuthenticatedDashboardSamplingRoute
   AuthenticatedDashboardSat3dRoute: typeof AuthenticatedDashboardSat3dRoute
   AuthenticatedDashboardSatelliteIntelRoute: typeof AuthenticatedDashboardSatelliteIntelRoute
@@ -3940,6 +4001,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDashboardProjectsCompararRoute: typeof AuthenticatedDashboardProjectsCompararRoute
   AuthenticatedDashboardProjectsNuevoRoute: typeof AuthenticatedDashboardProjectsNuevoRoute
   AuthenticatedDashboardProveedoresIdRoute: typeof AuthenticatedDashboardProveedoresIdRoute
+  AuthenticatedDashboardRevisionesReviewIdRoute: typeof AuthenticatedDashboardRevisionesReviewIdRoute
   AuthenticatedDashboardRfqsIdRoute: typeof AuthenticatedDashboardRfqsIdRoute
   AuthenticatedDashboardRfqsNuevoRoute: typeof AuthenticatedDashboardRfqsNuevoRoute
   AuthenticatedDashboardSourcingRequestIdRoute: typeof AuthenticatedDashboardSourcingRequestIdRoute
@@ -4020,6 +4082,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardQaqcRoute: AuthenticatedDashboardQaqcRoute,
   AuthenticatedDashboardQpsRoute: AuthenticatedDashboardQpsRoute,
   AuthenticatedDashboardReportsRoute: AuthenticatedDashboardReportsRoute,
+  AuthenticatedDashboardRevisionesRoute: AuthenticatedDashboardRevisionesRoute,
   AuthenticatedDashboardSamplingRoute: AuthenticatedDashboardSamplingRoute,
   AuthenticatedDashboardSat3dRoute: AuthenticatedDashboardSat3dRoute,
   AuthenticatedDashboardSatelliteIntelRoute:
@@ -4051,6 +4114,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
     AuthenticatedDashboardProjectsNuevoRoute,
   AuthenticatedDashboardProveedoresIdRoute:
     AuthenticatedDashboardProveedoresIdRoute,
+  AuthenticatedDashboardRevisionesReviewIdRoute:
+    AuthenticatedDashboardRevisionesReviewIdRoute,
   AuthenticatedDashboardRfqsIdRoute: AuthenticatedDashboardRfqsIdRoute,
   AuthenticatedDashboardRfqsNuevoRoute: AuthenticatedDashboardRfqsNuevoRoute,
   AuthenticatedDashboardSourcingRequestIdRoute:
@@ -4175,6 +4240,7 @@ const rootRouteChildren: RootRouteChildren = {
   OperacionTokenRoute: OperacionTokenRoute,
   ProveedorTokenRoute: ProveedorTokenRoute,
   ProyectoTokenRoute: ProyectoTokenRoute,
+  ReviewTokenRoute: ReviewTokenRoute,
   ServiciosLegalMineroRoute: ServiciosLegalMineroRoute,
   TerminalSlugRoute: TerminalSlugRoute,
   VerificarRefRoute: VerificarRefRoute,

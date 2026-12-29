@@ -102,6 +102,7 @@ export function canEnterTab(tab: WorkspaceTab, ctx: AccessContext): boolean {
   const roles = resolveRoles(ctx);
   const isAdmin = roles.includes("admin");
   const isInvestor = ctx.accountType === "investor";
+  if (tab.superAdminOnly && !ctx.isSuperAdmin) return false;
   if (tab.hideForInvestor && isInvestor && !isAdmin) return false;
   if (tab.capability && !isAdmin && !canAccess(ctx.projectRole, tab.capability)) return false;
   return true;
@@ -116,6 +117,7 @@ export function canEnterPath(pathname: string, ctx: AccessContext): AccessDecisi
   if (!decision.allowed) return decision;
   const tab = entry.tabs?.find((t) => pathname === t.to || pathname.startsWith(t.to + "/"));
   if (tab && !canEnterTab(tab, ctx)) {
+    if (tab.superAdminOnly) return { allowed: false, reason: { kind: "role", role: "admin" } };
     return tab.capability
       ? { allowed: false, reason: { kind: "capability", capability: tab.capability } }
       : { allowed: false, reason: { kind: "investor" } };

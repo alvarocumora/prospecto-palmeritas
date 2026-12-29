@@ -1,0 +1,63 @@
+name: Revisión registral · Chromium
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/features/registry-review/**'
+      - 'src/lib/registryReview/**'
+      - 'src/routes/review.$token.tsx'
+      - 'src/routes/_authenticated.dashboard.revisiones*'
+      - 'scripts/qa/registryReview*'
+      - '.github/workflows/registry-review-chromium.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: registry-review-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  end-to-end:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SUPABASE_URL: http://127.0.0.1:9999
+      SUPABASE_SERVICE_ROLE_KEY: qa
+      SUPABASE_PUBLISHABLE_KEY: qa
+      VITE_SUPABASE_URL: http://127.0.0.1:9999
+      VITE_SUPABASE_PUBLISHABLE_KEY: qa
+      E2E_BASE_URL: http://127.0.0.1:4174
+      E2E_OUTPUT: artifacts/registry-review
+      # El Chrome que ya trae la imagen: descargar otro a veces se cuelga.
+      E2E_CHANNEL: chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Install disposable Playwright for CI (no lockfile changes)
+        run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+      - name: Start app against the in-memory fixture
+        run: |
+          node scripts/qa/registryReviewFixture.mjs > /tmp/fixture.log 2>&1 &
+          npm run dev -- --host 127.0.0.1 --port 4174 > /tmp/registry-review-server.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:4174/robots.txt -o /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/registry-review-server.log
+          exit 1
+      - run: node scripts/qa/registryReviewChromium.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: registry-review-${{ github.run_id }}
+          path: |
+            artifacts/registry-review/
+            /tmp/registry-review-server.log
+          retention-days: 14
+          if-no-files-found: warn
