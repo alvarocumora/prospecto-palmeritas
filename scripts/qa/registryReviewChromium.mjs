@@ -21,6 +21,7 @@ const MARKER = "INTERNAL-ONLY";
 await fs.mkdir(output, { recursive: true });
 
 const browser = await chromium.launch({
+  channel: process.env.E2E_CHANNEL || undefined,
   args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
 });
 const errors = [];

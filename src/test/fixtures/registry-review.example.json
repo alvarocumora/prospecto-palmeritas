@@ -411,7 +411,8 @@
             "type": "Exploitation",
             "status": "Granted",
             "role": "project",
-            "labelAt": [-69.8899, -26.953612]
+            "labelAt": [-69.90909, -26.945485],
+            "labelTo": [-69.89697, -26.945485]
           },
           {
             "key": "proc",
@@ -420,7 +421,8 @@
             "type": "Exploration",
             "status": "In process",
             "role": "project",
-            "labelAt": [-69.8899, -26.87776]
+            "labelAt": [-69.90909, -26.87776],
+            "labelTo": [-69.89596, -26.87776]
           },
           {
             "key": "rel",
@@ -429,8 +431,9 @@
             "type": "Exploitation",
             "status": "Granted",
             "role": "related",
-            "labelAt": [-69.8899, -26.899432],
-            "note": "It is not known whether it is part of the project."
+            "labelAt": [-69.87071, -26.90485],
+            "note": "It is not known whether it is part of the project.",
+            "labelTo": [-69.88283, -26.90485]
           },
           {
             "key": "ov",
@@ -440,7 +443,8 @@
             "status": "Granted",
             "role": "overlap",
             "filed": "2024-10-28",
-            "labelAt": [-69.89596, -26.884984]
+            "labelAt": [-69.87071, -26.93194],
+            "labelTo": [-69.87475, -26.93194]
           },
           {
             "key": "nd",
@@ -728,7 +732,8 @@
             "type": "Exploitation",
             "status": "Granted",
             "role": "project",
-            "labelAt": [-69.8899, -26.953612]
+            "labelAt": [-69.90909, -26.945485],
+            "labelTo": [-69.89697, -26.945485]
           },
           {
             "key": "proc",
@@ -737,7 +742,8 @@
             "type": "Exploration",
             "status": "In process",
             "role": "project",
-            "labelAt": [-69.8899, -26.87776]
+            "labelAt": [-69.90909, -26.87776],
+            "labelTo": [-69.89596, -26.87776]
           },
           {
             "key": "rel",
@@ -746,8 +752,9 @@
             "type": "Exploitation",
             "status": "Granted",
             "role": "related",
-            "labelAt": [-69.8899, -26.899432],
-            "note": "It is not known whether it is part of the project."
+            "labelAt": [-69.87071, -26.90485],
+            "note": "It is not known whether it is part of the project.",
+            "labelTo": [-69.88283, -26.90485]
           },
           {
             "key": "ov",
@@ -757,7 +764,8 @@
             "status": "Granted",
             "role": "overlap",
             "filed": "2024-10-28",
-            "labelAt": [-69.89596, -26.884984]
+            "labelAt": [-69.87071, -26.93194],
+            "labelTo": [-69.87475, -26.93194]
           },
           {
             "key": "nd",

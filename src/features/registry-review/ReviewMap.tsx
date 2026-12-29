@@ -61,6 +61,7 @@ export function ReviewMap({ project, selected, onPick, lang }: Props) {
               maxzoom: 13,
             },
             concessions: { type: "geojson", data: toGeoJson(project) },
+            leaders: { type: "geojson", data: leaders(project) },
           },
           layers: [
             { id: "ground", type: "background", paint: { "background-color": MAP.ground } },
@@ -123,6 +124,12 @@ export function ReviewMap({ project, selected, onPick, lang }: Props) {
               layout: { "line-join": "round" },
               paint: { "line-color": "#FFFFFF", "line-width": 4.5 },
             },
+            {
+              id: "leaders",
+              type: "line",
+              source: "leaders",
+              paint: { "line-color": MAP.ink, "line-width": 1.2 },
+            },
           ],
         },
       });
@@ -153,7 +160,8 @@ export function ReviewMap({ project, selected, onPick, lang }: Props) {
         node.className = "rr-label";
         node.dataset.role = g.role;
         node.textContent = g.label;
-        new maplibregl.Marker({ element: node }).setLngLat(g.labelAt).addTo(m);
+        const anchor = !g.labelTo ? "center" : g.labelTo[0] < g.labelAt[0] ? "left" : "right";
+        new maplibregl.Marker({ element: node, anchor }).setLngLat(g.labelAt).addTo(m);
       }
       if (!small)
         for (const c of project.concessions) {
@@ -225,6 +233,23 @@ export function ReviewMap({ project, selected, onPick, lang }: Props) {
       )}
     </div>
   );
+}
+
+function leaders(p: ReviewProject): FeatureCollection {
+  return {
+    type: "FeatureCollection",
+    features: p.groups.flatMap((g) =>
+      g.labelAt && g.labelTo
+        ? [
+            {
+              type: "Feature" as const,
+              properties: {},
+              geometry: { type: "LineString" as const, coordinates: [g.labelTo, g.labelAt] },
+            },
+          ]
+        : [],
+    ),
+  };
 }
 
 function toGeoJson(p: ReviewProject): FeatureCollection {

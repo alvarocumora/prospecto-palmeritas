@@ -35,6 +35,8 @@ const group = z.strictObject({
   note: text(600).optional(),
   /** Punto donde se rotula el grupo en el plano. */
   labelAt: position.optional(),
+  /** Con esto el rótulo sale al costado y una línea lo une a este punto. */
+  labelTo: position.optional(),
 });
 
 const concession = z.strictObject({
