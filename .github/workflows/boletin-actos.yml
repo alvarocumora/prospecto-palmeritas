@@ -1,0 +1,23 @@
+name: Actos del Boletín y catastro
+on:
+  pull_request:
+    paths:
+      - .github/workflows/boletin-actos.yml
+      - scripts/boletin_actos.py
+      - tests/boletin/test_boletin_actos.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lectura:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install pypdf==6.21.4
+      - run: python3 scripts/boletin_actos.py
