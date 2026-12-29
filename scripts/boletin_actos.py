@@ -48,8 +48,8 @@ def indice(fecha, numero, obtener=leer):
         if not re.fullmatch(r"\d{4}", sub):
             continue
         normal = unicodedata.normalize("NFD", nombre.lower()).encode("ascii", "ignore").decode()
-        if re.fullmatch(r"[a-z ()/.,-]{1,90}",normal):
-            print("Sección",sub,normal)
+        if sub=="7102":
+            print("Sección",sub,re.sub("[^a-z ]","",normal)[:95])
         for tipo in ACTOS:
             if re.search(rf"\b{tipo}s?\b", normal):
                 secciones[sub] = tipo
@@ -59,6 +59,10 @@ def indice(fecha, numero, obtener=leer):
         cantidad = 0
         links=list(enlaces(obtener(base + "&subseccion=" + sub)))
         for url, titulo in links:
+            partes=urlsplit(url)
+            if partes.hostname != "www.diariooficial.interior.gob.cl":
+                continue
+            url="https://www.diariooficial.interior.gob.cl"+partes.path
             m = PDF.fullmatch(url)
             if not m:
                 continue
@@ -90,10 +94,10 @@ def documento(url):
 
 if __name__ == "__main__":
     logging.disable(logging.CRITICAL)
-    for e in json.load(open("archivo/recientes.json"))["ediciones"][:10]:
+    for e in json.load(open("archivo/recientes.json"))["ediciones"][:8]:
         avisos = indice(e["fecha"],e["numero"])
         print(e["fecha"],len(avisos))
-        for cve,(tipo,url) in list(avisos.items())[:4]:
+        for cve,(tipo,url) in list(avisos.items())[:3]:
             try:
                 _, s = documento(url)
                 print(tipo,cve,len(s),len(re.findall(r"\b[0-9]{5}[0-9A-Z]{4}-[0-9K]\b",s)),
