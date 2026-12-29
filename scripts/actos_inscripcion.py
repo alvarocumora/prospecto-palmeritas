@@ -6,7 +6,7 @@ import unicodedata
 from boletin_catastro import VISTAS, coincide_inscripcion, nombre
 
 
-def _normalizar(valor):
+def normalizar(valor):
     if not isinstance(valor, str):
         return ""
     base = unicodedata.normalize("NFD", valor.upper())
@@ -47,11 +47,18 @@ _CAMPOS = ("nombre", "comuna", "fojas", "numero", "anio")
 
 def extraer(texto):
     """Solo sobre texto con CVE verificado. Los campos parciales son para revisión."""
-    texto = _normalizar(texto)
-    nombres = _NOMBRE.findall(texto)
+    original = " ".join(unicodedata.normalize("NFC", texto.upper()).split())
+    texto = normalizar(original)
+    # Las etiquetas se buscan sin tildes. ArcGIS compara el nombre con UPPER exacto.
+    if len(original) != len(texto):
+        return {}
+    nombres = list(_NOMBRE.finditer(texto))
     if len(nombres) != len(_ETIQUETA.findall(texto)):
         return {}
-    claves = {nombre(a or b) for a, b in nombres}
+    claves = set()
+    for m in nombres:
+        inicio, fin = m.span(1 if m[1] else 2)
+        claves.add(nombre(original[inicio:fin]))
     if len(claves) > 1 or None in claves:
         return {}
     datos = {}
@@ -98,8 +105,8 @@ def cotejar(datos, filas):
     filas = list(filas)
     coincidencias = []
     for fila in filas:
-        mismo_nombre = _normalizar(fila.get("NOMBRE")) == datos["nombre"]
-        misma_comuna = _normalizar(fila.get("COMUNA")) == datos["comuna"]
+        mismo_nombre = nombre(fila.get("NOMBRE")) == datos["nombre"]
+        misma_comuna = normalizar(fila.get("COMUNA")) == datos["comuna"]
         if completo:
             if not coincide_inscripcion(fila, datos):
                 continue

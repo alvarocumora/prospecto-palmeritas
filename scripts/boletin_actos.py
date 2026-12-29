@@ -137,7 +137,8 @@ def documento(url):
     contenido = " ".join(p.extract_text() or "" for p in pdf.pages)
     if not contenido.strip():
         raise ValueError("PDF sin texto")
-    texto = verified(contenido, cve)
+    verified(contenido, cve)
+    texto = " ".join(unicodedata.normalize("NFC", contenido.upper()).split())
     return hashlib.sha256(datos).hexdigest(), texto
 
 
@@ -212,31 +213,32 @@ def extraer(texto, patron=MINERO):
     }
 
 
-def segunda_lectura(fila, texto):
+def segunda_lectura(fila, original):
     """Nunca sustituir un rol presente, ni elegir una concesión de una nómina."""
+    texto = actos_inscripcion.normalizar(original)
     if fila["tipo"] == "remate" or ETIQUETA.search(texto) or TODOS.search(texto):
         return
-    if os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
-        # Conteos de fórmulas legales para evaluar cobertura sin registrar texto de avisos.
-        palabras = (
-            "COMUNA",
-            "UBICADA",
-            "DENOMINADA",
-            "CONCESION",
-            "FOJAS",
-            "INSCRITA",
-            "DESCUBRIMIENTOS",
-            "CONSERVADOR",
-            "SITUADA",
-            "REGISTRO",
-            "NOMBRE",
+    if (
+        os.environ.get("GITHUB_EVENT_NAME") == "pull_request"
+        and fila["tipo"] == "prorroga"
+    ):
+        # Plantilla de estructura legal. Oculta cifras y palabras ajenas al vocabulario.
+        vocabulario = set(
+            "PRORROGA CONCESION MINERA DE EXPLORACION DENOMINADA DENOMINADO NOMBRE LA UBICADA EN EL SECTOR COMUNA PROVINCIA REGION LUGAR INSCRITA A FOJAS FS N NUMERO REGISTRO MINAS DEL DESCUBRIMIENTOS CONSERVADOR CORRESPONDIENTE ANO AL PARA VUELTA Y CON FECHA POR".split()
         )
-        print(
-            "Indicadores",
-            fila["tipo"],
-            {k: texto.split().count(k) for k in palabras if k in texto.split()},
-        )
-    datos = actos_inscripcion.extraer(texto)
+        for m in re.finditer(r"\b(?:DENOMINADA|FOJAS|COMUNA)\b", texto):
+            fragmento = texto[max(0, m.start() - 35) : m.end() + 150]
+            print(
+                "Estructura",
+                re.sub(
+                    r"[A-Z]+|[0-9]+",
+                    lambda t: (
+                        t[0] if t[0] in vocabulario else "#" if t[0].isdigit() else "_"
+                    ),
+                    fragmento,
+                ),
+            )
+    datos = actos_inscripcion.extraer(original)
     # El texto extraído se usa en memoria. El JSON sólo conserva qué campos había.
     fila["campos_detectados"] = [
         k for k in ("nombre", "comuna", "fojas", "numero", "anio") if datos.get(k)
@@ -297,10 +299,12 @@ def procesar(fecha, numero, avisos):
             fila["estado"] = "pdf_pendiente"
             continue
         fila["sha256"] = firma
+        original = texto
+        texto = actos_inscripcion.normalizar(original)
         roles = extraer(texto)
         if not roles:
             fila["estado"] = "sin_rol_explicito"
-            segunda_lectura(fila, texto)
+            segunda_lectura(fila, original)
             continue
         if (
             len(roles) > 1

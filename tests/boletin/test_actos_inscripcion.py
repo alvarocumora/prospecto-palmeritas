@@ -89,3 +89,15 @@ class PruebaActos(unittest.TestCase):
             MINA + ASIENTO.replace("1998", "1998/1999"),
         ):
             self.assertEqual(extraer(texto), {})
+
+    def test_nombre_exacto_con_enie_y_tilde(self):
+        datos = extraer(MINA.replace("HITAN 5", "PEÑA AZÚL"))
+        self.assertEqual(datos["nombre"], "PEÑA AZÚL")
+        for nombre, estado in [
+            ("PEÑA AZÚL", "candidato_sin_inscripcion"),
+            ("PENA AZUL", "sin_coincidencia"),
+        ]:
+            self.assertEqual(
+                cotejar(datos, [dict(v, NOMBRE=nombre) for v in VISTAS])["estado"],
+                estado,
+            )
