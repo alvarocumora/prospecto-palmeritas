@@ -17,7 +17,12 @@ const ms = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
  */
 export function GroundTimeline({ data }: { data: ReviewTimeline }) {
   const list = useRef<HTMLOListElement>(null);
-  const [box, setBox] = useState<{ height: number; rows: number[] }>({ height: 0, rows: [] });
+  const lines = useRef<SVGSVGElement>(null);
+  const [box, setBox] = useState<{ height: number; gap: number; rows: number[] }>({
+    height: 0,
+    gap: 0,
+    rows: [],
+  });
   const span = ms(data.to) - ms(data.from);
   const at = (iso: string) => Math.min(1, Math.max(0, (ms(iso) - ms(data.from)) / span));
 
@@ -27,6 +32,7 @@ export function GroundTimeline({ data }: { data: ReviewTimeline }) {
     const measure = () =>
       setBox({
         height: el.offsetHeight,
+        gap: (lines.current?.clientWidth ?? 0) - 6,
         rows: Array.from(el.children, (li) => (li as HTMLElement).offsetTop + 12),
       });
     measure();
@@ -67,7 +73,7 @@ export function GroundTimeline({ data }: { data: ReviewTimeline }) {
             );
           })}
         </div>
-        <svg className="h-full w-full overflow-visible" aria-hidden="true">
+        <svg ref={lines} className="h-full w-full overflow-visible" aria-hidden="true">
           {box.rows.map((y, i) => {
             const e = data.events[i];
             if (!e?.date) return null;
@@ -75,7 +81,7 @@ export function GroundTimeline({ data }: { data: ReviewTimeline }) {
             return (
               <polyline
                 key={i}
-                points={`0,${from} 10,${from} 26,${y} 32,${y}`}
+                points={`0,${from} 8,${from} ${box.gap - 8},${y} ${box.gap},${y}`}
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1"

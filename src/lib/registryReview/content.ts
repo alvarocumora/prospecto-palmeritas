@@ -205,13 +205,8 @@ export function hectares(list: ReviewConcession[]): number {
 }
 
 type Bounds = [[number, number], [number, number]];
-export function projectBounds(p: ReviewProject, roles?: readonly ReviewGroup["role"][]): Bounds {
-  const allowed = new Set(
-    p.groups.filter((g) => !roles || roles.includes(g.role)).map((g) => g.key),
-  );
-  const points = p.concessions
-    .filter((c) => c.geometry && allowed.has(c.group))
-    .flatMap((c) => ringsOf(c).flat());
+export function projectBounds(p: ReviewProject): Bounds {
+  const points = p.concessions.flatMap((c) => ringsOf(c).flat());
   const xs = points.map((q) => q[0]);
   const ys = points.map((q) => q[1]);
   return [

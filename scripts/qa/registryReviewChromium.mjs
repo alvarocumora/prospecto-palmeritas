@@ -32,16 +32,28 @@ const watch = (page, label) => {
   });
 };
 const shot = async (page, name, options = {}) => {
-  await page.screenshot({ path: path.join(output, `${name}.png`), animations: "disabled", ...options });
-  const j = await page.screenshot({ type: "jpeg", quality: 62, scale: "css", animations: "disabled", ...options }); // TEMP
-  j.toString("base64").match(/.{1,3000}/g).forEach((l, i) => console.log(`IMG|${name}|${i}|${l}`)); // TEMP
+  await page.screenshot({
+    path: path.join(output, `${name}.png`),
+    animations: "disabled",
+    ...options,
+  });
+  const j = await page.screenshot({
+    type: "jpeg",
+    quality: 62,
+    scale: "css",
+    animations: "disabled",
+    ...options,
+  }); // TEMP
+  j.toString("base64")
+    .match(/.{1,3000}/g)
+    .forEach((l, i) => console.log(`IMG|${name}|${i}|${l}`)); // TEMP
 };
 
 async function openMaps(page) {
   for (const id of ["example-ridge", "example-valley"]) {
     const map = page.locator(`#${id} .rr-map`);
     await map.scrollIntoViewIfNeeded();
-    await page.locator(`#${id}`).getByRole("button", { name: "Whole project" }).waitFor();
+    await page.locator(`#${id} .rr-map[data-ready=true]`).waitFor();
   }
   await page.waitForTimeout(2500);
 }
@@ -60,16 +72,15 @@ try {
   await panel.setInputFiles('input[aria-label="Archivo de revisión"]', example);
   await panel.getByRole("heading", { name: "Example Ridge and Example Valley" }).waitFor();
   await panel.getByText("INTERNAL-ONLY-MARKER").waitFor();
-  await panel
-    .getByLabel("Subir el PDF del cliente")
-    .setInputFiles({
-      name: "review.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("%PDF-"),
-    });
+  await panel.getByLabel("Subir el PDF del cliente").setInputFiles({
+    name: "review.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-"),
+  });
   await panel.getByLabel("Cambiar el PDF del cliente").waitFor();
   await panel.getByRole("button", { name: "Crear link", exact: true }).click();
   const link = await panel.getByRole("textbox", { name: "Link del cliente" }).inputValue();
+  await panel.getByText("Archivo subido.").waitFor({ state: "hidden" });
   assert.match(link, /^https:\/\/geocapitals\.com\/review\/gcrev_[0-9a-f]{64}$/);
   await panel.locator("#int-example-valley .maplibregl-canvas").scrollIntoViewIfNeeded();
   await panel.waitForTimeout(2500);
@@ -119,6 +130,17 @@ try {
     await shot(page, `cliente-${name}-inicio`);
     await page.addStyleTag({ content: "header{position:static!important}" });
     await shot(page, `cliente-${name}-completa`, { fullPage: true });
+    const cut = await page.$$eval(
+      ".rr-map",
+      (maps) =>
+        maps.filter((m) => {
+          const c = m.querySelector("canvas");
+          return c.clientWidth !== m.clientWidth || c.clientHeight !== m.clientHeight;
+        }).length,
+    );
+    assert.equal(cut, 0, `${name}: un plano no llena su recuadro`);
+    await page.locator("#example-valley .maplibregl-ctrl-zoom-in").click();
+    await page.locator("#example-valley").getByRole("button", { name: "Whole project" }).click();
     assert.ok(!(await Promise.all(bodies)).join("").includes(MARKER), "nada interno en la red");
     await context.close();
   }

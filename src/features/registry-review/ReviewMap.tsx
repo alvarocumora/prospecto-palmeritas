@@ -12,8 +12,6 @@ type Props = {
   lang: Lang;
 };
 
-const FOCUS = ["project", "related"] as const;
-
 /** Plano del catastro sobre relieve real. MapLibre es el motor 2D de la plataforma. */
 export function ReviewMap({ project, selected, onPick, lang }: Props) {
   const host = useRef<HTMLDivElement>(null);
@@ -21,12 +19,14 @@ export function ReviewMap({ project, selected, onPick, lang }: Props) {
   const pick = useRef(onPick);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [moved, setMoved] = useState(false);
   const t = COPY[lang];
   pick.current = onPick;
 
   useEffect(() => {
     let cancelled = false;
     let instance: MapLibreMap | null = null;
+    let sizes: ResizeObserver | null = null;
     const el = host.current;
     if (!el) return;
 
@@ -48,6 +48,7 @@ export function ReviewMap({ project, selected, onPick, lang }: Props) {
         maxZoom: 16,
         attributionControl: false,
         cooperativeGestures: true,
+        trackResize: false,
         dragRotate: false,
         pitchWithRotate: false,
         style: {
@@ -136,6 +137,19 @@ export function ReviewMap({ project, selected, onPick, lang }: Props) {
       map.current = instance;
       const m = instance;
       m.touchZoomRotate.disableRotation();
+      // Mientras nadie lo mueva, el encuadre sigue al tamaño (giro del teléfono, ventana).
+      let touched = false;
+      m.on("movestart", (e) => {
+        if (!("originalEvent" in e) || !e.originalEvent) return;
+        touched = true;
+        setMoved(true);
+      });
+      sizes = new ResizeObserver(() => {
+        if (!el.clientWidth) return;
+        m.resize();
+        if (!touched) m.fitBounds(projectBounds(project), { padding: 28, duration: 0 });
+      });
+      sizes.observe(el);
       m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
       m.addControl(new maplibregl.ScaleControl({ unit: "metric", maxWidth: 110 }), "bottom-right");
 
@@ -191,9 +205,11 @@ export function ReviewMap({ project, selected, onPick, lang }: Props) {
     return () => {
       cancelled = true;
       seen.disconnect();
+      sizes?.disconnect();
       instance?.remove();
       map.current = null;
       setReady(false);
+      setMoved(false);
     };
   }, [project]);
 
@@ -202,17 +218,20 @@ export function ReviewMap({ project, selected, onPick, lang }: Props) {
     map.current?.setFilter("selected", ["in", ["get", "name"], ["literal", selected]]);
   }, [selected, ready]);
 
-  const fit = (whole: boolean) =>
-    map.current?.fitBounds(projectBounds(project, whole ? undefined : FOCUS), {
+  const reset = () => {
+    map.current?.fitBounds(projectBounds(project), {
       padding: 28,
       duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 500,
     });
+    setMoved(false);
+  };
 
   return (
     <div className="relative" data-surface="canvas">
       <div
         ref={host}
         role="region"
+        data-ready={ready}
         aria-label={t.mapLabel(project.name)}
         className="rr-map h-[420px] w-full overflow-hidden rounded-brand-sm md:h-[600px]"
         style={{ background: MAP.ground }}
@@ -222,10 +241,10 @@ export function ReviewMap({ project, selected, onPick, lang }: Props) {
           {t.mapError}
         </p>
       )}
-      {ready && (
+      {moved && (
         <button
           type="button"
-          onClick={() => fit(true)}
+          onClick={reset}
           className="absolute left-3 top-3 min-h-11 rounded-brand-sm bg-surface-3 px-3 text-sm font-medium text-content focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-brand"
         >
           {t.reset}

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  GROUP_ROLES,
   formatDate,
   groupConcessions,
   hectares,
@@ -152,10 +153,10 @@ function Holders({
                             type="button"
                             aria-pressed={on}
                             onClick={() => onSelect(on ? [] : [c.name])}
-                            className={`min-h-11 rounded-brand-sm px-1.5 text-left text-sm underline decoration-hairline-strong underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-brand sm:min-h-8 ${
+                            className={`min-h-11 rounded-brand-sm px-1.5 text-left text-sm underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-brand sm:min-h-8 ${
                               on
-                                ? "bg-content text-surface no-underline"
-                                : "text-content hover:decoration-content"
+                                ? "bg-content text-surface"
+                                : "text-content underline decoration-hairline-strong hover:decoration-content"
                             }`}
                           >
                             {c.name}
@@ -179,7 +180,8 @@ function Record({ project, names, lang }: { project: ReviewProject; names: strin
   const rows = names
     .map((n) => project.concessions.find((c) => c.name === n))
     .filter((c): c is ReviewConcession => !!c)
-    .map((c) => ({ c, g: project.groups.find((g) => g.key === c.group)! }));
+    .map((c) => ({ c, g: project.groups.find((g) => g.key === c.group)! }))
+    .sort((a, b) => GROUP_ROLES.indexOf(a.g.role) - GROUP_ROLES.indexOf(b.g.role));
   return (
     <div aria-live="polite" className="mt-4 min-h-28">
       {rows.length === 0 ? (
