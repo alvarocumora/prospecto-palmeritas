@@ -4,8 +4,7 @@
 // blanco en SERNAGEOMIN puede tener una solicitud anterior pendiente.
 // Resultado indicativo: no reemplaza estudio de títulos ni certificado del juzgado.
 
-export type CertaintyLevel =
-  "incompleto" | "ocupado" | "riesgo_ojv" | "condicionado" | "libre_indicativo";
+export type CertaintyLevel = "incompleto" | "ocupado" | "riesgo_ojv" | "condicionado";
 
 export type PriorClaim = {
   source: "sernageomin" | "boletin" | "ojv";
@@ -76,8 +75,10 @@ export function evaluatePriority(input: PriorityInput): PriorityResult {
 
   const recentBulletins = input.bulletins.filter(
     (b) =>
-      (b.insideGeometry || (b.distanceKm != null && b.distanceKm <= BULLETIN_RADIUS_KM)) &&
-      (!b.publishedAt || daysBetween(b.publishedAt, input.today) <= BULLETIN_WINDOW_DAYS),
+      b.insideGeometry ||
+      (b.distanceKm != null &&
+        b.distanceKm <= BULLETIN_RADIUS_KM &&
+        (!b.publishedAt || daysBetween(b.publishedAt, input.today) <= BULLETIN_WINDOW_DAYS)),
   );
   for (const b of recentBulletins) {
     claims.push({
@@ -130,16 +131,15 @@ export function evaluatePriority(input: PriorityInput): PriorityResult {
   } else if (recentBulletins.length > 0) {
     level = "condicionado";
     reasons.push(
-      `Hay ${recentBulletins.length} publicación(es) en el Boletín dentro de ${BULLETIN_RADIUS_KM} km en los últimos ${BULLETIN_WINDOW_DAYS} días.`,
+      `Hay ${recentBulletins.length} publicación(es) con cruce geométrico o cercanas en la ventana de consulta. Verifica su vigencia.`,
     );
-  } else if (!input.sernageomin || input.gaps?.length) {
-    level = "incompleto";
   } else {
-    level = "libre_indicativo";
-    reasons.push(
-      "Blanco en SERNAGEOMIN y sin publicaciones ni ingresos registrados en la plataforma. Confirmar en el juzgado: puede existir una solicitud anterior aún no publicada.",
-    );
+    // El archivo nacional carece de ediciones y no incluye solicitudes aún sin publicar.
+    level = "incompleto";
   }
+  reasons.push(
+    "El Boletín tiene cobertura histórica parcial. Verifica el expediente y los ingresos judiciales aún sin publicar antes de decidir.",
+  );
   if (input.sernageomin == null) {
     reasons.push("No se pudo consultar SERNAGEOMIN; el resultado es incompleto.");
   }
@@ -153,9 +153,8 @@ export function evaluatePriority(input: PriorityInput): PriorityResult {
 }
 
 export const LEVEL_LABEL: Record<CertaintyLevel, string> = {
-  incompleto: "Información insuficiente",
+  incompleto: "Sin confirmar · Cobertura incompleta",
   ocupado: "Ocupado formal",
   riesgo_ojv: "Riesgo de prelación (OJV)",
-  condicionado: "Vacancia condicionada (Boletín)",
-  libre_indicativo: "Libre indicativo",
+  condicionado: "Aviso del Boletín por revisar",
 };
