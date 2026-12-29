@@ -57,7 +57,8 @@ def indice(fecha, numero, obtener=leer):
     for sub, tipo in secciones.items():
         time.sleep(0.4)
         cantidad = 0
-        for url, titulo in enlaces(obtener(base + "&subseccion=" + sub)):
+        links=list(enlaces(obtener(base + "&subseccion=" + sub)))
+        for url, titulo in links:
             m = PDF.fullmatch(url)
             if not m:
                 continue
@@ -69,7 +70,7 @@ def indice(fecha, numero, obtener=leer):
                 raise ValueError("CVE contradictorio")
             cantidad += 1
         if not cantidad:
-            raise ValueError("Sección sin PDF reconocidos")
+            print("Falta", sub, [(urlsplit(u).hostname, re.sub("[^0-9./]", "_",urlsplit(u).path)[:65]) for u,t in links if "pdf" in u.lower()][:2], sorted(set(re.findall(r"subseccion=(\d+)", str(links)))))
     return avisos
 
 
@@ -89,10 +90,10 @@ def documento(url):
 
 if __name__ == "__main__":
     logging.disable(logging.CRITICAL)
-    for e in json.load(open("archivo/recientes.json"))["ediciones"][:7]:
+    for e in json.load(open("archivo/recientes.json"))["ediciones"][:10]:
         avisos = indice(e["fecha"],e["numero"])
         print(e["fecha"],len(avisos))
-        for cve,(tipo,url) in list(avisos.items())[:6]:
+        for cve,(tipo,url) in list(avisos.items())[:4]:
             try:
                 _, s = documento(url)
                 print(tipo,cve,len(s),len(re.findall(r"\b[0-9]{5}[0-9A-Z]{4}-[0-9K]\b",s)),
