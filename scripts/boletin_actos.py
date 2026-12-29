@@ -218,26 +218,6 @@ def segunda_lectura(fila, original):
     texto = actos_inscripcion.normalizar(original)
     if fila["tipo"] == "remate" or ETIQUETA.search(texto) or TODOS.search(texto):
         return
-    if (
-        os.environ.get("GITHUB_EVENT_NAME") == "pull_request"
-        and fila["tipo"] == "prorroga"
-    ):
-        # Plantilla de estructura legal. Oculta cifras y palabras ajenas al vocabulario.
-        vocabulario = set(
-            "PRORROGA CONCESION MINERA DE EXPLORACION DENOMINADA DENOMINADO NOMBRE LA UBICADA EN EL SECTOR COMUNA PROVINCIA REGION LUGAR INSCRITA A FOJAS FS N NUMERO REGISTRO MINAS DEL DESCUBRIMIENTOS CONSERVADOR CORRESPONDIENTE ANO AL PARA VUELTA Y CON FECHA POR".split()
-        )
-        for m in re.finditer(r"\b(?:DENOMINADA|FOJAS|COMUNA)\b", texto):
-            fragmento = texto[max(0, m.start() - 35) : m.end() + 150]
-            print(
-                "Estructura",
-                re.sub(
-                    r"[A-Z]+|[0-9]+",
-                    lambda t: (
-                        t[0] if t[0] in vocabulario else "#" if t[0].isdigit() else "_"
-                    ),
-                    fragmento,
-                ),
-            )
     datos = actos_inscripcion.extraer(original)
     # El texto extraído se usa en memoria. El JSON sólo conserva qué campos había.
     fila["campos_detectados"] = [

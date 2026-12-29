@@ -101,3 +101,16 @@ class PruebaActos(unittest.TestCase):
                 cotejar(datos, [dict(v, NOMBRE=nombre) for v in VISTAS])["estado"],
                 estado,
             )
+
+    def test_redacciones_prorrogas(self):
+        terreno = (
+            "Concesión de exploración denominada “HITAN 5” con una superficie de 100 hectáreas, "
+            "situada en la Región de Atacama, Provincia de Chañaral, comuna de Diego de Almagro, "
+            "titular con domicilio en la comuna de Santiago, "
+        )
+        for registro in (
+            "a fojas 1763, bajo el N°1232, del Registro de Descubrimientos del Conservador de Minas de Chañaral, correspondiente al año 1998.",
+            "a fojas 1763 N°1232 del Registro de Descubrimientos del Conservador de Minas de Chañaral, con fecha 12 de enero de 1998.",
+            "a fojas 1763 N°1232 del año 1998 del Registro de Descubrimientos.",
+        ):
+            self.assertEqual(extraer(terreno + registro), extraer(MINA + ASIENTO))
