@@ -66,3 +66,55 @@ class Cruce(unittest.TestCase):
                     "44635",
                     lambda u: (malo if "subseccion" in u else portada).encode(),
                 )
+
+    def test_rol_minero(self):
+        self.assertEqual(actos.extraer("ROL NACIONAL N° 03102-0847-7"), {ROL})
+        self.assertEqual(actos.extraer("ROL MINERO 03102-U072-K"), {"03102U072-K"})
+        for s in (
+            "ROL V-123-2025",
+            "ROL: 031020847-7",
+            "RUT 12345678-9",
+            "ROL NACIONAL 03102-0847",
+        ):
+            self.assertFalse(actos.extraer(s))
+
+    @patch("time.sleep")
+    @patch.object(actos, "consultar", return_value=[FILA])
+    @patch.object(actos, "documento")
+    def test_remate_y_errores(self, documento, consulta, pausa):
+        texto = "ROL NACIONAL N° 03102-0847-7"
+        documento.side_effect = [
+            ("a" * 64, texto),
+            ("b" * 64, texto + " Y 03102-1234-1"),
+            ("c" * 64, "ROL V-1-2020"),
+            ValueError(),
+        ]
+        avisos = {str(i): ("remate", URL) for i in range(4)}
+        filas = actos.procesar("2026-12-29", "44635", avisos)["avisos"]
+        consulta.assert_called_once_with(["031020847"])
+        self.assertEqual(
+            [f["estado"] for f in filas],
+            ["unico", "varios_roles", "sin_rol_explicito", "pdf_no_verificado"],
+        )
+        for f in filas:
+            self.assertEqual(f["patente"], "sin_verificar")
+            self.assertNotIn("texto", f)
+        for f in filas[1:]:
+            self.assertNotIn("comuna", f)
+
+    @patch("time.sleep")
+    def test_cuatro_tipos(self, pausa):
+        for sub, nombre, tipo in (
+            ("7105", "Renuncias de Concesión Minera", "renuncia"),
+            ("7107", "Nómina Concesiones para Remate", "remate"),
+            ("7112", "Prórrogas Concesión de Exploración", "prorroga"),
+            ("7102", "Extractos de Sentencias", "sentencia"),
+        ):
+            enlace = f'<a href="{URL}">CVE-1234567</a>'
+            portada = enlace + f'<a href="?subseccion={sub}">{nombre}</a>'
+            datos = actos.indice(
+                "2026-12-29",
+                "44635",
+                lambda u: (enlace if "subseccion" in u else portada).encode(),
+            )
+            self.assertEqual(datos["1234567"], (tipo, URL))

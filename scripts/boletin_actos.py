@@ -3,6 +3,7 @@
 from collections import Counter
 from pathlib import Path
 import hashlib
+import os
 import io
 import json
 import logging
@@ -65,8 +66,6 @@ def indice(fecha, numero, obtener=leer):
             .encode("ascii", "ignore")
             .decode()
         )
-        if sub == "7102":
-            print("Sección", sub, re.sub("[^a-z ]", "", normal)[:95])
         for tipo in ACTOS:
             if re.search(rf"\b{tipo}s?\b", normal):
                 secciones[sub] = tipo
@@ -88,6 +87,8 @@ def indice(fecha, numero, obtener=leer):
             url = "https://www.diariooficial.interior.gob.cl" + partes.path
             m = PDF.fullmatch(url)
             if not m:
+                if "CVE" in titulo.upper():
+                    raise ValueError("Ruta de CVE incorrecta")
                 continue
             dia, edicion, cve = m.groups()
             if (dia.replace("/", "-"), edicion) != (fecha, numero) or not re.search(
@@ -174,69 +175,64 @@ def ubicar(rol, filas):
 
 
 NUMERO = r"([0-9]{4,5}(?: *[-.–] *)?[A-Z0-9]{4})\s*[-–—]\s*([0-9K])\b"
-MINERO = re.compile(
-    r"\bROL (?:NACIONAL(?: MINERO| DE MINERIA)?|MINERO|UNICO NACIONAL)[: ,]*(?:N[°ºO.]* *)?"
-    + NUMERO
+ETIQUETA = re.compile(
+    r"\bROL (?:NACIONAL(?: MINERO| DE MINERIA)?|MINERO|UNICO NACIONAL)\b"
 )
+MINERO = re.compile(ETIQUETA.pattern + r"[: ,]*(?:N[°ºO.]* *)?" + NUMERO)
 TODOS = re.compile(r"\b" + NUMERO)
 
 
-def extraer(texto):
-    explicitos = {
-        re.sub("[ .–-]", "", n).zfill(9) + "-" + d for n, d in MINERO.findall(texto)
+def extraer(texto, patron=MINERO):
+    return {
+        re.sub("[ .–-]", "", n).zfill(9) + "-" + d for n, d in patron.findall(texto)
     }
-    if not explicitos:
-        return set()
-    return {re.sub("[ .–-]", "", n).zfill(9) + "-" + d for n, d in TODOS.findall(texto)}
 
 
 def procesar(fecha, numero, avisos):
     filas = []
-    numeros = set()
+    derechos = {}
     for cve, (tipo, url) in avisos.items():
         fila = dict(tipo=tipo, cve=cve, pdf=url, patente="sin_verificar")
         filas.append(fila)
+        time.sleep(0.35)
         try:
-            time.sleep(0.35)
             firma, texto = documento(url)
-            fila["sha256"] = firma
-            encontrados = extraer(texto)
-            print(
-                tipo,
-                cve,
-                len(encontrados),
-                [
-                    re.sub("[A-Z]", "X", re.sub("[0-9]", "0", x))
-                    for x in re.findall(r"\bROL.{0,35}", texto)[:3]
-                ],
-            )
-            if not encontrados:
-                fila["estado"] = "sin_rol_explicito"
-            elif len(encontrados) > 1:
-                fila["estado"] = "varios_roles"
-                fila["cantidad_roles"] = len(encontrados)
-            else:
-                rol = encontrados.pop()
-                fila["rol"] = rol
-                numeros.add(rol.split("-")[0])
-        except Exception:
+        except ValueError:
+            fila["estado"] = "pdf_no_verificado"
+            continue
+        except Exception as error:
+            print("Descarga o lectura pendiente", cve, type(error).__name__)
             fila["estado"] = "pdf_pendiente"
-    orden = sorted(numeros)
+            continue
+        fila["sha256"] = firma
+        roles = extraer(texto)
+        if not roles:
+            fila["estado"] = "sin_rol_explicito"
+            continue
+        if (
+            len(roles) > 1
+            or len(extraer(texto, TODOS)) > 1
+            or len(ETIQUETA.findall(texto)) > len(MINERO.findall(texto))
+        ):
+            fila["estado"] = "varios_roles"
+            enlaces = fila["derechos"] = [{"rol": r} for r in sorted(roles)]
+        else:
+            fila["rol"] = roles.pop()
+            enlaces = [fila]
+        for enlace in enlaces:
+            derechos.setdefault(enlace["rol"].split("-")[0], []).append(enlace)
+    orden = sorted(derechos)
     for i in range(0, len(orden), 40):
-        lote = set(orden[i : i + 40])
+        lote = orden[i : i + 40]
+        grupo = [item for n in lote for item in derechos[n]]
         try:
             candidatos = consultar(lote)
-            resultados = [
-                (f, ubicar(f["rol"], candidatos))
-                for f in filas
-                if f.get("rol", "").split("-")[0] in lote
-            ]
-            for f, r in resultados:
-                f.update(r)
-        except Exception:
-            for f in filas:
-                if f.get("rol", "").split("-")[0] in lote:
-                    f["estado"] = "catastro_pendiente"
+            resultados = [ubicar(f["rol"], candidatos) for f in grupo]
+        except Exception as error:
+            print("Catastro pendiente", type(error).__name__)
+            resultados = [{"estado": "catastro_pendiente"} for f in grupo]
+        for item, r in zip(grupo, resultados, strict=True):
+            item.update(r)
     return dict(version=1, fecha=fecha, numero=numero, avisos=filas)
 
 
@@ -246,14 +242,22 @@ def main():
     salida.mkdir(exist_ok=True)
     cuenta = {t: Counter() for t in ACTOS}
     with open("archivo/recientes.json") as archivo:
-        ediciones = json.load(archivo)["ediciones"][:9]
+        ediciones = json.load(archivo)["ediciones"][:3]
+    if os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
+        ediciones = [
+            dict(fecha="2026-12-" + dia, numero=n)
+            for dia, n in (
+                ("29", "44635"),
+                ("28", "44634"),
+                ("21", "44629"),
+                ("15", "44624"),
+            )
+        ]
     if not ediciones:
         raise ValueError("Sin ediciones para contrastar")
     fallas = 0
     vistos = set()
     for e in ediciones:
-        if e["numero"] not in ("44635", "44634", "44629", "44624"):
-            continue
         fecha, numero = e["fecha"], e["numero"]
         if date.fromisoformat(fecha).isoformat() != fecha or not re.fullmatch(
             r"\d{5,6}", numero
@@ -272,7 +276,12 @@ def main():
         print(fecha, len(avisos), "avisos")
         for fila in informe["avisos"]:
             cuenta[fila["tipo"]][fila["estado"]] += 1
-            if fila["estado"].endswith("_pendiente"):
+            for d in fila.get("derechos", []):
+                print("Derecho en nómina", fila["cve"], d["estado"])
+            if any(
+                f["estado"].endswith("_pendiente")
+                for f in [fila, *fila.get("derechos", [])]
+            ):
                 fallas += 1
         (salida / f"{fecha}-{numero}.json").write_text(
             json.dumps(informe, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
