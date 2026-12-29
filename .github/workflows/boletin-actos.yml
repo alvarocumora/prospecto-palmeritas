@@ -6,6 +6,8 @@ on:
       - scripts/boletin_actos.py
       - tests/boletin/test_boletin_actos.py
   workflow_dispatch:
+  schedule:
+    - cron: "27 15 * * *"
 permissions:
   contents: read
 jobs:
@@ -28,4 +30,47 @@ jobs:
           sparse-checkout: |
             /recientes.json
           sparse-checkout-cone-mode: false
+      - run: python3 -m unittest discover -s tests/boletin -p test_boletin_actos.py
       - run: python3 scripts/boletin_actos.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: actos
+          path: salida/*.json
+          retention-days: 7
+          if-no-files-found: error
+  publicar:
+    needs: lectura
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.BOM_GIT_ENABLED != 'false' && vars.BOM_ACTOS_ENABLED != 'false'
+    permissions:
+      contents: write
+    concurrency:
+      group: publicar-boletin-cl
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: data/boletin-cl
+          sparse-checkout: |
+            actos
+      - uses: actions/download-artifact@v4
+        with:
+          name: actos
+          path: ${{ runner.temp }}/resultados
+      - name: Publicar exclusivamente índices por edición
+        run: |
+          set -euo pipefail
+          test ! -L actos
+          mkdir -p actos
+          for src in "$RUNNER_TEMP"/resultados/*.json; do
+            nombre=$(basename "$src")
+            [[ "$nombre" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{5,6}\.json$ ]]
+            test ! -L "actos/$nombre"
+            cp "$src" "actos/$nombre"
+            git add -- "actos/$nombre"
+          done
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Actos mineros por edición del Boletín"
+            git push origin HEAD:refs/heads/data/boletin-cl
+          fi
