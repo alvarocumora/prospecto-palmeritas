@@ -108,7 +108,7 @@ class Cruce(unittest.TestCase):
             ("7105", "Renuncias de Concesión Minera", "renuncia"),
             ("7107", "Nómina Concesiones para Remate", "remate"),
             ("7112", "Prórrogas Concesión de Exploración", "prorroga"),
-            ("7102", "Extractos de Sentencias", "sentencia"),
+            ("7999", "Extractos de Sentencias", "sentencia"),
         ):
             enlace = f'<a href="{URL}">CVE-1234567</a>'
             portada = enlace + f'<a href="?subseccion={sub}">{nombre}</a>'

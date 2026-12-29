@@ -113,7 +113,10 @@ def documento(url):
     pdf = PdfReader(io.BytesIO(datos))
     if not 1 <= len(pdf.pages) <= 100:
         raise ValueError("Extensión fuera de límite")
-    texto = verified(" ".join(p.extract_text() or "" for p in pdf.pages), cve)
+    contenido = " ".join(p.extract_text() or "" for p in pdf.pages)
+    if not contenido.strip():
+        raise ValueError("PDF sin texto")
+    texto = verified(contenido, cve)
     return hashlib.sha256(datos).hexdigest(), texto
 
 
@@ -197,7 +200,20 @@ def procesar(fecha, numero, avisos):
         time.sleep(0.35)
         try:
             firma, texto = documento(url)
-        except ValueError:
+        except ValueError as error:
+            # El analizador puede incluir texto del aviso en sus excepciones.
+            causas = {
+                "Respuesta sin PDF",
+                "Extensión fuera de límite",
+                "PDF sin texto",
+                "CVE ausente, ambiguo o distinto del solicitado",
+                "Respuesta inválida",
+            }
+            print(
+                "PDF no verificado",
+                cve,
+                str(error) if str(error) in causas else "formato",
+            )
             fila["estado"] = "pdf_no_verificado"
             continue
         except Exception as error:
@@ -277,12 +293,22 @@ def main():
         for fila in informe["avisos"]:
             cuenta[fila["tipo"]][fila["estado"]] += 1
             for d in fila.get("derechos", []):
-                print("Derecho en nómina", fila["cve"], d["estado"])
+                print(
+                    "Derecho en nómina", fila["cve"], d["estado"], d.get("comuna", "")
+                )
             if any(
                 f["estado"].endswith("_pendiente")
                 for f in [fila, *fila.get("derechos", [])]
             ):
                 fallas += 1
+        if os.environ.get("GITHUB_EVENT_NAME") == "pull_request":
+            if not avisos or len(informe["avisos"]) != len(avisos):
+                raise ValueError("Faltan avisos en la muestra")
+            for fila in informe["avisos"]:
+                if fila["patente"] != "sin_verificar" or (
+                    "sha256" not in fila and "comuna" in fila
+                ):
+                    raise ValueError("Resultado sin respaldo")
         (salida / f"{fecha}-{numero}.json").write_text(
             json.dumps(informe, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
         )
