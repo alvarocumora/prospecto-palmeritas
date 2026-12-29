@@ -1,6 +1,25 @@
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
-import { seleccionarPendientes } from "../../scripts/boletin-backfill.mjs";
+import { consolidarArchivo } from "../../scripts/boletin-archivo.mjs";
+import {
+  capturarLote,
+  leerInventario,
+  planificarLote,
+  seleccionarPendientes,
+} from "../../scripts/boletin-backfill.mjs";
+
+test("un inventario oficial truncado no puede inflar la cobertura", (t) => {
+  const carpeta = mkdtempSync(join(tmpdir(), "test-cobertura-"));
+  t.after(() => rmSync(carpeta, { recursive: true, force: true }));
+  const nombre = "catalogo-2026-12-23.csv";
+  const archivo = join(carpeta, nombre);
+  assert.ok(leerInventario(join("config/boletin-seed", nombre)).startsWith("fecha,edicion"));
+  writeFileSync(archivo, "fecha,edicion\n2017-07-03,41798\n");
+  assert.throws(() => leerInventario(archivo), /Inventario oficial alterado/);
+});
 
 const ahora = new Date("2026-12-23T16:00:00Z");
 const csv =
@@ -88,4 +107,99 @@ test("sin pendientes no selecciona lote ni exagera cobertura", () => {
   assert.equal(p.pendientes.length, 0);
   assert.equal(p.cobertura.archivadas, 7);
   assert.equal(p.cobertura.pendientes, 0);
+  assert.deepEqual(planificarLote(csv, { ediciones }, "", ahora, true), p);
+});
+
+test("completa el mes prioritario con huecos vecinos sin cambiar la selección manual", () => {
+  const archivo = { ediciones: guardadas };
+  const mensual = seleccionarPendientes(csv, archivo, "", ahora);
+  const lote = planificarLote(csv, archivo, "", ahora);
+  assert.equal(lote.mes, "2026-10 a 2026-11");
+  assert.deepEqual(lote.cobertura, mensual.cobertura);
+  assert.deepEqual(
+    lote.pendientes.map((e) => e.edition),
+    ["44563", "44566", "44590"],
+  );
+  for (const mes of ["2026-10", "2026-11", "2026-12"]) {
+    assert.deepEqual(
+      planificarLote(csv, archivo, mes, ahora, true),
+      seleccionarPendientes(csv, archivo, mes, ahora),
+    );
+  }
+  assert.throws(() => planificarLote(csv, archivo, "2026-13", ahora), /Mes inválido/);
+});
+
+test("cuenta 90 días inclusivos y no incorpora una edición del día 91", () => {
+  const fechas = "fecha,edicion\n2026-01-01,44001\n2026-01-02,44002\n2026-04-01,44003\n";
+  const lote = planificarLote(fechas, { ediciones: [] }, "", ahora);
+  assert.deepEqual(
+    lote.pendientes.map((p) => p.edition),
+    ["44002", "44003"],
+  );
+  assert.equal(lote.cobertura.pendientes, 3);
+});
+
+test("respeta 31 ediciones, la rotación y la reanudación aunque se repitan los fallos", () => {
+  const fechas = Array.from({ length: 120 }, (_, i) => {
+    const dia = new Date(Date.UTC(2025, 11, 1 + i)).toISOString().slice(0, 10);
+    return dia + "," + (43000 + i);
+  });
+  const inventario = "fecha,edicion\n" + fechas.join("\n") + "\n";
+  const archivo = { ediciones: [] };
+  const rotados = new Set();
+  for (let i = 0; i < 4; i++) {
+    const fecha = new Date(ahora.getTime() + i * 86400000);
+    const mes = seleccionarPendientes(inventario, archivo, "", fecha, true);
+    rotados.add(mes.mes);
+    const plan = planificarLote(inventario, archivo, "", fecha, true);
+    assert.equal(plan.pendientes.length, 31);
+    assert.ok(mes.pendientes.every((p) => plan.pendientes.some((q) => p.edition === q.edition)));
+    assert.deepEqual(plan, planificarLote(inventario, archivo, "", fecha, true));
+  }
+  assert.equal(rotados.size, 4);
+
+  // Simular lotes correctos sucesivos. Sólo cambia la copia del inventario en memoria.
+  for (let i = 0; i < 4; i++) {
+    const { pendientes } = planificarLote(inventario, archivo, "", ahora);
+    assert.equal(pendientes.length, Math.min(31, 120 - 31 * i));
+    archivo.ediciones.push(...pendientes.map((e) => ({ fecha: e.date, numero: e.edition })));
+  }
+  assert.equal(new Set(archivo.ediciones.map((e) => e.numero)).size, 120);
+  assert.equal(planificarLote(inventario, archivo, "", ahora).cobertura.pendientes, 0);
+});
+
+test("si falla un mes completo, conserva el siguiente y sólo reintenta el que falta", async (t) => {
+  const raiz = mkdtempSync(join(tmpdir(), "bom-lote-"));
+  t.after(() => rmSync(raiz, { recursive: true, force: true }));
+  const destino = join(raiz, "lote");
+  const archivo = join(raiz, "archivo");
+  mkdirSync(join(archivo, "ediciones"), { recursive: true });
+  const muestra = "fecha,edicion\n2026-10-01,44563\n2026-11-04,44590\n";
+  const plan = planificarLote(muestra, { ediciones: [] }, "", ahora);
+  const consultas = [];
+  const r = await capturarLote(plan, destino, {
+    ahora,
+    esperar: async () => {},
+    read: async (url) => {
+      const numero = url.searchParams.get("edition");
+      consultas.push(numero);
+      if (numero === "44563") throw new Error("Fallo de prueba");
+      return {
+        ok: true,
+        url: String(url),
+        text: async () =>
+          '<tr><td>PRUEBA / Titular de prueba</td><td><a href="https://www.diariooficial.interior.gob.cl/publicaciones/2026/11/04/44590/07/100011.pdf">CVE-100011</a></td></tr>',
+      };
+    },
+  });
+  assert.deepEqual(consultas, ["44563", "44563", "44563", "44590"]);
+  assert.equal(r.completas, 1);
+  assert.equal(r.pendientes, 1);
+  assert.equal(consolidarArchivo(archivo, destino, ahora).nuevas, 1);
+  const catalogo = JSON.parse(readFileSync(join(archivo, "catalogo.json"), "utf8"));
+  const siguiente = planificarLote(muestra, catalogo, "", ahora);
+  assert.deepEqual(
+    siguiente.pendientes.map((e) => e.edition),
+    ["44563"],
+  );
 });
