@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "fecha": "2026-12-31",
+  "numero": "44637",
+  "avisos": [
+    {
+      "tipo": "prorroga",
+      "cve": "2924481",
+      "pdf": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/31/44637/07/2924481.pdf",
+      "patente": "sin_verificar",
+      "sha256": "8f04e5e85e56c6bfb1dc662ff4f6a6fca7b7c1a43706f845a870e17ed944d4c0",
+      "estado": "sin_rol_explicito",
+      "campos_detectados": []
+    },
+    {
+      "tipo": "prorroga",
+      "cve": "2924482",
+      "pdf": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/31/44637/07/2924482.pdf",
+      "patente": "sin_verificar",
+      "sha256": "cd05f7de8692b9405902527603a7a95bba4d0979eb6ebfe5afd202d55b95b1b4",
+      "estado": "sin_rol_explicito",
+      "campos_detectados": []
+    },
+    {
+      "tipo": "renuncia",
+      "cve": "2924618",
+      "pdf": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/12/31/44637/07/2924618.pdf",
+      "patente": "sin_verificar",
+      "sha256": "03a67fe7c8ba1b4733a25f8d5947c7c727807b826a30bc5d926f10d51fa95c01",
+      "estado": "sin_rol_explicito",
+      "campos_detectados": []
+    }
+  ]
+}
